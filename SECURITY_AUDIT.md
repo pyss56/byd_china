@@ -1,0 +1,34 @@
+# BYD China 集成安全审计报告
+
+- 审计基线：`BeYourDreams/byd_china` @ `0489567`（版本 `2026.08.13.3`）
+- 审计日期：2026-12-29
+- 审计范围：全仓库 Python 源码、GitHub Actions workflow、manifest/HACS 配置、git 全历史
+- 方法：静态代码审查（凭据流、加密实现、网络层、日志与文件落盘、危险调用）、正则扫描（密钥/Token/私钥/硬编码口令）、依赖与供应链检查
+
+## 结论
+
+未发现硬编码密钥、Token、私钥或真实账号口令；未发现 `eval`/`exec`/`pickle`/`os.system`/`subprocess` 调用；HTTP 走 HTTPS 默认证书校验（`aiohttp` 默认 `ssl=True`，未见 `verify=False`）。发现 **5 项可修复问题** 与 **4 项协议/生态固有风险**，其中可修复项均已在本 fork 中修正。
+
+## 已修复问题
+
+| 级别 | 问题 | 位置 | 修复 |
+|---|---|---|---|
+| 中 | 重新认证（reauth）与重新配置（reconfigure）表单把已保存的比亚迪账号密码、6 位控制 PIN 明文回填到表单默认值；且字段为普通文本输入，密码在 UI 中可见 | `config_flow.py` `_build_user_schema` / `_reauth_defaults` / `async_step_reconfigure` | 密码与 PIN 改用 `selector.TextSelectorType.PASSWORD` 掩码输入；reauth/reconfigure 不再回填密码与 PIN |
+| 中 | 调试转储（`.storage/byd_vehicle_debug/*.json`）含完整 VIN 与 GPS 坐标，默认文件权限受 umask 影响，可能组内/其他用户可读 | `coordinator.py` `_write_debug_dump` | 目录 `0700`、文件 `0600`；默认仍关闭 `debug_dumps` |
+| 低 | GPS 拉取失败警告打印完整 VIN，其余日志均只保留后 6 位 | `coordinator.py:642` | 改为 `self._vin[-6:]` |
+| 低 | 登录成功以 INFO 级别记录 `superId`（账号级标识），envelope 构建 DEBUG 日志打印 `identifier`、`user_id`、`super_id` | `pybyd_china/client.py:308,737` | INFO 降为 DEBUG 且仅保留后 4 位；envelope 日志仅记录是否存在布尔值 |
+| 中 | `manifest.json` 依赖 `pycryptodome` 未锁版本，HA 安装时会拉取最新主版本（PyPI 已出现 4.x），存在破坏兼容性与供应链漂移风险 | `manifest.json` | 固定为 `pycryptodome==3.24.1`（3.x 最新稳定版） |
+
+## 协议与生态固有风险（不可单方面修改，需知悉）
+
+1. **加密协议由比亚迪云端决定**：`crypto.py` 使用 AES-128-CBC + 零 IV，登录密钥由 `MD5(MD5(password))` 派生，签名为 SHA1 变体；`wbsk.py` 内嵌白盒 AES 查表。这些是复刻比亚迪 App 协议所必需，改动会导致无法登录/控车。建议仅使用独立强密码，不要复用其他站点口令。
+2. **凭据落盘于 HA 配置条目**：账号密码与控制 PIN 保存在 Home Assistant 的 `.storage/core.config_entries`，需在 NAS 层面限制 `.storage` 目录权限并定期备份加密。
+3. **远程控制能力**：集成提供锁车/解锁、空调、车窗等控制服务（需 6 位控制 PIN 校验），HA 侧应限制暴露到公网，务必通过 HTTPS 反代 + 强鉴权访问。
+4. **许可证缺失**：上游仓库未声明 LICENSE，fork 后再分发/公开提供 HACS 自定义仓库存在授权不确定性；正式对外分发前建议联系原作者确认许可。
+
+## 供应链与 workflow 加固（见 `.github/workflows/release.yml`）
+
+- `permissions` 收敛为 `contents: write`（仅此作业需要）
+- `actions/checkout@v4` 与 `softprops/action-gh-release@v2` 固定到 commit SHA
+- `prerelease` 可控（默认正式版，仅 `*beta*` tag 标预发布），确保 HACS 默认可发现
+- 发布产物附 `byd_china.zip.sha256` 校验文件

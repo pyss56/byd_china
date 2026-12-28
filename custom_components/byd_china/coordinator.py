@@ -137,13 +137,15 @@ class BydApi:
         if not self._debug_dumps_enabled:
             return
         try:
-            self._debug_dump_dir.mkdir(parents=True, exist_ok=True)
+            self._debug_dump_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
             timestamp = datetime.now(tz=UTC).strftime("%Y%m%dT%H%M%S%fZ")
             file_path = self._debug_dump_dir / f"{timestamp}_{category}.json"
+            # Debug dumps contain full VIN and GPS coordinates: owner-only permissions.
             file_path.write_text(
                 json.dumps(payload, ensure_ascii=False, indent=2, default=str),
                 encoding="utf-8",
             )
+            file_path.chmod(0o600)
             self._prune_debug_dumps()
         except Exception:  # noqa: BLE001
             _LOGGER.debug("Failed to write BYD debug dump.", exc_info=True)
@@ -639,5 +641,5 @@ class BydGpsUpdateCoordinator(DataUpdateCoordinator[GpsInfo | None]):
             await self._api._invalidate_client()
             raise ConfigEntryAuthFailed(str(exc)) from exc
         except _RECOVERABLE_ERRORS as exc:
-            _LOGGER.warning("GPS fetch failed: vin=%s, error=%s", self._vin, exc)
+            _LOGGER.warning("GPS fetch failed: vin=%s, error=%s", self._vin[-6:], exc)
             return self.data

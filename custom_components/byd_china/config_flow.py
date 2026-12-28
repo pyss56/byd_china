@@ -8,6 +8,7 @@ from typing import Any
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .pybyd_china.client import BydClient
@@ -81,11 +82,22 @@ class BydVehicleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return vol.Schema(
             {
                 vol.Required("username", default=defaults.get("username", "")): str,
-                vol.Required("password", default=defaults.get("password", "")): str,
+                vol.Required(
+                    "password",
+                    default=defaults.get("password", ""),
+                ): selector.TextSelector(
+                    selector.TextSelectorConfig(
+                        type=selector.TextSelectorType.PASSWORD
+                    )
+                ),
                 vol.Required(
                     CONF_CONTROL_PIN,
                     default=defaults.get(CONF_CONTROL_PIN, ""),
-                ): str,
+                ): selector.TextSelector(
+                    selector.TextSelectorConfig(
+                        type=selector.TextSelectorType.PASSWORD
+                    )
+                ),
                 vol.Required(
                     CONF_TARGET_BRAND,
                     default=defaults.get(CONF_TARGET_BRAND, DEFAULT_TARGET_BRAND),
@@ -105,10 +117,11 @@ class BydVehicleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return {}
 
         options = self._reauth_entry.options
+        # Never prefill secrets in the reauth form; require explicit re-entry.
         return {
             "username": self._reauth_entry.data.get("username", ""),
-            "password": self._reauth_entry.data.get("password", ""),
-            CONF_CONTROL_PIN: self._reauth_entry.data.get(CONF_CONTROL_PIN, ""),
+            "password": "",
+            CONF_CONTROL_PIN: "",
             CONF_TARGET_BRAND: self._reauth_entry.data.get(
                 CONF_TARGET_BRAND, DEFAULT_TARGET_BRAND
             ),
@@ -300,8 +313,9 @@ class BydVehicleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         defaults = {
             "username": reconfigure_entry.data.get("username", ""),
-            "password": reconfigure_entry.data.get("password", ""),
-            CONF_CONTROL_PIN: reconfigure_entry.data.get(CONF_CONTROL_PIN, ""),
+            # Never prefill secrets in the reconfigure form.
+            "password": "",
+            CONF_CONTROL_PIN: "",
             CONF_TARGET_BRAND: reconfigure_entry.data.get(
                 CONF_TARGET_BRAND, DEFAULT_TARGET_BRAND
             ),

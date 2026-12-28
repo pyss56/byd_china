@@ -305,7 +305,10 @@ class BydClient:
         self._session_data.sign_key = md5_hex(self._session_data.sign_token)
 
         self._session_generation += 1
-        _LOGGER.info("Login successful, superId=%s", self._session_data.super_id)
+        _LOGGER.debug(
+            "Login successful, superId=***%s",
+            self._session_data.super_id[-4:] if self._session_data.super_id else "",
+        )
 
     # -----------------------------------------------------------------------
     # Vehicle list
@@ -735,8 +738,10 @@ class BydClient:
             id_type = 0 if inner.get("vin") else 2
         identifier = self._session_data.super_id or self._session_data.user_id
         _LOGGER.debug(
-            "Building envelope: identifier=%s, identifierType=%s (user_id=%s, super_id=%s)",
-            identifier, id_type, self._session_data.user_id, self._session_data.super_id,
+            "Building envelope: identifierType=%s (user_id present=%s, super_id present=%s)",
+            id_type,
+            bool(self._session_data.user_id),
+            bool(self._session_data.super_id),
         )
 
         # Sign fields
