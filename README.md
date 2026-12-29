@@ -19,6 +19,7 @@ _Home Assistant 自定义组件，用于接入比亚迪（中国区）车辆数�
 - 远程控制（锁车/解锁、开关空调、开关窗等）
 - 电池加热控制
 - 方向盘加热控制
+- 配套 Lovelace 仪表板卡片：概览 / 空调 / 车辆 / 胎压 / 定位 / 远程控制，支持可视化编辑与实体自动识别
 
 ## 安装
 
@@ -35,6 +36,35 @@ _Home Assistant 自定义组件，用于接入比亚迪（中国区）车辆数�
 2. 校验：`sha256sum -c byd_china.zip.sha256`
 3. 解压到 Home Assistant 配置目录下的 `custom_components/`（即形成 `custom_components/byd_china/`）
 4. 重启 Home Assistant
+
+## 仪表板卡片（Lovelace）
+
+集成加载时会自动托管 `/byd_china/byd-china-card.js` 并在 Lovelace 资源表中登记为 `module`（带版本号缓存刷新）；**只需按上面「Integration」类别安装一次，无需再添加第二个 HACS 类别**。
+
+添加卡片：
+
+1. 编辑仪表板 → 添加卡片 → 搜索 **BYD China**（可视化编辑器可选标题、设备前缀、显示标签页与实体覆盖）
+2. 或使用 YAML：
+
+```yaml
+type: custom:byd-china-card
+title: 我的比亚迪
+# device_prefix: hu_afn5292   # 多辆车时指定设备前缀
+tabs: [summary, climate, vehicle, tires, location, actions]
+```
+
+卡片功能：
+
+- **概览**：电量进度条、充电状态/功率/剩余时间、纯电与燃油续航、总里程、车速、近 50km 能耗、12 项系统告警
+- **空调**：开关、温度升降、模式切换、冷却液/发动机状态
+- **车辆**：四门/四窗/后备箱/天窗/四门锁状态、中央门锁上锁/解锁
+- **胎压**：四轮 kPa 胎压与状态，绿/橙/红分级提示
+- **定位**：经纬度与 GPS 更新时间，一键跳转 OpenStreetMap（无需地图 API Key）、寻车
+- **控制**：8 个远程控制按钮，解锁/开后备箱/开空调需二次确认（实际控车仍由比亚迪云端校验 6 位控制 PIN）
+
+实体按 `byd_china` 集成实际生成的实体名自动发现，也支持在卡片编辑器中手动指定 `entities` 覆盖；多车场景请填写 `device_prefix` 或勾选对应实体。
+
+> 如果 Lovelace 处于 YAML 资源模式，需手动在 `configuration.yaml` 的 `lovelace.resources` 中加入 `url: /byd_china/byd-china-card.js`、`type: module`。也可以把本仓库按 **Dashboard / Lovelace** 类别另行添加到 HACS，单独安装 `byd-china-card.js`。
 
 ## 配置
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.29.2
+
+- 新增配套 Lovelace 仪表板卡片 `custom_components/byd_china/www/byd-china-card.js`（概览 / 空调 / 车辆 / 胎压 / 定位 / 控制 六个标签页，实体自动发现、可视编辑器、二次确认、无外部 CDN 与地图 Key）。
+- 集成加载时自动注册 `/byd_china/byd-china-card.js` 静态路径与 Lovelace `module` 资源（带版本缓存刷新），只需 HACS 的 Integration 类别即可同时使用集成与仪表板。
+- `hacs.json` 增加 `filename`，Release 附 `byd-china-card.js`，也支持按 Dashboard / Lovelace 类别单独安装卡片。
+- `SECURITY_AUDIT.md` 增加网络出站与上传行为核查（唯一出站域名为比亚迪中国区官方云 API，无第三方上传/遥测）。
+
 ## 2026.12.29.1
 
 - Fork 自 `BeYourDreams/byd_china`（基线 `2026.08.13.3`）。

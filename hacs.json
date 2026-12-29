@@ -1,6 +1,7 @@
 {
   "name": "BYD China",
   "content_in_root": false,
+  "filename": "byd-china-card.js",
   "render_readme": true,
   "country": "CN",
   "homeassistant": "2024.6.0"

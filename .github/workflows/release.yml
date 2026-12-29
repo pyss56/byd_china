@@ -106,3 +106,4 @@ jobs:
           files: |
             byd_china.zip
             byd_china.zip.sha256
+            byd-china-card.js

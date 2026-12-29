@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+from pathlib import Path
 from typing import Any
 
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.lovelace.const import LOVELACE_DATA
+from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import (
@@ -143,10 +148,54 @@ async def _async_handle_entry_update(hass: HomeAssistant, entry: ConfigEntry) ->
     await hass.config_entries.async_reload(entry.entry_id)
 
 
+async def _async_register_lovelace_card(hass: HomeAssistant) -> None:
+    """Serve and auto-register the BYD China dashboard card as a Lovelace module."""
+    www_dir = Path(__file__).parent / "www"
+    card_file = www_dir / "byd-china-card.js"
+    if not card_file.is_file():
+        return
+
+    if not hass.data.get(f"{DOMAIN}_card_static_registered"):
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(f"/{DOMAIN}", str(www_dir), True)]
+        )
+        hass.data[f"{DOMAIN}_card_static_registered"] = True
+
+    lovelace_data = hass.data.get(LOVELACE_DATA)
+    if lovelace_data is None:
+        return
+    resources = getattr(lovelace_data, "resources", None)
+    if not isinstance(resources, ResourceStorageCollection):
+        _LOGGER.debug(
+            "Lovelace resources are in YAML mode; add /%s/byd-china-card.js manually",
+            DOMAIN,
+        )
+        return
+
+    try:
+        version = json.loads((Path(__file__).parent / "manifest.json").read_text(encoding="utf-8")).get("version", "latest")
+    except (OSError, ValueError):
+        version = "latest"
+    url = f"/{DOMAIN}/byd-china-card.js?v={version}"
+    try:
+        for item in resources.async_items():
+            if str(item.get("url", "")).split("?")[0] == f"/{DOMAIN}/byd-china-card.js":
+                if item.get("url") != url or item.get("type") != "module":
+                    await resources.async_update_item(
+                        item["id"], {"url": url, "type": "module"}
+                    )
+                return
+        await resources.async_create_item({"url": url, "type": "module"})
+        _LOGGER.info("Registered BYD China Lovelace card resource: %s", url)
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.warning("Unable to register BYD China Lovelace card resource: %s", err)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up BYD Vehicle (China) from a config entry."""
     _LOGGER.debug("Setting up BYD config entry %s", entry.entry_id)
     hass.data.setdefault(DOMAIN, {})
+    await _async_register_lovelace_card(hass)
 
     # Ensure a device fingerprint exists
     if CONF_DEVICE_PROFILE not in entry.data:
