@@ -60,7 +60,8 @@ _Home Assistant 自定义组件，用于接入比亚迪（中国区）车辆数�
 - 日志中的 VIN 只保留后 6 位，账号标识只保留后 4 位。
 - `pycryptodome` 已在 `manifest.json` 锁定版本；加密协议（AES-128-CBC 零 IV、MD5 派生登录密钥、WBSK 白盒表）由比亚迪云端决定，不可更改。
 - 集成具备远程控车能力，Home Assistant 不要裸奔公网，建议 HTTPS 反代 + 强鉴权 + 限制访问来源。
-- 详见 [SECURITY_AUDIT.md](SECURITY_AUDIT.md)。
+- 无第三方数据上传或遥测：所有网络请求均为发往比亚迪中国区官方云 API（`https://dilinksuperappserver-cn.byd.auto`）的加密 POST。
+- 详见 [SECURITY_AUDIT.md](SECURITY_AUDIT.md)（含出站域名、上传行为与供应链核查明细）。
 
 ## 发版（维护者）
 

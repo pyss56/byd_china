@@ -1,13 +1,13 @@
 # BYD China 集成安全审计报告
 
-- 审计基线：`BeYourDreams/byd_china` @ `0489567`（版本 `2026.08.13.3`）
+- 审计基线：`BeYourDreams/byd_china` @ `0489567`（版本 `2026.08.13.3`）；加固后版本 `pyss56/byd_china` `2026.12.29.1`
 - 审计日期：2026-12-29
-- 审计范围：全仓库 Python 源码、GitHub Actions workflow、manifest/HACS 配置、git 全历史
-- 方法：静态代码审查（凭据流、加密实现、网络层、日志与文件落盘、危险调用）、正则扫描（密钥/Token/私钥/硬编码口令）、依赖与供应链检查
+- 审计范围：全仓库 Python 源码、GitHub Actions workflow、manifest/HACS 配置、git 全历史、网络出站与上传行为
+- 方法：静态代码审查（凭据流、加密实现、网络层、日志与文件落盘、危险调用）、正则扫描（密钥/Token/私钥/硬编码口令）、依赖与供应链检查、出站域名与 HTTP 方法核查
 
 ## 结论
 
-未发现硬编码密钥、Token、私钥或真实账号口令；未发现 `eval`/`exec`/`pickle`/`os.system`/`subprocess` 调用；HTTP 走 HTTPS 默认证书校验（`aiohttp` 默认 `ssl=True`，未见 `verify=False`）。发现 **5 项可修复问题** 与 **4 项协议/生态固有风险**，其中可修复项均已在本 fork 中修正。
+未发现硬编码密钥、Token、私钥或真实账号口令；未发现 `eval`/`exec`/`pickle`/`os.system`/`subprocess` 调用；HTTP 走 HTTPS 默认证书校验（`aiohttp` 默认 `ssl=True`，未见 `verify=False`）；**未发现向第三方服务器上传数据、遥测埋点或崩溃上报行为**。发现 **5 项可修复问题** 与 **4 项协议/生态固有风险**，其中可修复项均已在本 fork 中修正。
 
 ## 已修复问题
 
@@ -18,6 +18,17 @@
 | 低 | GPS 拉取失败警告打印完整 VIN，其余日志均只保留后 6 位 | `coordinator.py:642` | 改为 `self._vin[-6:]` |
 | 低 | 登录成功以 INFO 级别记录 `superId`（账号级标识），envelope 构建 DEBUG 日志打印 `identifier`、`user_id`、`super_id` | `pybyd_china/client.py:308,737` | INFO 降为 DEBUG 且仅保留后 4 位；envelope 日志仅记录是否存在布尔值 |
 | 中 | `manifest.json` 依赖 `pycryptodome` 未锁版本，HA 安装时会拉取最新主版本（PyPI 已出现 4.x），存在破坏兼容性与供应链漂移风险 | `manifest.json` | 固定为 `pycryptodome==3.24.1`（3.x 最新稳定版） |
+
+## 网络出站与上传行为核查
+
+| 项目 | 核查结果 |
+|---|---|
+| 唯一出站域名 | `https://dilinksuperappserver-cn.byd.auto`（比亚迪中国区官方云 API，定义于 `pybyd_china/config.py`、`const.py`） |
+| 请求方式 | 全部经 `BydClient._post_secure()` 发送 `aiohttp` 加密 POST（WBSK 信封加密 + 签名），无明文 HTTP |
+| 请求端点 | `/app/auth/login`、`/app/auth/getAllListByUserId`、`/vehicleInfo/vehicle/vehicleRealTimeRequest`、`/vehicleInfo/vehicle/vehicleRealTimeResult`、`/vehicleInfo/gps/locationRequestService`、`/vehicle/vehicleswitch/verifyControlPassword`、`/vehicleInfo/vehicle/getHistoricalDataByVin`、`/vehicleInfo/vehicle/getRecentDataByVin` 等 |
+| 发送的数据 | 手机号、密码（经 `MD5(MD5(password))` 派生密钥加密）、合成设备指纹（IMEI MD5、机型等）、VIN、控制 PIN 校验、远程控制指令、GPS/车况查询请求——均为复刻比亚迪 App 协议所必需 |
+| 第三方上传/遥测 | **无**：未发现文件/图片上传接口、统计埋点、崩溃上报、analytics SDK、MQTT 实际连接或第三方域名请求（源码中 `homeassistant.com`、`description.com` 仅出现在文档字符串/正则中） |
+| 本地落盘 | 调试转储 `.storage/byd_vehicle_debug/*.json` 含完整 VIN 与 GPS 坐标，默认关闭，仅写本地不上传；目录 `0700`、文件 `0600` |
 
 ## 协议与生态固有风险（不可单方面修改，需知悉）
 
