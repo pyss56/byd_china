@@ -5,8 +5,27 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.29.7';
+const CARD_VERSION = '2026.12.29.8';
 const CARD_TAG = 'byd-china-card';
+
+// 车漆色卡校正：比亚迪云端下发的车型图未必是实车漆色（例如「时光灰」官方图偏香槟米灰），
+// 这里用 SVG feColorMatrix（sRGB 空间）把车辆图重新映射到实车冷调石墨灰，
+// 不新增任何外部图片资源，也保留原图透明背景与高光层次。
+// L = 0.2126R + 0.7152G + 0.0722B；R' = 0.555L，G' = 0.640L，B' = 0.755L
+const PAINT_TINTS = [
+  {
+    name: '时光灰',
+    id: 'byd-paint-shiguang',
+    matrix: '0.118 0.397 0.040 0 0  0.136 0.458 0.046 0 0  0.160 0.540 0.055 0 0  0 0 0 1 0',
+    fallback: ['#c2ccd6', '#7b8794', '#232c36', '#cbd5df'],
+  },
+];
+
+function paintTintFor(colorText) {
+  const text = String(colorText || '');
+  if (!text) return null;
+  return PAINT_TINTS.find((tint) => text.includes(tint.name)) || null;
+}
 
 const TABS = [
   { id: 'summary', label: '概览', icon: 'mdi:car-dashboard' },
@@ -346,6 +365,7 @@ class BydChinaCard extends HTMLElement {
     const carType = this._state('car_type')?.state || 'BYD China';
     const exteriorColor = this._state('exterior_color')?.state || '';
     const vehicleImg = this._state('vehicle_image')?.state || '';
+    const tint = paintTintFor(exteriorColor);
     const hasPhoto = /^https?:\/\//i.test(vehicleImg) && !this._imageFailed;
     const charging = isCharging(this._state('charging_state'));
     const updated = relativeTime(this._state('last_updated'));
@@ -360,6 +380,7 @@ class BydChinaCard extends HTMLElement {
     return `
       <div class="hero ${charging ? 'is-charging' : ''}">
         <div class="hero-grid-bg"></div>
+        <svg class="paint-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${PAINT_TINTS.map((t) => `<filter id="${t.id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${t.matrix}"/></filter>`).join('')}</defs></svg>
         <div class="hero-head">
           <div class="hero-identity">
             <div class="hero-eyebrow">BYD · 中国区车况</div>
@@ -374,13 +395,13 @@ class BydChinaCard extends HTMLElement {
         </div>
         <div class="hero-body">
           <div class="hero-car-wrap ${hasPhoto ? 'has-photo' : ''}">
-            ${hasPhoto ? `<div class="hero-car-photo"><img src="${esc(vehicleImg)}" alt="${esc(carType)}" loading="lazy" /></div>` : ''}
+            ${hasPhoto ? `<div class="hero-car-photo"><img src="${esc(vehicleImg)}" alt="${esc(carType)}" loading="lazy"${tint ? ` style="filter:url(#${tint.id}) drop-shadow(0 16px 20px rgba(3,10,24,.55))"` : ''} /></div>` : ''}
             <svg viewBox="0 0 460 160" class="hero-car" aria-hidden="true">
               <defs>
                 <linearGradient id="bydBodyGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#8fd8ff" stop-opacity="0.92"/>
-                  <stop offset="48%" stop-color="#3f7ec4" stop-opacity="0.72"/>
-                  <stop offset="100%" stop-color="#142b4d" stop-opacity="0.96"/>
+                  <stop offset="0%" stop-color="${tint ? tint.fallback[0] : '#8fd8ff'}" stop-opacity="0.92"/>
+                  <stop offset="48%" stop-color="${tint ? tint.fallback[1] : '#3f7ec4'}" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="${tint ? tint.fallback[2] : '#142b4d'}" stop-opacity="0.96"/>
                 </linearGradient>
                 <linearGradient id="bydGlassGrad" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stop-color="#c7ecff" stop-opacity="0.55"/>
@@ -400,7 +421,7 @@ class BydChinaCard extends HTMLElement {
               <rect x="36" y="136" width="388" height="1.5" fill="url(#bydGround)"/>
               <path d="M36 108 Q40 80 84 73 L136 45 Q156 32 200 32 L284 32 Q318 32 344 54 L387 74 Q418 80 424 106 L422 121 Q420 128 410 128 L386 128
                        M74 128 L48 128 Q38 128 36 121 Z"
-                    fill="url(#bydBodyGrad)" stroke="#8fd8ff" stroke-opacity="0.65" stroke-width="1.6"/>
+                    fill="url(#bydBodyGrad)" stroke="${tint ? tint.fallback[3] : '#8fd8ff'}" stroke-opacity="0.65" stroke-width="1.6"/>
               <path d="M148 46 L198 36 L252 36 L252 68 L126 68 Z" fill="url(#bydGlassGrad)" stroke="#bfeaff" stroke-opacity="0.45" stroke-width="1"/>
               <path d="M262 36 Q296 36 322 55 L330 68 L262 68 Z" fill="url(#bydGlassGrad)" stroke="#bfeaff" stroke-opacity="0.45" stroke-width="1"/>
               <path d="M52 96 Q110 88 230 88 Q350 88 410 96" fill="none" stroke="#c7ecff" stroke-opacity="0.4" stroke-width="1.2"/>
@@ -782,7 +803,8 @@ class BydChinaCard extends HTMLElement {
         background-size: 36px 36px;
         mask-image: linear-gradient(to bottom, transparent, #000 60%, transparent);
       }
-      .hero > *:not(.hero-grid-bg) { position: relative; z-index: 1; }
+      .paint-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+      .hero > *:not(.hero-grid-bg):not(.paint-defs) { position: relative; z-index: 1; }
       .hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
       .hero-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .18em; color: #7dd3fc; text-transform: uppercase; }
       .hero-title { font-size: 25px; font-weight: 800; letter-spacing: .02em; margin-top: 3px; line-height: 1.2; }
