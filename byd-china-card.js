@@ -635,8 +635,7 @@ class BydChinaCard extends HTMLElement {
     const attrs = tracker?.attributes || {};
     const pLat = lat ?? attrs.latitude;
     const pLon = lon ?? attrs.longitude;
-    const link = pLat !== undefined && pLon !== undefined && pLat !== null && pLon !== null
-      ? `https://www.openstreetmap.org/?mlat=${pLat}&mlon=${pLon}#map=16/${pLat}/${pLon}` : '';
+    const hasGps = pLat !== undefined && pLon !== undefined && pLat !== null && pLon !== null;
     return `<div class="panel">
       <div class="surface location-card">
         <div class="radar"><span class="radar-ring"></span><ha-icon icon="mdi:map-marker-radius"></ha-icon></div>
@@ -647,10 +646,10 @@ class BydChinaCard extends HTMLElement {
         </div>
       </div>
       <div class="chip-row">
-        ${link ? `<a class="btn primary" href="${link}" target="_blank" rel="noopener"><ha-icon icon="mdi:map"></ha-icon>在地图中查看</a>` : '<span class="muted">暂无 GPS 数据</span>'}
+        <a class="btn primary" href="/lovelace/map"><ha-icon icon="mdi:map"></ha-icon>在抽屉地图中查看</a>
         <button class="btn" data-action="press" data-arg="btn_find_car"><ha-icon icon="mdi:car-search"></ha-icon>寻车</button>
       </div>
-      <div class="muted footnote">不依赖任何地图 API Key；点击外部地图链接将在新标签页打开 OpenStreetMap，仅传递经纬度坐标。</div>
+      <div class="muted footnote">${hasGps ? '车辆位置已同步到侧边栏「地图」（高德地图，WGS-84 自动转 GCJ-02），可与家人和设备标记同屏显示；坐标仅在本机 Home Assistant 内使用，不向第三方上报。' : '暂无 GPS 数据，定位更新后将在「地图」页自动显示车辆标记。'}</div>
     </div>`;
   }
 

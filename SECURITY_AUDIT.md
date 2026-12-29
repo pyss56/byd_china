@@ -29,7 +29,7 @@
 | 发送的数据 | 手机号、密码（经 `MD5(MD5(password))` 派生密钥加密）、合成设备指纹（IMEI MD5、机型等）、VIN、控制 PIN 校验、远程控制指令、GPS/车况查询请求——均为复刻比亚迪 App 协议所必需 |
 | 第三方上传/遥测 | **无**：未发现文件/图片上传接口、统计埋点、崩溃上报、analytics SDK、MQTT 实际连接或第三方域名请求（源码中 `homeassistant.com`、`description.com` 仅出现在文档字符串/正则中） |
 | 本地落盘 | 调试转储 `.storage/byd_vehicle_debug/*.json` 含完整 VIN 与 GPS 坐标，默认关闭，仅写本地不上传；目录 `0700`、文件 `0600` |
-| 前端卡片（2026.12.29.2+） | `www/byd-china-card.js` 为本地自包含 ES Module，由集成注册 `/byd_china/byd-china-card.js` 静态路径；无外部 CDN、无第三方 JS 依赖、无埋点/上报，仅用户点击「定位」时跳转 OpenStreetMap；所有文本经 HTML 转义，控车动作复用 HA 服务与比亚迪云端 PIN 校验 |
+| 前端卡片（2026.12.29.2+） | `www/byd-china-card.js` 为本地自包含 ES Module，由集成注册 `/byd_china/byd-china-card.js` 静态路径；无外部 CDN、无第三方 JS 依赖、无埋点/上报、无外部地图瓦片或地图 Key；「定位」页仅跳转到本机 HA 侧边栏「地图」（高德地图卡片，WGS-84 自动转 GCJ-02）；所有文本经 HTML 转义，控车动作复用 HA 服务与比亚迪云端 PIN 校验 |
 
 ## 协议与生态固有风险（不可单方面修改，需知悉）
 
@@ -37,6 +37,7 @@
 2. **凭据落盘于 HA 配置条目**：账号密码与控制 PIN 保存在 Home Assistant 的 `.storage/core.config_entries`，需在 NAS 层面限制 `.storage` 目录权限并定期备份加密。
 3. **远程控制能力**：集成提供锁车/解锁、空调、车窗等控制服务（需 6 位控制 PIN 校验），HA 侧应限制暴露到公网，务必通过 HTTPS 反代 + 强鉴权访问。
 4. **许可证缺失**：上游仓库未声明 LICENSE，fork 后再分发/公开提供 HACS 自定义仓库存在授权不确定性；正式对外分发前建议联系原作者确认许可。
+5. **与官方 App 的单会话互斥**：比亚迪中国区云端按账号维持单一有效会话，本集成 `/app/auth/login` 签发新 token 会使官方 App 掉线（`code=22`），官方 App 登录也会使集成会话失效并触发 `_retry_on_session_expired` 自动重登。属云端策略，不能通过客户端参数规避；缓解方式见 README「已知限制：与官方 App 的登录互斥」（授权副账号、错峰启用、重登冷却，或改用车机端 MQTT 采集）。
 
 ## 供应链与 workflow 加固（见 `.github/workflows/release.yml`）
 
