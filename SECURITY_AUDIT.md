@@ -1,6 +1,6 @@
 # BYD China 集成安全审计报告
 
-- 审计基线：`BeYourDreams/byd_china` @ `0489567`（版本 `2026.08.13.3`）；加固后版本 `pyss56/byd_china` `2026.12.29.1`
+- 审计基线：`BeYourDreams/byd_china` @ `0489567`（版本 `2026.08.13.3`）；加固后版本 `pyss56/byd_china` `2026.12.29.3`（含 Lovelace 仪表板卡片）
 - 审计日期：2026-12-29
 - 审计范围：全仓库 Python 源码、GitHub Actions workflow、manifest/HACS 配置、git 全历史、网络出站与上传行为
 - 方法：静态代码审查（凭据流、加密实现、网络层、日志与文件落盘、危险调用）、正则扫描（密钥/Token/私钥/硬编码口令）、依赖与供应链检查、出站域名与 HTTP 方法核查
@@ -29,6 +29,7 @@
 | 发送的数据 | 手机号、密码（经 `MD5(MD5(password))` 派生密钥加密）、合成设备指纹（IMEI MD5、机型等）、VIN、控制 PIN 校验、远程控制指令、GPS/车况查询请求——均为复刻比亚迪 App 协议所必需 |
 | 第三方上传/遥测 | **无**：未发现文件/图片上传接口、统计埋点、崩溃上报、analytics SDK、MQTT 实际连接或第三方域名请求（源码中 `homeassistant.com`、`description.com` 仅出现在文档字符串/正则中） |
 | 本地落盘 | 调试转储 `.storage/byd_vehicle_debug/*.json` 含完整 VIN 与 GPS 坐标，默认关闭，仅写本地不上传；目录 `0700`、文件 `0600` |
+| 前端卡片（2026.12.29.2+） | `www/byd-china-card.js` 为本地自包含 ES Module，由集成注册 `/byd_china/byd-china-card.js` 静态路径；无外部 CDN、无第三方 JS 依赖、无埋点/上报，仅用户点击「定位」时跳转 OpenStreetMap；所有文本经 HTML 转义，控车动作复用 HA 服务与比亚迪云端 PIN 校验 |
 
 ## 协议与生态固有风险（不可单方面修改，需知悉）
 
