@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.29.6';
+const CARD_VERSION = '2026.12.29.7';
 const CARD_TAG = 'byd-china-card';
 
 const TABS = [
@@ -56,6 +56,18 @@ const ENTITY_MAP = {
   btn_find_car: { domain: 'button', suffixes: ['find_car'] },
   btn_flash_lights: { domain: 'button', suffixes: ['flash_lights'] },
 };
+
+// 用于推断本车实体前缀的 BYD 独有后缀（按可靠性排序），避免误用手机/手表电量传感器
+const PREFIX_ANCHORS = [
+  'vehicle_image', 'car_type', 'c_car_type', 'exterior_color', 'auto_out_color',
+  'ev_range', 'ev_endurance', 'fuel_range', 'oil_endurance', 'odometer',
+  'total_mileage', 'power_gear', 'charging_state', 'account_type', 'license_plate',
+];
+// 这些车辆专属指标必须严格匹配本车前缀，禁止跨设备回退
+const PREFIX_REQUIRED = new Set([
+  'title', 'car_type', 'vehicle_image', 'exterior_color', 'battery_level',
+  'ev_range', 'fuel_level', 'fuel_range', 'odometer', 'speed', 'power_gear', 'charging_state',
+]);
 
 const WARNING_KEYS = [
   'power_battery_status', 'charging_system', 'srs', 'esp', 'braking_system',
@@ -215,9 +227,16 @@ class BydChinaCard extends HTMLElement {
 
   _inferPrefix(states) {
     if (this._config.device_prefix) return String(this._config.device_prefix);
-    const ids = Object.keys(states).filter((id) => ENTITY_MAP.battery_level.suffixes.some((s) => id.endsWith(s)));
-    if (ids.length) return ids[0].split('.')[1].replace(/_[^_]+$/, '');
-    const bydIds = Object.keys(states).filter((id) => id.includes('_vin'));
+    // 只用 BYD 集成独有的实体后缀推断前缀，避免把手机/手表等其他设备的电量传感器误当成本车实体。
+    const ids = Object.keys(states);
+    for (const anchor of PREFIX_ANCHORS) {
+      const hit = ids.find((id) => {
+        const tail = id.split('.')[1] || '';
+        return tail.endsWith(`_${anchor}`);
+      });
+      if (hit) return hit.split('.')[1].slice(0, -(anchor.length + 1));
+    }
+    const bydIds = ids.filter((id) => id.includes('_vin'));
     return bydIds.length ? bydIds[0].split('.')[1].replace(/_[^_]+$/, '') : '';
   }
 
@@ -233,7 +252,7 @@ class BydChinaCard extends HTMLElement {
       const tail = id.replace(`${spec.domain}.`, '');
       return spec.suffixes.some((suffix) => tail === suffix || tail.endsWith(`_${suffix}`));
     });
-    if (!candidates.length && prefix) {
+    if (!candidates.length && prefix && !PREFIX_REQUIRED.has(key)) {
       return Object.keys(states)
         .filter((id) => id.split('.')[0] === spec.domain && spec.suffixes.some((s) => id.endsWith(s)))
         .map((id) => states[id])[0] || null;
@@ -780,14 +799,17 @@ class BydChinaCard extends HTMLElement {
       .pulse { width: 6px; height: 6px; border-radius: 50%; background: #38d39f; animation: bydPulse 1.6s infinite; }
       @keyframes bydPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
       .hero-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 4px; }
-      .hero-car-wrap { position: relative; }
+      .hero-car-wrap { position: relative; display: flex; align-items: center; justify-content: center; min-height: 150px; }
+      .hero-car-wrap.has-photo::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: 8%; height: 42%;
+        border-radius: 50%; pointer-events: none;
+        background: radial-gradient(ellipse at center, rgba(76,201,255,.30), rgba(76,201,255,0) 70%);
+        filter: blur(8px); }
       .hero-car-wrap.has-photo .hero-car { display: none; }
-      .hero-car-photo { border-radius: 16px; padding: 6px 10px;
-        background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(226,236,246,.94));
-        box-shadow: 0 12px 26px rgba(4,12,28,.45), inset 0 1px 0 rgba(255,255,255,.9); }
-      .hero-car-photo img { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto; }
+      .hero-car-photo { position: relative; z-index: 1; width: 100%; padding: 0; background: transparent; border: 0; box-shadow: none; }
+      .hero-car-photo img { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto;
+        filter: drop-shadow(0 16px 20px rgba(3,10,24,.55)); }
       .hero-car { width: 100%; max-width: 380px; height: auto; display: block; filter: drop-shadow(0 10px 18px rgba(4,12,28,.65)); }
-      .hero.is-charging .hero-car { animation: bydFloat 4s ease-in-out infinite; }
+      .hero.is-charging .hero-car, .hero.is-charging .hero-car-photo { animation: bydFloat 4s ease-in-out infinite; }
       @keyframes bydFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
       .hero-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .hero-stat { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px;
