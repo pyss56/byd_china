@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.29.3
+
+- 修复 Lovelace 卡片资源自动注册：新版 Home Assistant 写入资源需使用 `res_type` 字段（旧版回退 `type`），并先加载资源集合避免覆盖已有条目。
+- 将 `manifest.json` 版本读取移出事件循环，消除 HA 的阻塞调用告警。
+
 ## 2026.12.29.2
 
 - 新增配套 Lovelace 仪表板卡片 `custom_components/byd_china/www/byd-china-card.js`（概览 / 空调 / 车辆 / 胎压 / 定位 / 控制 六个标签页，实体自动发现、可视编辑器、二次确认、无外部 CDN 与地图 Key）。
