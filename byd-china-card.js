@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.29.5';
+const CARD_VERSION = '2026.12.29.6';
 const CARD_TAG = 'byd-china-card';
 
 const TABS = [
@@ -22,6 +22,7 @@ const ENTITY_MAP = {
   title: { domain: 'sensor', suffixes: ['license_plate', 'auto_plate'] },
   car_type: { domain: 'sensor', suffixes: ['car_type', 'c_car_type'] },
   vehicle_image: { domain: 'sensor', suffixes: ['vehicle_image'] },
+  exterior_color: { domain: 'sensor', suffixes: ['exterior_color', 'auto_out_color'] },
   battery_level: { domain: 'sensor', suffixes: ['battery_level', 'elec_percent'] },
   ev_range: { domain: 'sensor', suffixes: ['ev_range', 'ev_endurance'] },
   fuel_level: { domain: 'sensor', suffixes: ['fuel_level', 'oil_percent'] },
@@ -323,6 +324,10 @@ class BydChinaCard extends HTMLElement {
     const evRange = this._state('ev_range');
     const fuelRange = this._state('fuel_range');
     const plate = this._state('title')?.state || this._config.title || '比亚迪车辆';
+    const carType = this._state('car_type')?.state || 'BYD China';
+    const exteriorColor = this._state('exterior_color')?.state || '';
+    const vehicleImg = this._state('vehicle_image')?.state || '';
+    const hasPhoto = /^https?:\/\//i.test(vehicleImg) && !this._imageFailed;
     const charging = isCharging(this._state('charging_state'));
     const updated = relativeTime(this._state('last_updated'));
     const lockState = this._state('lock');
@@ -340,7 +345,7 @@ class BydChinaCard extends HTMLElement {
           <div class="hero-identity">
             <div class="hero-eyebrow">BYD · 中国区车况</div>
             <div class="hero-title">${esc(plate)}</div>
-            <div class="hero-sub">${esc(this._state('car_type')?.state || 'BYD China')} <span class="dot">·</span> 更新于 ${esc(updated)}</div>
+            <div class="hero-sub">${esc(carType)}${exteriorColor ? ` <span class="dot">·</span> ${esc(exteriorColor)}` : ''} <span class="dot">·</span> 更新于 ${esc(updated)}</div>
           </div>
           <div class="hero-badge" style="--badge:${badgeColor}">
             <ha-icon icon="${batteryIcon(battery)}"></ha-icon>
@@ -349,7 +354,8 @@ class BydChinaCard extends HTMLElement {
           </div>
         </div>
         <div class="hero-body">
-          <div class="hero-car-wrap">
+          <div class="hero-car-wrap ${hasPhoto ? 'has-photo' : ''}">
+            ${hasPhoto ? `<div class="hero-car-photo"><img src="${esc(vehicleImg)}" alt="${esc(carType)}" loading="lazy" /></div>` : ''}
             <svg viewBox="0 0 460 160" class="hero-car" aria-hidden="true">
               <defs>
                 <linearGradient id="bydBodyGrad" x1="0" y1="0" x2="0" y2="1">
@@ -712,6 +718,15 @@ class BydChinaCard extends HTMLElement {
       </ha-card>
       ${this._renderConfirm()}`;
     this.shadowRoot.querySelectorAll('[data-action]').forEach((el) => el.addEventListener('click', this._boundClick));
+    const carImg = this.shadowRoot.querySelector('.hero-car-photo img');
+    if (carImg) {
+      carImg.addEventListener('error', () => {
+        if (!this._imageFailed) {
+          this._imageFailed = true;
+          this.render();
+        }
+      }, { once: true });
+    }
   }
 
   _styles() {
@@ -766,6 +781,11 @@ class BydChinaCard extends HTMLElement {
       @keyframes bydPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
       .hero-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 4px; }
       .hero-car-wrap { position: relative; }
+      .hero-car-wrap.has-photo .hero-car { display: none; }
+      .hero-car-photo { border-radius: 16px; padding: 6px 10px;
+        background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(226,236,246,.94));
+        box-shadow: 0 12px 26px rgba(4,12,28,.45), inset 0 1px 0 rgba(255,255,255,.9); }
+      .hero-car-photo img { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto; }
       .hero-car { width: 100%; max-width: 380px; height: auto; display: block; filter: drop-shadow(0 10px 18px rgba(4,12,28,.65)); }
       .hero.is-charging .hero-car { animation: bydFloat 4s ease-in-out infinite; }
       @keyframes bydFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
