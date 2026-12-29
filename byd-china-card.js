@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.29.4';
+const CARD_VERSION = '2026.12.29.5';
 const CARD_TAG = 'byd-china-card';
 
 const TABS = [
