@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.29.42';
+const CARD_VERSION = '2026.12.31.1';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -36,8 +36,15 @@ const TABS = [
   { id: 'climate', label: '空调', icon: 'mdi:air-conditioner' },
   { id: 'vehicle', label: '车辆', icon: 'mdi:car-door' },
   { id: 'location', label: '定位', icon: 'mdi:map-marker' },
+  { id: 'settings', label: '设置', icon: 'mdi:cog-outline' },
   { id: 'actions', label: '控制', icon: 'mdi:remote' },
 ];
+
+// 设置页/链接等默认值（可通过卡片配置或设置页（localStorage）覆盖）
+const DEFAULT_MAP_URL = '/map/map';
+const DEFAULT_FUEL_KWH_RATIO = 3.5; // 官方综合能耗换算：1 L 燃油 ≈ 3.5 kWh 电
+const DEFAULT_HOME_MARGIN_M = 50;    // 在家判定余量：zone.home 半径 + 余量
+const AC_UNLIMITED = '不限';
 
 // 基于 byd_china 实体注册表实测的实体后缀映射；优先按 device_prefix 匹配，避免多车冲突。
 const ENTITY_MAP = {
@@ -283,11 +290,18 @@ class BydChinaCard extends HTMLElement {
     this._feedbackTimer = null;
     this._trend = { loading: false, data: null, ts: 0, err: null };
     this._boundClick = this._onClick.bind(this);
+    this._boundPrefChange = this._onPrefChange.bind(this);
     this._boundTouchStart = this._onTouchStart.bind(this);
     this._boundTouchEnd = this._onTouchEnd.bind(this);
     this._geocode = null;
     this._geocodeSeq = 0;
     this._amapPromise = null;
+    this._amapCfg = null;
+    this._prefs = null;
+    this._siteLoaded = false;
+    this._siteLoading = false;
+    this._siteRetryAt = 0;
+    this._acKeepTimer = null;
   }
 
   setConfig(config) {
@@ -305,14 +319,22 @@ class BydChinaCard extends HTMLElement {
     this.render();
   }
 
+  // 站点配置（车图路径 / 一键备车脚本）由 HA 鉴权接口提供：
+  // 必须走 hass.callApi（自动带 Authorization 头）；裸 fetch 同源请求没有认证信息会 401，导致车图丢失
   async _loadSiteConfig() {
+    if (this._siteLoaded || this._siteLoading) return;
+    if (!this._hass || typeof this._hass.callApi !== 'function') return;
+    if (this._siteRetryAt && Date.now() < this._siteRetryAt) return;
+    this._siteLoading = true;
     try {
-      const resp = await fetch(SITE_CONFIG_URL, { credentials: 'same-origin' });
-      if (resp.ok) {
-        const data = await resp.json();
-        if (data && typeof data === 'object') this._site = data;
-      }
-    } catch (_) { /* 站点配置缺失时按默认渲染 */ }
+      const data = await this._hass.callApi('GET', 'byd_china/site_config');
+      if (data && typeof data === 'object') this._site = data;
+      this._siteLoaded = true;
+    } catch (_) {
+      this._siteRetryAt = Date.now() + 15000;
+    } finally {
+      this._siteLoading = false;
+    }
     this.render();
   }
 
@@ -336,11 +358,13 @@ class BydChinaCard extends HTMLElement {
 
   disconnectedCallback() {
     this._stopAutoRefresh();
+    if (this._acKeepTimer) { clearInterval(this._acKeepTimer); this._acKeepTimer = null; }
   }
 
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
+    if (!this._siteLoaded && !this._siteLoading) this._loadSiteConfig();
     if (first && this.isConnected) this._maybeInitialRefresh();
     const sig = this._renderSignature();
     if (sig === this._lastSig) return;
@@ -413,6 +437,7 @@ class BydChinaCard extends HTMLElement {
       Object.entries(states).map(([id, st]) => [
         id, st.state, st.attributes?.temperature,
         st.attributes?.current_temperature, st.attributes?.hvac_mode,
+        st.attributes?.preset_mode, st.attributes?.fan_mode, st.attributes?.swing_mode,
         st.attributes?.unit_of_measurement,
         st.attributes?.latitude, st.attributes?.longitude, st.attributes?.in_zones, st.attributes?.radius,
         id.startsWith('zone.') ? st.attributes?.friendly_name : null,
@@ -434,6 +459,186 @@ class BydChinaCard extends HTMLElement {
 
   _storageKey() {
     return `byd-china-card:tab:${this._config.device_prefix || 'default'}`;
+  }
+
+  // ---------- 设置页偏好（localStorage，按车辆前缀隔离） ----------
+  _prefKey() {
+    return `byd-china-card:prefs:${this._config.device_prefix || this._inferPrefix(this._allEntities()) || 'default'}`;
+  }
+
+  _defaultPrefs() {
+    return {
+      map_url: this._config.map_url || DEFAULT_MAP_URL,
+      fuel_kwh_ratio: Number(this._config.fuel_kwh_ratio) > 0 ? Number(this._config.fuel_kwh_ratio) : DEFAULT_FUEL_KWH_RATIO,
+      home_margin_m: Number.isFinite(Number(this._config.home_margin_m)) ? Number(this._config.home_margin_m) : DEFAULT_HOME_MARGIN_M,
+      trend_range: '24h',
+      precondition: { temp: 25, cycle: '内循环', fan: '自动', duration: '10分钟' },
+      ac: null,
+    };
+  }
+
+  _loadPrefs() {
+    if (this._prefs) return this._prefs;
+    const base = this._defaultPrefs();
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(this._prefKey()) || 'null'); } catch (_) { saved = null; }
+    const prefs = { ...base, ...(saved && typeof saved === 'object' ? saved : {}) };
+    prefs.precondition = { ...base.precondition, ...(saved?.precondition || {}) };
+    if (!prefs.ac || typeof prefs.ac !== 'object') prefs.ac = null;
+    const ratio = Number(prefs.fuel_kwh_ratio);
+    prefs.fuel_kwh_ratio = Number.isFinite(ratio) && ratio > 0.5 ? Math.min(20, ratio) : base.fuel_kwh_ratio;
+    const margin = Number(prefs.home_margin_m);
+    prefs.home_margin_m = Number.isFinite(margin) && margin >= 0 ? Math.min(2000, margin) : base.home_margin_m;
+    if (!prefs.map_url) prefs.map_url = base.map_url;
+    if (!['24h', 'month'].includes(prefs.trend_range)) prefs.trend_range = '24h';
+    this._prefs = prefs;
+    return prefs;
+  }
+
+  _savePrefs() {
+    if (!this._prefs) return;
+    try { localStorage.setItem(this._prefKey(), JSON.stringify(this._prefs)); } catch (_) { /* ignore */ }
+  }
+
+  // 记住最近一次使用的空调选项：关闭时作为悬浮窗默认勾选，点击「开启」时按此下发
+  _saveAcPrefs(patch) {
+    const prefs = this._loadPrefs();
+    prefs.ac = { ...(prefs.ac || {}), ...patch };
+    this._savePrefs();
+  }
+
+  // 空调当前展示值：运行时取实体状态，关闭时取上次记住的选项
+  _acView() {
+    const climate = this._state('climate');
+    const attrs = climate?.attributes || {};
+    const isOn = !!climate && !['off', 'unavailable', 'unknown'].includes(String(climate.state).toLowerCase());
+    const prefs = this._loadPrefs();
+    const ac = prefs.ac || {};
+    const target = this._climateTargetTemp();
+    const liveTemp = attrs.temperature !== null && attrs.temperature !== undefined && attrs.temperature !== ''
+      && Number.isFinite(Number(attrs.temperature)) ? Number(attrs.temperature) : null;
+    const temp = isOn ? (liveTemp ?? target.value) : (Number.isFinite(Number(ac.temp)) ? Number(ac.temp) : target.value);
+    return {
+      on: isOn,
+      attrs,
+      temp,
+      preset: isOn ? (attrs.preset_mode || ac.preset || null) : (ac.preset || attrs.preset_mode || null),
+      fan: isOn ? (attrs.fan_mode || ac.fan || null) : (ac.fan || attrs.fan_mode || null),
+      swing: isOn ? (attrs.swing_mode || ac.swing || null) : (ac.swing || attrs.swing_mode || null),
+      remembered: !!(ac && Object.keys(ac).length),
+    };
+  }
+
+  // 按参数启动/调整空调：只下发与当前实体有差异的项，最后用 set_temperature 汇总
+  // （集成每次 OPENAIR 都会带上当前 optimistic 的 preset/fan/timeSpan，最后一次调用即完整参数）
+  _applyAc(opts = {}, toastText = '') {
+    const climate = this._state('climate');
+    if (!climate || !this._hass) return;
+    const attrs = climate.attributes || {};
+    const view = this._acView();
+    const temp = Number.isFinite(Number(opts.temp)) ? Math.min(33, Math.max(17, Math.round(Number(opts.temp)))) : view.temp;
+    const preset = opts.preset || view.preset;
+    const fan = opts.fan || view.fan;
+    const swing = opts.swing || view.swing;
+    // 云端只接受 10–30 分钟定时关闭：「不限」实际先按最长 30 分钟下发，再由续时器每 9 分钟重发
+    const swingModes = Array.isArray(attrs.swing_modes) ? attrs.swing_modes : [];
+    const sendSwing = swing === AC_UNLIMITED
+      ? (swingModes.includes('30分钟') ? '30分钟' : (swingModes[swingModes.length - 1] || ''))
+      : swing;
+    const calls = [];
+    if (preset && Array.isArray(attrs.preset_modes) && attrs.preset_modes.includes(preset) && preset !== attrs.preset_mode) {
+      calls.push(['set_preset_mode', { preset_mode: preset }]);
+    }
+    if (fan && Array.isArray(attrs.fan_modes) && attrs.fan_modes.includes(fan) && fan !== attrs.fan_mode) {
+      calls.push(['set_fan_mode', { fan_mode: fan }]);
+    }
+    if (sendSwing && Array.isArray(attrs.swing_modes) && attrs.swing_modes.includes(sendSwing) && sendSwing !== attrs.swing_mode) {
+      calls.push(['set_swing_mode', { swing_mode: sendSwing }]);
+    }
+    if (temp !== null && temp !== undefined) calls.push(['set_temperature', { temperature: temp }]);
+    if (!calls.length) return;
+    const entityId = climate.entity_id;
+    const send = (svc, data) => {
+      try {
+        return Promise.resolve(this._hass.callService('climate', svc, { entity_id: entityId, ...data }))
+          .catch((err) => this._showFeedback('err', this._friendlyError(err, '空调设置')));
+      } catch (err) {
+        this._showFeedback('err', this._friendlyError(err, '空调设置'));
+        return Promise.resolve();
+      }
+    };
+    // 先下发模式/风量/时长，间隔 1.5s 让集成写入 optimistic 状态，最后下发温度（汇总为一条完整 OPENAIR）
+    calls.forEach(([svc, data], idx) => {
+      if (idx === 0) send(svc, data);
+      else {
+        const t = setTimeout(() => send(svc, data), idx * 1500);
+        t?.unref?.();
+      }
+    });
+    const done = setTimeout(() => {
+      this._scheduleSync();
+      this._syncAcKeepAlive(true);
+      if (toastText) this._showFeedback('ok', toastText);
+      this.render();
+    }, Math.max(0, calls.length - 1) * 1500 + 600);
+    done?.unref?.();
+  }
+
+  // 「不限」运行时长：比亚迪云端只接受 10–30 分钟（timeSpan 1–5，到点自动关闭空调），
+  // 页面保持打开时每 9 分钟续时一次（重新下发 OPENAIR），关闭页面/App 后停止续时
+  _syncAcKeepAlive(force = false) {
+    const prefs = this._loadPrefs();
+    const climate = this._state('climate');
+    const on = !!climate && !['off', 'unavailable', 'unknown'].includes(String(climate.state).toLowerCase());
+    const want = !!climate && prefs.ac?.swing === AC_UNLIMITED && (on || force);
+    if (want && !this._acKeepTimer) {
+      const timer = setInterval(() => this._acKeepTick(), 9 * 60 * 1000);
+      timer?.unref?.();
+      this._acKeepTimer = timer;
+    } else if (!want && this._acKeepTimer) {
+      clearInterval(this._acKeepTimer);
+      this._acKeepTimer = null;
+    }
+  }
+
+  _acKeepTick() {
+    const climate = this._state('climate');
+    const on = !!climate && !['off', 'unavailable', 'unknown'].includes(String(climate.state).toLowerCase());
+    const prefs = this._loadPrefs();
+    if (!on || prefs.ac?.swing !== AC_UNLIMITED || !this._hass) { this._syncAcKeepAlive(); return; }
+    const temp = Number.isFinite(Number(prefs.ac.temp)) ? Number(prefs.ac.temp) : this._climateTargetTemp().value;
+    if (temp === null || temp === undefined) return;
+    try {
+      Promise.resolve(this._hass.callService('climate', 'set_temperature', { entity_id: climate.entity_id, temperature: temp }))
+        .catch(() => {});
+    } catch (_) { /* ignore */ }
+  }
+
+  // 一键备车：按设置页的默认模式/风量/时长/温度下发；无空调实体时回退到备车脚本
+  _runPrecondition() {
+    const climate = this._state('climate');
+    if (!climate) {
+      const script = this._state('precondition');
+      if (!script || !this._hass) return Promise.resolve();
+      const [domain] = String(script.entity_id).split('.');
+      const p = Promise.resolve(this._hass.callService(domain, 'turn_on', { entity_id: script.entity_id }));
+      this._scheduleSync();
+      return p.catch((err) => this._showFeedback('err', this._friendlyError(err, '一键备车')));
+    }
+    const prefs = this._loadPrefs();
+    const p = prefs.precondition || {};
+    const view = this._acView();
+    const attrs = climate.attributes || {};
+    const opts = {
+      temp: Number.isFinite(Number(p.temp)) ? Number(p.temp) : view.temp,
+      preset: Array.isArray(attrs.preset_modes) && attrs.preset_modes.includes(p.cycle) ? p.cycle : view.preset,
+      fan: Array.isArray(attrs.fan_modes) && attrs.fan_modes.includes(p.fan) ? p.fan : view.fan,
+      swing: p.duration === AC_UNLIMITED || (Array.isArray(attrs.swing_modes) && attrs.swing_modes.includes(p.duration)) ? p.duration : view.swing,
+    };
+    this._saveAcPrefs({ ...opts });
+    this._applyAc(opts, '已发送备车指令');
+    this.render();
+    return Promise.resolve();
   }
 
   _allEntities() {
@@ -740,6 +945,16 @@ class BydChinaCard extends HTMLElement {
   }
 
   _press(key, confirmText = '') {
+    if (key === 'precondition') {
+      const run = () => { this._pop = null; this.render(); return this._runPrecondition(); };
+      if (confirmText) {
+        this._confirm = { text: confirmText, action: run };
+        this.render();
+      } else {
+        run();
+      }
+      return;
+    }
     const entity = this._state(key);
     if (!entity) return;
     const labels = {
@@ -851,26 +1066,90 @@ class BydChinaCard extends HTMLElement {
       this._feedback = null;
       this.render();
     } else if (action === 'climate_power') {
-      this._press(arg === 'on' ? 'btn_ac_on' : 'btn_ac_off', btn.dataset.confirm || '');
+      if (arg === 'on') {
+        const view = this._acView();
+        if (view.remembered) {
+          // 按上次记住的选项开启（默认勾选即生效），无记录时回退集成的开空调按钮
+          const run = () => {
+            this._pop = null;
+            this.render();
+            this._applyAc({ temp: view.temp, preset: view.preset, fan: view.fan, swing: view.swing });
+            const t = setTimeout(() => this._syncAcKeepAlive(), 1800);
+            t?.unref?.();
+          };
+          if (btn.dataset.confirm) {
+            this._confirm = { text: btn.dataset.confirm, action: run };
+            this.render();
+          } else {
+            run();
+          }
+        } else {
+          this._press('btn_ac_on', btn.dataset.confirm || '');
+        }
+      } else {
+        this._press('btn_ac_off', btn.dataset.confirm || '');
+      }
     } else if (action === 'climate_temp') {
       const climate = this._state('climate');
-      const base = this._climateTargetTemp().value;
+      const view = this._acView();
+      const base = view.temp;
       if (climate && base !== null) {
         const next = Math.min(33, Math.max(17, base + Number(arg)));
-        this._call('climate', 'set_temperature', climate.entity_id, { temperature: next });
+        this._saveAcPrefs({ temp: next });
+        if (view.on) this._call('climate', 'set_temperature', climate.entity_id, { temperature: next });
+        else this.render();
       }
     } else if (action === 'climate_mode') {
       const climate = this._state('climate');
       if (climate) this._call('climate', 'set_hvac_mode', climate.entity_id, { hvac_mode: arg });
     } else if (action === 'climate_preset') {
       const climate = this._state('climate');
-      if (climate) this._call('climate', 'set_preset_mode', climate.entity_id, { preset_mode: arg });
+      if (!climate) return;
+      this._saveAcPrefs({ preset: arg });
+      if (this._acView().on) this._call('climate', 'set_preset_mode', climate.entity_id, { preset_mode: arg });
+      else this.render();
     } else if (action === 'climate_fan') {
       const climate = this._state('climate');
-      if (climate) this._call('climate', 'set_fan_mode', climate.entity_id, { fan_mode: arg });
+      if (!climate) return;
+      this._saveAcPrefs({ fan: arg });
+      if (this._acView().on) this._call('climate', 'set_fan_mode', climate.entity_id, { fan_mode: arg });
+      else this.render();
     } else if (action === 'climate_swing') {
       const climate = this._state('climate');
-      if (climate) this._call('climate', 'set_swing_mode', climate.entity_id, { swing_mode: arg });
+      if (!climate) return;
+      this._saveAcPrefs({ swing: arg });
+      if (this._acView().on && arg !== AC_UNLIMITED) this._call('climate', 'set_swing_mode', climate.entity_id, { swing_mode: arg });
+      else this.render();
+      this._syncAcKeepAlive();
+    } else if (action === 'trend_range') {
+      const prefs = this._loadPrefs();
+      if (prefs.trend_range !== arg) {
+        prefs.trend_range = arg === 'month' ? 'month' : '24h';
+        this._savePrefs();
+        this._trend.ts = 0;
+        this._ensureTrend();
+        this.render();
+      }
+    } else if (action === 'pref_pre') {
+      const field = btn.dataset.field;
+      if (!field) return;
+      const prefs = this._loadPrefs();
+      prefs.precondition = { ...prefs.precondition, [field]: arg };
+      this._savePrefs();
+      this.render();
+    } else if (action === 'pref_pre_temp') {
+      const prefs = this._loadPrefs();
+      const cur = Number(prefs.precondition.temp) || 25;
+      const next = Math.min(33, Math.max(17, cur + Number(arg)));
+      prefs.precondition = { ...prefs.precondition, temp: next };
+      this._savePrefs();
+      this.render();
+    } else if (action === 'prefs_reset') {
+      try { localStorage.removeItem(this._prefKey()); } catch (_) { /* ignore */ }
+      this._prefs = null;
+      if (this._acKeepTimer) { clearInterval(this._acKeepTimer); this._acKeepTimer = null; }
+      this.render();
+      this._showFeedback('ok', '已恢复默认设置');
     } else if (action === 'confirm_yes') {
       const fn = this._confirm?.action;
       this._confirm = null;
@@ -880,6 +1159,30 @@ class BydChinaCard extends HTMLElement {
       this._confirm = null;
       this.render();
     }
+  }
+
+  // 设置页输入项变更：写入偏好并重绘（仅影响本机显示/默认参数，不发送车辆指令）
+  _onPrefChange(ev) {
+    const el = ev.target?.closest?.('[data-pref]');
+    if (!el) return;
+    const key = el.dataset.pref;
+    const prefs = this._loadPrefs();
+    const raw = String(el.value ?? '').trim();
+    if (key === 'map_url') {
+      let v = raw || DEFAULT_MAP_URL;
+      if (!v.startsWith('/')) v = `/${v}`;
+      prefs.map_url = v;
+    } else if (key === 'fuel_kwh_ratio') {
+      const n = Number(raw);
+      prefs.fuel_kwh_ratio = Number.isFinite(n) && n > 0.5 ? Math.min(20, n) : DEFAULT_FUEL_KWH_RATIO;
+    } else if (key === 'home_margin_m') {
+      const n = Number(raw);
+      prefs.home_margin_m = Number.isFinite(n) && n >= 0 ? Math.min(2000, Math.round(n)) : DEFAULT_HOME_MARGIN_M;
+    } else {
+      return;
+    }
+    this._savePrefs();
+    this.render();
   }
 
   _renderHeader() {
@@ -969,14 +1272,6 @@ class BydChinaCard extends HTMLElement {
               <img src="${heroImg}" alt="${esc(shortModel)}" loading="lazy" />
               ${driving ? '<div class="headlight-beam" aria-hidden="true"></div><div class="headlight-bloom" aria-hidden="true"></div>' : ''}
             </div>` : ''}
-            <div class="hero-battery-v" aria-hidden="true">
-              <div class="hero-battery-v-cap"></div>
-              <div class="hero-battery-v-track">
-                <div class="hero-battery-v-ticks"></div>
-                <div class="hero-battery-v-fill" style="height:${pct}%;--badge:${badgeColor}"></div>
-                ${cellLive}
-              </div>
-            </div>
             <svg viewBox="0 0 460 160" class="hero-car" aria-hidden="true">
               <defs>
                 <linearGradient id="bydBodyGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1018,6 +1313,14 @@ class BydChinaCard extends HTMLElement {
                 <circle cx="356" cy="126" r="3.5" fill="#c9f0ff"/>
               </g>
             </svg>
+            <div class="hero-battery-v" aria-hidden="true">
+              <div class="hero-battery-v-cap"></div>
+              <div class="hero-battery-v-track">
+                <div class="hero-battery-v-ticks"></div>
+                <div class="hero-battery-v-fill" style="height:${pct}%;--badge:${badgeColor}"></div>
+                ${cellLive}
+              </div>
+            </div>
           </div>
           <div class="hero-side">
             <div class="hero-apps">${apps.map((app) => `
@@ -1099,23 +1402,29 @@ class BydChinaCard extends HTMLElement {
     </div>`;
   }
 
-  // 拉取近 24h 能耗历史（电耗/油耗），供「能耗趋势」图使用；5 分钟内不重复请求。
+  // 拉取能耗历史（电耗/油耗；综合能耗由两者按折算系数计算），支持「近 24 小时」与「当月」；5 分钟内不重复请求。
   _ensureTrend() {
     const hass = this._hass;
     if (!hass || typeof hass.callApi !== 'function') return;
-    const tr = this._trend;
-    if (tr.loading) return;
+    const prefs = this._loadPrefs();
+    const range = prefs.trend_range === 'month' ? 'month' : '24h';
+    const tr = this._trend || {};
+    if (tr.loading && tr.range === range) return;
     const now = Date.now();
-    if (tr.ts && now - tr.ts < 5 * 60 * 1000) return;
+    if (tr.range === range && tr.ts && now - tr.ts < 5 * 60 * 1000) return;
     const el = this._findBySuffix('sensor', 'recent_50km_avg_consumption_electric');
     const fl = this._findBySuffix('sensor', 'recent_50km_avg_consumption_fuel');
     const ids = [el?.entity_id, fl?.entity_id].filter(Boolean);
     if (!ids.length) return;
-    const range = 24 * 3600 * 1000;
-    const start = new Date(now - range).toISOString();
-    tr.loading = true;
-    tr.err = null;
-    hass.callApi('GET', `history/period/${start}?filter_entity_id=${ids.join(',')}&minimal_response`)
+    let start;
+    if (range === 'month') {
+      const d = new Date(now);
+      start = new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0).getTime();
+    } else {
+      start = now - 24 * 3600 * 1000;
+    }
+    this._trend = { loading: true, range, series: tr.range === range ? (tr.series || {}) : {}, ids, start, end: now, ts: tr.ts || 0, err: null };
+    hass.callApi('GET', `history/period/${new Date(start).toISOString()}?filter_entity_id=${ids.join(',')}&minimal_response`)
       .then((res) => {
         const series = {};
         for (const list of res || []) {
@@ -1124,33 +1433,67 @@ class BydChinaCard extends HTMLElement {
           const pts = list.map((p) => {
             const t = new Date(p.last_changed || p.last_updated || p.t).getTime();
             const v = Number(p.state);
-            return Number.isFinite(t) && Number.isFinite(v) ? { t, v } : null;
+            return Number.isFinite(t) && Number.isFinite(v) && t >= start - 60000 ? { t, v } : null;
           }).filter(Boolean);
           if (eid && pts.length) series[eid] = pts;
         }
-        this._trend = { loading: false, series, ids, start: now - range, end: now, ts: now, err: null };
+        this._trend = { loading: false, range, series, ids, start, end: now, ts: Date.now(), err: null };
         this.render();
       })
       .catch((e) => {
-        this._trend = { ...tr, loading: false, ts: now, err: String(e?.message || e) };
+        this._trend = { loading: false, range, series: {}, ids, start, end: now, ts: Date.now(), err: String(e?.message || e) };
         this.render();
       });
   }
 
+  // 综合能耗（等效油耗 L/100km）= 油耗 + 电耗 / 油电折算系数；两条序列按时间归并并前向填充
+  _combineSeries(elPts, flPts, ratio) {
+    const r = Number(ratio) > 0 ? Number(ratio) : DEFAULT_FUEL_KWH_RATIO;
+    const times = Array.from(new Set(elPts.map((p) => p.t).concat(flPts.map((p) => p.t)))).sort((a, b) => a - b);
+    if (!times.length) return [];
+    let ei = 0;
+    let fi = 0;
+    let lastE = null;
+    let lastF = null;
+    const out = [];
+    for (const t of times) {
+      while (ei < elPts.length && elPts[ei].t <= t) { lastE = elPts[ei].v; ei += 1; }
+      while (fi < flPts.length && flPts[fi].t <= t) { lastF = flPts[fi].v; fi += 1; }
+      let v = null;
+      if (lastE !== null && lastF !== null) v = lastF + lastE / r;
+      else if (lastE !== null) v = lastE / r;
+      else if (lastF !== null) v = lastF;
+      if (v !== null) out.push({ t, v });
+    }
+    return out;
+  }
+
   _renderTrend() {
-    const tr = this._trend || {};
+    const prefs = this._loadPrefs();
+    const ratio = prefs.fuel_kwh_ratio;
+    const range = prefs.trend_range === 'month' ? 'month' : '24h';
+    const tr = (this._trend && this._trend.range === range) ? this._trend : { range, loading: true, series: {} };
     const elObj = this._findBySuffix('sensor', 'recent_50km_avg_consumption_electric');
     const flObj = this._findBySuffix('sensor', 'recent_50km_avg_consumption_fuel');
     const series = tr.series || {};
     const elPts = elObj ? (series[elObj.entity_id] || []) : [];
     const flPts = flObj ? (series[flObj.entity_id] || []) : [];
-    const head = this._sectionHead('能耗趋势', '近 24 小时');
+    const tabs = `<span class="trend-tabs">
+        <button class="mini-chip ${range === '24h' ? 'active' : ''}" data-action="trend_range" data-arg="24h">近 24 小时</button>
+        <button class="mini-chip ${range === 'month' ? 'active' : ''}" data-action="trend_range" data-arg="month">当月</button>
+      </span>`;
+    const head = this._sectionHead('能耗趋势', tabs);
     if (!tr.start || (!elPts.length && !flPts.length)) {
-      return `<div class="surface">${head}<div class="trend-empty">${tr.err ? '能耗趋势暂不可用' : '正在加载能耗历史…'}</div></div>`;
+      const emptyText = tr.loading
+        ? '正在加载能耗历史…'
+        : tr.err ? '能耗趋势暂不可用'
+        : (range === 'month' ? '当月暂无能耗历史记录（HA 历史库保留期不足或本月尚无数据）' : '近 24 小时暂无能耗历史记录');
+      return `<div class="surface">${head}<div class="trend-empty">${emptyText}</div></div>`;
     }
+    const combined = this._combineSeries(elPts, flPts, ratio);
     const W = 340, H = 132, L = 28, R = 10, T = 10, B = 20;
     const pw = W - L - R, ph = H - T - B;
-    const all = elPts.concat(flPts).map((p) => p.v);
+    const all = elPts.concat(flPts, combined).map((p) => p.v);
     const peak = Math.max(1, ...all);
     const yMax = Math.max(5, Math.ceil(peak / 5) * 5);
     const xOf = (t) => L + Math.max(0, Math.min(1, (t - tr.start) / (tr.end - tr.start))) * pw;
@@ -1159,7 +1502,13 @@ class BydChinaCard extends HTMLElement {
     const area = (pts) => pts.length < 2 ? '' :
       `${line(pts)} L${xOf(pts[pts.length - 1].t).toFixed(1)} ${(T + ph).toFixed(1)} L${xOf(pts[0].t).toFixed(1)} ${(T + ph).toFixed(1)} Z`;
     const dot = (pts, color) => pts.length ? `<circle cx="${xOf(pts[pts.length - 1].t).toFixed(1)}" cy="${yOf(pts[pts.length - 1].v).toFixed(1)}" r="3" fill="${color}" stroke="#0b1526" stroke-width="1.2"/>` : '';
-    const fmtT = (t) => new Date(t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const isMonth = range === 'month';
+    const fmtX = (t) => {
+      const d = new Date(t);
+      return isMonth
+        ? `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        : d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+    };
     const lastVal = (pts, obj) => {
       const v = pts.length ? pts[pts.length - 1].v : num(obj);
       return v === null ? '--' : v.toFixed(1);
@@ -1169,13 +1518,15 @@ class BydChinaCard extends HTMLElement {
       const y = yOf(v).toFixed(1);
       return `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" class="trend-grid"/><text x="${L - 5}" y="${Number(y) + 3.5}" class="trend-axis" text-anchor="end">${v % 1 === 0 ? v : v.toFixed(1)}</text>`;
     }).join('');
+    const rangeLabel = isMonth ? '当月' : '近 24 小时';
     return `<div class="surface trend-card">
       ${head}
       <div class="trend-legend">
-        <span class="trend-key"><i style="background:#38bdf8"></i>近 50km 电耗 <b>${lastVal(elPts, elObj)}</b> ${unitOf(elObj, 'kWh')}</span>
-        <span class="trend-key"><i style="background:#f59e0b"></i>近 50km 油耗 <b>${lastVal(flPts, flObj)}</b> ${unitOf(flObj, 'L')}</span>
+        <span class="trend-key"><i style="background:#38bdf8"></i>电耗 <b>${lastVal(elPts, elObj)}</b> ${unitOf(elObj, 'kWh')}</span>
+        <span class="trend-key"><i style="background:#f59e0b"></i>油耗 <b>${lastVal(flPts, flObj)}</b> ${unitOf(flObj, 'L')}</span>
+        <span class="trend-key"><i style="background:#a78bfa"></i>综合能耗 <b>${combined.length ? combined[combined.length - 1].v.toFixed(1) : '--'}</b> L/100km</span>
       </div>
-      <svg viewBox="0 0 ${W} ${H}" class="trend-svg" role="img" aria-label="近 24 小时能耗趋势">
+      <svg viewBox="0 0 ${W} ${H}" class="trend-svg" role="img" aria-label="能耗趋势（${rangeLabel}）">
         <defs>
           <linearGradient id="bydTrendFill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
@@ -1183,12 +1534,14 @@ class BydChinaCard extends HTMLElement {
           </linearGradient>
         </defs>
         ${gridY}
-        <text x="${L}" y="${H - 6}" class="trend-axis">${fmtT(tr.start)}</text>
-        <text x="${((L + W - R) / 2).toFixed(1)}" y="${H - 6}" class="trend-axis" text-anchor="middle">${fmtT((tr.start + tr.end) / 2)}</text>
-        <text x="${W - R}" y="${H - 6}" class="trend-axis" text-anchor="end">${fmtT(tr.end)}</text>
+        <text x="${L}" y="${H - 6}" class="trend-axis">${fmtX(tr.start)}</text>
+        <text x="${((L + W - R) / 2).toFixed(1)}" y="${H - 6}" class="trend-axis" text-anchor="middle">${fmtX((tr.start + tr.end) / 2)}</text>
+        <text x="${W - R}" y="${H - 6}" class="trend-axis" text-anchor="end">${fmtX(tr.end)}</text>
         ${elPts.length > 1 ? `<path d="${area(elPts)}" fill="url(#bydTrendFill)"/>` : ''}
+        ${combined.length > 1 ? `<path d="${line(combined)}" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
         ${flPts.length > 1 ? `<path d="${line(flPts)}" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
         ${elPts.length > 1 ? `<path d="${line(elPts)}" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+        ${dot(combined, '#a78bfa')}
         ${dot(flPts, '#f59e0b')}
         ${dot(elPts, '#38bdf8')}
       </svg>
@@ -1202,20 +1555,22 @@ class BydChinaCard extends HTMLElement {
     // 只在实际存在额外模式（制冷/制热/除湿等）时才显示模式按钮，避免开关重复。
     const modes = (attrs.hvac_modes || ['off', 'heat_cool'])
       .filter((m) => m !== 'off' && m !== 'heat_cool');
+    const view = this._acView();
     const target = this._climateTargetTemp();
-    const temp = target.value;
+    const temp = view.temp;
     const ratio = temp !== null ? Math.min(1, Math.max(0, (temp - 17) / 16)) : 0.5;
     const arc = Math.round(ratio * 260);
     const cabinTemp = attrs.current_temperature;
     const cabinText = cabinTemp !== null && cabinTemp !== undefined && cabinTemp !== '' ? `${cabinTemp}°C` : '--';
     const modeText = hvacLabel(attrs.hvac_mode || climate?.state);
+    const tempTag = view.on ? '' : (view.remembered ? ' · 上次设置' : (target.fromCache ? ' · 最近一次' : ''));
     return `<div class="panel">
       <div class="surface climate-hero">
         <div class="climate-dial" style="--arc:${arc}deg">
           <div class="climate-dial-inner">
             <ha-icon icon="mdi:air-conditioner"></ha-icon>
             <div class="climate-temp">${temp !== null ? `${temp}°` : '--'}</div>
-            <div class="climate-sub">设定温度${target.fromCache ? ' · 最近一次' : ''}</div>
+            <div class="climate-sub">设定温度${tempTag}</div>
           </div>
         </div>
         <div class="climate-info">
@@ -1355,7 +1710,7 @@ class BydChinaCard extends HTMLElement {
     this._loadAmapGeocoder().then((AMap) => {
       if (seq !== this._geocodeSeq) return;
       if (!AMap) {
-        this._geocode = { key, loading: false, address: '', err: '未配置高德 Key（amap_key）' };
+        this._geocode = { key, loading: false, address: '', err: '未配置高德 Key（amap_proxy 或卡片配置）' };
         this.render();
         return;
       }
@@ -1401,23 +1756,43 @@ class BydChinaCard extends HTMLElement {
         } catch (e) { reject(e); }
       });
     }
-    const key = this._config.amap_key;
-    const sec = this._config.amap_security_code;
-    if (!key) return null;
-    if (sec && !window._AMapSecurityConfig) window._AMapSecurityConfig = { securityJsCode: sec };
-    if (this._amapPromise) return this._amapPromise;
-    this._amapPromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = `https://webapi.amap.com/maps?v=2.0&key=${encodeURIComponent(key)}&plugin=AMap.Geocoder`;
-      script.async = true;
-      script.onload = () => {
-        if (window.AMap && window.AMap.Geocoder) resolve(window.AMap);
-        else reject(new Error('高德逆地理编码插件加载失败'));
-      };
-      script.onerror = () => reject(new Error('无法加载高德地图脚本'));
-      document.head.appendChild(script);
-    }).catch((e) => { this._amapPromise = null; throw e; });
+    if (!this._amapPromise) {
+      this._amapPromise = this._amapConfig().then((cfg) => {
+        if (!cfg.key) throw new Error('未配置高德 Key（amap_proxy 或卡片配置）');
+        // 优先 serviceHost：jscode 由 amap_proxy 在服务端注入，浏览器不出现安全密钥
+        if (cfg.service_host) window._AMapSecurityConfig = { serviceHost: cfg.service_host };
+        else if (cfg.security_code && !window._AMapSecurityConfig) window._AMapSecurityConfig = { securityJsCode: cfg.security_code };
+        return new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = `https://webapi.amap.com/maps?v=2.0&key=${encodeURIComponent(cfg.key)}&plugin=AMap.Geocoder`;
+          script.async = true;
+          script.onload = () => {
+            if (window.AMap && window.AMap.Geocoder) resolve(window.AMap);
+            else reject(new Error('高德逆地理编码插件加载失败'));
+          };
+          script.onerror = () => reject(new Error('无法加载高德地图脚本'));
+          document.head.appendChild(script);
+        });
+      }).catch((e) => { this._amapPromise = null; throw e; });
+    }
     return this._amapPromise;
+  }
+
+  // 高德配置：优先用 amap_proxy 的鉴权接口（key + 同源 serviceHost）；未装代理时回退卡片配置
+  async _amapConfig() {
+    if (this._amapCfg) return this._amapCfg;
+    let cfg = null;
+    if (this._hass && typeof this._hass.callApi === 'function') {
+      try {
+        const d = await this._hass.callApi('GET', 'amap_map_config');
+        if (d && d.amap_key) cfg = { key: d.amap_key, security_code: '', service_host: d.service_host || '' };
+      } catch (_) { /* 未安装 amap_proxy 时回退卡片配置 */ }
+    }
+    if (!cfg && this._config.amap_key) {
+      cfg = { key: this._config.amap_key, security_code: this._config.amap_security_code || '', service_host: '' };
+    }
+    this._amapCfg = cfg || { key: '', security_code: '', service_host: '' };
+    return this._amapCfg;
   }
 
   _renderLocation() {
@@ -1430,16 +1805,21 @@ class BydChinaCard extends HTMLElement {
     const pLon = Number.isFinite(attrs.longitude) ? attrs.longitude : (gpsLon ?? null);
     const hasGps = Number.isFinite(pLat) && Number.isFinite(pLon);
 
-    // 在家判定：以 HA 的 zone.home 半径（本机为 100 米）为准
+    // 在家判定：zone.home 半径 + 设置页的在家余量（默认 50 米），并参考 device_tracker 的 home 状态/区域
+    const prefs = this._loadPrefs();
     const homeZone = this._hass?.states?.['zone.home'];
     const hLat = Number(homeZone?.attributes?.latitude);
     const hLon = Number(homeZone?.attributes?.longitude);
     const radius = Number(homeZone?.attributes?.radius);
     const homeRadius = Number.isFinite(radius) && radius > 0 ? radius : 100;
+    const homeMargin = Math.max(0, Number(prefs.home_margin_m) || 0);
+    const effRadius = homeRadius + homeMargin;
     const distHome = hasGps && Number.isFinite(hLat) && Number.isFinite(hLon)
       ? distanceMeters(pLat, pLon, hLat, hLon) : null;
-    const isHome = distHome !== null && distHome <= homeRadius;
     const trackerState = cleanState(tracker?.state);
+    const trackerHome = trackerState === 'home'
+      || (Array.isArray(attrs.in_zones) && attrs.in_zones.includes('zone.home'));
+    const isHome = trackerHome || (distHome !== null && distHome <= effRadius);
     // 从 HA 区域实体解析显示名，兼容 tracker.state 为区域名或 entity_id
     const zoneObj = Object.entries(this._hass?.states || {}).find(([id, st]) =>
       id === trackerState || `zone.${trackerState}` === id || st.attributes?.friendly_name === trackerState);
@@ -1487,15 +1867,90 @@ class BydChinaCard extends HTMLElement {
           ${this._sectionHead('车辆定位', homeBadge)}
           ${addrHtml}
           <div class="coords"><span>纬度 <b>${Number.isFinite(pLat) ? pLat.toFixed(6) : '--'}</b></span><span>经度 <b>${Number.isFinite(pLon) ? pLon.toFixed(6) : '--'}</b></span></div>
-          <div class="muted">${distHome !== null ? `距「${esc(homeZone?.attributes?.friendly_name || '我的家')}」${formatDistance(distHome)}（半径 ${homeRadius} 米） · ` : ''}GPS 更新：${esc(relativeTime(this._state('gps_last_updated')))}</div>
+          <div class="muted">${distHome !== null ? `距「${esc(homeZone?.attributes?.friendly_name || '我的家')}」${formatDistance(distHome)}（半径 ${homeRadius} 米${homeMargin > 0 ? ` + 余量 ${homeMargin} 米` : ''}） · ` : ''}GPS 更新：${esc(relativeTime(this._state('gps_last_updated')))}</div>
           ${placeZonesHtml}
         </div>
       </div>
       <div class="chip-row">
-        <a class="btn primary" href="/lovelace/map"><ha-icon icon="mdi:map"></ha-icon>在地图中查看</a>
+        <a class="btn primary" href="${esc(prefs.map_url || DEFAULT_MAP_URL)}"><ha-icon icon="mdi:map"></ha-icon>在地图中查看</a>
         <button class="btn" data-action="press" data-arg="btn_find_car"><ha-icon icon="mdi:car-search"></ha-icon>寻车</button>
       </div>
-      <div class="muted footnote">${hasGps ? '点击「在地图中查看」跳转到「地图」页面（高德地图，WGS-84 自动转 GCJ-02），可与家人和设备标记同屏显示；位置名称通过高德逆地理编码解析。' : '暂无 GPS 数据，定位更新后将在「地图」页自动显示车辆标记。'}</div>
+      <div class="muted footnote">${hasGps ? `点击「在地图中查看」跳转到「地图」页面（当前设置：${esc(prefs.map_url || DEFAULT_MAP_URL)}，可在「设置」页签修改；高德地图，WGS-84 自动转 GCJ-02），可与家人和设备标记同屏显示；位置名称通过高德逆地理编码解析。` : '暂无 GPS 数据，定位更新后将在「地图」页自动显示车辆标记。'}</div>
+    </div>`;
+  }
+
+  _renderSettings() {
+    const prefs = this._loadPrefs();
+    const climate = this._state('climate');
+    const attrs = climate?.attributes || {};
+    const p = prefs.precondition || {};
+    const cycles = (Array.isArray(attrs.preset_modes) && attrs.preset_modes.length) ? attrs.preset_modes : ['外循环', '内循环'];
+    const fans = (Array.isArray(attrs.fan_modes) && attrs.fan_modes.length) ? attrs.fan_modes : ['自动'];
+    const durations = ((Array.isArray(attrs.swing_modes) && attrs.swing_modes.length)
+      ? attrs.swing_modes : ['10分钟', '15分钟', '20分钟', '25分钟', '30分钟']).concat([AC_UNLIMITED]);
+    const homeZone = this._hass?.states?.['zone.home'];
+    const homeRadius = Number(homeZone?.attributes?.radius) > 0 ? Number(homeZone.attributes.radius) : 100;
+    const chips = (action, field, values, current) => values.map((v) =>
+      `<button class="mini-chip ${current === v ? 'active' : ''}" data-action="${action}"${field ? ` data-field="${field}"` : ''} data-arg="${esc(v)}">${esc(v)}</button>`).join('');
+    const preTemp = Number.isFinite(Number(p.temp)) ? Number(p.temp) : 25;
+    return `<div class="panel">
+      <div class="surface settings-card">
+        ${this._sectionHead('一键备车默认参数', '用于空调悬浮窗 / 控制页的一键备车')}
+        <div class="set-row">
+          <div class="set-label">默认温度<small>备车启动时下发的设定温度（17–33°C）</small></div>
+          <div class="set-stepper">
+            <button class="btn icon-only" data-action="pref_pre_temp" data-arg="-1" aria-label="降低温度"><ha-icon icon="mdi:minus"></ha-icon></button>
+            <b>${preTemp}°C</b>
+            <button class="btn icon-only" data-action="pref_pre_temp" data-arg="1" aria-label="升高温度"><ha-icon icon="mdi:plus"></ha-icon></button>
+          </div>
+        </div>
+        <div class="set-row set-col">
+          <div class="set-label">循环模式</div>
+          <div class="chip-row">${chips('pref_pre', 'cycle', cycles, p.cycle)}</div>
+        </div>
+        <div class="set-row set-col">
+          <div class="set-label">风量</div>
+          <div class="chip-row">${chips('pref_pre', 'fan', fans, p.fan)}</div>
+        </div>
+        <div class="set-row set-col">
+          <div class="set-label">运行时长<small>即空调定时关闭时间（10–30 分钟）；「不限」在页面保持打开时每 9 分钟自动续时</small></div>
+          <div class="chip-row">${chips('pref_pre', 'duration', durations, p.duration)}</div>
+        </div>
+        <div class="muted footnote">备车入口：空调悬浮窗 / 控制页「一键备车」；未找到空调实体时回退到脚本 ${esc(this._preconditionScript)}。</div>
+      </div>
+      <div class="surface settings-card">
+        ${this._sectionHead('定位与能耗')}
+        <label class="set-field">
+          <span class="set-label">「在地图中查看」跳转页面</span>
+          <input class="set-input" data-pref="map_url" type="text" value="${esc(prefs.map_url)}" placeholder="/map/map" spellcheck="false" autocomplete="off" />
+          <small class="set-note">HA 页面路径，默认 /map/map（地图面板）；也可填写 /lovelace/xxx 等自定义页面。</small>
+        </label>
+        <label class="set-field">
+          <span class="set-label">在家判定余量（米）</span>
+          <input class="set-input" data-pref="home_margin_m" type="number" min="0" max="2000" step="10" value="${esc(prefs.home_margin_m)}" />
+          <small class="set-note">在家范围 = zone.home 半径（${homeRadius} 米）+ 余量，当前合计 ${homeRadius + (Number(prefs.home_margin_m) || 0)} 米；GPS 漂移导致「楼下却显示不在家」时可适当调大。</small>
+        </label>
+        <label class="set-field">
+          <span class="set-label">油电折算系数（1 L 燃油 ≈ ? kWh）</span>
+          <input class="set-input" data-pref="fuel_kwh_ratio" type="number" min="0.5" max="20" step="0.1" value="${esc(prefs.fuel_kwh_ratio)}" />
+          <small class="set-note">综合能耗（L/100km）= 油耗 + 电耗 ÷ 系数，对应「数据」页趋势图的综合能耗曲线，默认 3.5。</small>
+        </label>
+        <div class="set-row set-col">
+          <div class="set-label">能耗趋势默认范围</div>
+          <div class="chip-row">
+            <button class="mini-chip ${prefs.trend_range === '24h' ? 'active' : ''}" data-action="trend_range" data-arg="24h">近 24 小时</button>
+            <button class="mini-chip ${prefs.trend_range === 'month' ? 'active' : ''}" data-action="trend_range" data-arg="month">当月</button>
+          </div>
+        </div>
+      </div>
+      <div class="surface settings-card">
+        ${this._sectionHead('偏好数据')}
+        <div class="set-row">
+          <div class="set-label">恢复默认设置<small>清除本车在浏览器中保存的全部偏好（含上次空调选项与设置页参数），不影响车辆</small></div>
+          <button class="btn" data-action="prefs_reset"><ha-icon icon="mdi:backup-restore"></ha-icon>重置</button>
+        </div>
+        <div class="muted footnote">偏好保存在本机浏览器 localStorage（键：${esc(this._prefKey())}），仅影响本设备的显示与默认参数，不会同步到其他设备。</div>
+      </div>
     </div>`;
   }
 
@@ -1548,12 +2003,15 @@ class BydChinaCard extends HTMLElement {
     if (pop.type === 'lock') {
       const info = this._lockInfo();
       const powerOn = this._powerState() === 'on';
-      // 门锁弹层仅保留「上锁 / 解锁」两个大图标；当前状态已在概览门锁入口的图标和文字上显示
-      body = `<div class="pop-lock-actions">
-          <button class="lock-act ${!info.locked ? 'primary' : ''}" data-action="lock" data-arg="lock" title="上锁" aria-label="上锁" ${info.pending ? 'disabled' : ''}><ha-icon icon="mdi:lock"></ha-icon></button>
-          <button class="lock-act ${info.locked ? 'primary' : ''}" data-action="lock" data-arg="unlock" data-confirm="确认解锁车辆？" title="解锁" aria-label="解锁" ${info.pending ? 'disabled' : ''}><ha-icon icon="mdi:lock-open-variant"></ha-icon></button>
+      // 门锁弹层与后备箱弹层保持一致的结构：标题+状态 / 说明 / 上电提示 / 按钮 / 备注
+      body = `${head('门锁', info.locked ? '已上锁' : '未上锁')}
+        <div class="pop-text">${info.locked ? '车门当前处于已上锁状态。' : '车门当前处于未上锁状态。'}</div>
+        ${powerOn ? '<div class="pop-note pop-warn">车辆当前处于上电状态，云端会拒绝远程锁车/解锁，请先下电（熄火）后再操作。</div>' : ''}
+        <div class="pop-actions">
+          <button class="btn ${!info.locked ? 'primary' : ''}" data-action="lock" data-arg="lock" ${info.pending ? 'disabled' : ''}><ha-icon icon="mdi:lock"></ha-icon>上锁</button>
+          <button class="btn ${info.locked ? 'primary' : ''}" data-action="lock" data-arg="unlock" data-confirm="确认解锁车辆？" ${info.pending ? 'disabled' : ''}><ha-icon icon="mdi:lock-open"></ha-icon>解锁</button>
         </div>
-        ${powerOn ? '<div class="pop-note pop-warn">车辆当前处于上电状态，云端会拒绝远程锁车/解锁/关窗，请先下电（熄火）后再操作。</div>' : ''}`;
+        <div class="pop-note">${info.pending ? '正在等待车端确认门锁状态…' : '锁车/解锁指令由比亚迪云端执行并校验 6 位控制 PIN。'}</div>`;
     } else if (pop.type === 'window') {
       const win = this._windowInfo();
       const powerOn = this._powerState() === 'on';
@@ -1584,15 +2042,17 @@ class BydChinaCard extends HTMLElement {
     } else if (pop.type === 'climate') {
       const climate = this._state('climate');
       const attrs = climate?.attributes || {};
-      const on = climate && !['off', 'unavailable', 'unknown'].includes(String(climate.state).toLowerCase());
-      const target = this._climateTargetTemp();
-      const temp = target.value;
+      const view = this._acView();
+      const on = view.on;
+      const temp = view.temp;
       const modeText = hvacLabel(attrs.hvac_mode || climate?.state);
       const chipRow = (label, values, current, action) => (!values?.length ? '' : `<div class="pop-group"><span class="pop-group-label">${label}</span><div class="pop-chips">${values.map((m) => `<button class="mini-chip ${current === m ? 'active' : ''}" data-action="${action}" data-arg="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>`);
+      const swings = (attrs.swing_modes || []).concat([AC_UNLIMITED]);
       body = `${head('空调', on ? `运行中 · ${modeText}` : '已关闭')}
         <div class="pop-actions">
           <button class="btn primary" data-action="climate_power" data-arg="on" data-confirm="确认开启空调？"><ha-icon icon="mdi:power"></ha-icon>开启</button>
           <button class="btn" data-action="climate_power" data-arg="off"><ha-icon icon="mdi:power-off"></ha-icon>关闭</button>
+          <button class="btn" data-action="press" data-arg="precondition" data-confirm="确认一键备车？将按「设置」页的默认温度/循环/风量/时长启动空调。"><ha-icon icon="mdi:car-connected"></ha-icon>一键备车</button>
         </div>
         ${on ? '<div class="pop-note pop-warn">云端「关闭空调」与熄火/下电指令效果接近，关闭后车辆可能同时下电；车内使用时建议直接在车机上关闭。</div>' : ''}
         <div class="pop-row pop-temp">
@@ -1600,9 +2060,11 @@ class BydChinaCard extends HTMLElement {
           <span class="pop-temp-val">${temp !== null ? `${temp}°C` : '--'}</span>
           <button class="btn icon-only" data-action="climate_temp" data-arg="1" title="升温" ${temp === null ? 'disabled' : ''}><ha-icon icon="mdi:plus"></ha-icon></button>
         </div>
-        ${chipRow('循环', attrs.preset_modes, attrs.preset_mode, 'climate_preset')}
-        ${chipRow('风量', attrs.fan_modes, attrs.fan_mode, 'climate_fan')}
-        ${chipRow('送风', attrs.swing_modes, attrs.swing_mode, 'climate_swing')}`;
+        ${!on && view.remembered ? '<div class="pop-note">已按上次使用的选项默认勾选，点击「开启」即按当前选项启动。</div>' : ''}
+        ${chipRow('循环', attrs.preset_modes, view.preset, 'climate_preset')}
+        ${chipRow('风量', attrs.fan_modes, view.fan, 'climate_fan')}
+        ${chipRow('送风', swings, view.swing, 'climate_swing')}
+        <div class="pop-note">「送风」分钟数为空调定时关闭时间（10–30 分钟，到点自动关闭）；选「不限」时页面保持打开会每 9 分钟自动续时，离开页面后云端仍最长 30 分钟自动关闭。</div>`;
     } else {
       return '';
     }
@@ -1650,6 +2112,7 @@ class BydChinaCard extends HTMLElement {
       climate: () => this._renderClimate(),
       vehicle: () => this._renderVehicle(),
       location: () => this._renderLocation(),
+      settings: () => this._renderSettings(),
       actions: () => this._renderActions(),
     };
     this.shadowRoot.innerHTML = `<style>${this._styles()}</style>
@@ -1662,6 +2125,7 @@ class BydChinaCard extends HTMLElement {
       ${this._renderPopover()}
       ${this._renderFeedback()}`;
     this.shadowRoot.querySelectorAll('[data-action]').forEach((el) => el.addEventListener('click', this._boundClick));
+    this.shadowRoot.querySelectorAll('[data-pref]').forEach((el) => el.addEventListener('change', this._boundPrefChange));
     this._placePopover();
     const cardEl = this.shadowRoot.querySelector('ha-card');
     if (cardEl) {
@@ -2057,6 +2521,8 @@ class BydChinaCard extends HTMLElement {
       .trend-grid { stroke: var(--byd-border); stroke-width: 1; stroke-dasharray: 3 4; opacity: .7; }
       .trend-axis { font-size: 8.5px; fill: var(--secondary-text-color); }
       .trend-empty { padding: 14px 0 8px; text-align: center; font-size: 11px; color: var(--secondary-text-color); }
+      .section-extra .trend-tabs { display: inline-flex; align-items: center; gap: 5px; }
+      .trend-tabs .mini-chip { padding: 3px 8px; font-size: 10px; }
 
       /* 空调 */
       .climate-hero { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
@@ -2187,6 +2653,24 @@ class BydChinaCard extends HTMLElement {
         background: color-mix(in srgb, var(--byd-good) 12%, transparent); }
       .footnote { margin-top: 12px; line-height: 1.6; }
 
+      /* 设置页 */
+      .settings-card .section-head { margin-bottom: 6px; }
+      .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 10px 0; border-bottom: 1px dashed var(--byd-border); }
+      .set-row:last-of-type { border-bottom: 0; }
+      .set-row.set-col { align-items: stretch; flex-direction: column; gap: 7px; }
+      .set-label { display: grid; gap: 3px; font-size: 12px; font-weight: 700; color: var(--primary-text-color); }
+      .set-label small, .set-note { font-size: 10px; font-weight: 400; line-height: 1.55; color: var(--secondary-text-color); }
+      .set-stepper { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+      .set-stepper b { min-width: 52px; text-align: center; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .set-field { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px dashed var(--byd-border); }
+      .set-field:last-of-type { border-bottom: 0; }
+      .set-input { width: 100%; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-family: inherit;
+        color: var(--primary-text-color); outline: none;
+        background: color-mix(in srgb, var(--secondary-background-color) 70%, transparent);
+        border: 1px solid var(--byd-border); }
+      .set-input:focus { border-color: var(--byd-accent); }
+
       /* 概览状态标签的悬浮快捷操作面板 */
       .pop-backdrop { position: fixed; inset: 0; z-index: 9000; background: transparent; }
       .pop { position: fixed; z-index: 9001; left: 8px; top: 8px; width: min(296px, calc(100vw - 16px));
@@ -2197,19 +2681,6 @@ class BydChinaCard extends HTMLElement {
         animation: popIn .16s ease-out; }
       @keyframes popIn { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
       .pop-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; margin-bottom: 8px; }
-      /* 门锁弹层：仅两个大图标按钮（上锁 / 解锁） */
-      .pop-lock-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-      .lock-act { height: 64px; border-radius: 18px; display: grid; place-items: center; cursor: pointer; padding: 0;
-        color: var(--secondary-text-color); background: color-mix(in srgb, var(--secondary-background-color) 70%, transparent);
-        border: 1px solid var(--byd-border);
-        transition: transform .15s ease, border-color .18s ease, color .18s ease, background .18s ease; -webkit-tap-highlight-color: transparent; }
-      .lock-act ha-icon { --mdc-icon-size: 34px; }
-      .lock-act.primary { color: #fff; border-color: transparent;
-        background: linear-gradient(140deg, var(--byd-accent), color-mix(in srgb, var(--byd-accent) 62%, #0a3b5c));
-        box-shadow: 0 12px 22px -14px var(--byd-accent); }
-      .lock-act:hover { transform: translateY(-1px); border-color: var(--byd-accent); }
-      .lock-act:active { transform: scale(.95); }
-      .lock-act:disabled { opacity: .45; cursor: not-allowed; transform: none; }
       .pop-state { font-size: 11px; font-weight: 700; color: var(--byd-accent); white-space: nowrap; }
       .pop-text { font-size: 11px; color: var(--secondary-text-color); line-height: 1.5; }
       .pop-actions, .pop-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -2275,6 +2746,12 @@ class BydChinaCard extends HTMLElement {
         .tire-car { display: none; }
         .tab span { font-size: 11px; }
         .tab { padding: 8px 9px; }
+      }
+      @media (max-width: 460px) {
+        .tabs { gap: 3px; padding: 4px; }
+        .tab { padding: 8px 3px; gap: 2px; flex: 1 1 0; min-width: 0; }
+        .tab span { font-size: 10px; }
+        .tab ha-icon { --mdc-icon-size: 13px; }
       }
     `;
   }
