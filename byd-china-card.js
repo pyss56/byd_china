@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.31.1';
+const CARD_VERSION = '2026.12.31.2';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -44,7 +44,6 @@ const TABS = [
 const DEFAULT_MAP_URL = '/map/map';
 const DEFAULT_FUEL_KWH_RATIO = 3.5; // 官方综合能耗换算：1 L 燃油 ≈ 3.5 kWh 电
 const DEFAULT_HOME_MARGIN_M = 50;    // 在家判定余量：zone.home 半径 + 余量
-const AC_UNLIMITED = '不限';
 
 // 基于 byd_china 实体注册表实测的实体后缀映射；优先按 device_prefix 匹配，避免多车冲突。
 const ENTITY_MAP = {
@@ -301,7 +300,6 @@ class BydChinaCard extends HTMLElement {
     this._siteLoaded = false;
     this._siteLoading = false;
     this._siteRetryAt = 0;
-    this._acKeepTimer = null;
   }
 
   setConfig(config) {
@@ -358,7 +356,6 @@ class BydChinaCard extends HTMLElement {
 
   disconnectedCallback() {
     this._stopAutoRefresh();
-    if (this._acKeepTimer) { clearInterval(this._acKeepTimer); this._acKeepTimer = null; }
   }
 
   set hass(hass) {
@@ -485,6 +482,9 @@ class BydChinaCard extends HTMLElement {
     const prefs = { ...base, ...(saved && typeof saved === 'object' ? saved : {}) };
     prefs.precondition = { ...base.precondition, ...(saved?.precondition || {}) };
     if (!prefs.ac || typeof prefs.ac !== 'object') prefs.ac = null;
+    // 远程空调只支持 10–30 分钟定时，兼容旧版记忆里可能残留的「不限」
+    if (prefs.precondition.duration === '不限') prefs.precondition.duration = '30分钟';
+    if (prefs.ac && prefs.ac.swing === '不限') prefs.ac.swing = '30分钟';
     const ratio = Number(prefs.fuel_kwh_ratio);
     prefs.fuel_kwh_ratio = Number.isFinite(ratio) && ratio > 0.5 ? Math.min(20, ratio) : base.fuel_kwh_ratio;
     const margin = Number(prefs.home_margin_m);
@@ -540,11 +540,6 @@ class BydChinaCard extends HTMLElement {
     const preset = opts.preset || view.preset;
     const fan = opts.fan || view.fan;
     const swing = opts.swing || view.swing;
-    // 云端只接受 10–30 分钟定时关闭：「不限」实际先按最长 30 分钟下发，再由续时器每 9 分钟重发
-    const swingModes = Array.isArray(attrs.swing_modes) ? attrs.swing_modes : [];
-    const sendSwing = swing === AC_UNLIMITED
-      ? (swingModes.includes('30分钟') ? '30分钟' : (swingModes[swingModes.length - 1] || ''))
-      : swing;
     const calls = [];
     if (preset && Array.isArray(attrs.preset_modes) && attrs.preset_modes.includes(preset) && preset !== attrs.preset_mode) {
       calls.push(['set_preset_mode', { preset_mode: preset }]);
@@ -552,8 +547,9 @@ class BydChinaCard extends HTMLElement {
     if (fan && Array.isArray(attrs.fan_modes) && attrs.fan_modes.includes(fan) && fan !== attrs.fan_mode) {
       calls.push(['set_fan_mode', { fan_mode: fan }]);
     }
-    if (sendSwing && Array.isArray(attrs.swing_modes) && attrs.swing_modes.includes(sendSwing) && sendSwing !== attrs.swing_mode) {
-      calls.push(['set_swing_mode', { swing_mode: sendSwing }]);
+    // 送风时长即云端定时关闭时间（10–30 分钟，timeSpan 1–5），远程通道没有「不限」选项
+    if (swing && Array.isArray(attrs.swing_modes) && attrs.swing_modes.includes(swing) && swing !== attrs.swing_mode) {
+      calls.push(['set_swing_mode', { swing_mode: swing }]);
     }
     if (temp !== null && temp !== undefined) calls.push(['set_temperature', { temperature: temp }]);
     if (!calls.length) return;
@@ -577,41 +573,10 @@ class BydChinaCard extends HTMLElement {
     });
     const done = setTimeout(() => {
       this._scheduleSync();
-      this._syncAcKeepAlive(true);
       if (toastText) this._showFeedback('ok', toastText);
       this.render();
     }, Math.max(0, calls.length - 1) * 1500 + 600);
     done?.unref?.();
-  }
-
-  // 「不限」运行时长：比亚迪云端只接受 10–30 分钟（timeSpan 1–5，到点自动关闭空调），
-  // 页面保持打开时每 9 分钟续时一次（重新下发 OPENAIR），关闭页面/App 后停止续时
-  _syncAcKeepAlive(force = false) {
-    const prefs = this._loadPrefs();
-    const climate = this._state('climate');
-    const on = !!climate && !['off', 'unavailable', 'unknown'].includes(String(climate.state).toLowerCase());
-    const want = !!climate && prefs.ac?.swing === AC_UNLIMITED && (on || force);
-    if (want && !this._acKeepTimer) {
-      const timer = setInterval(() => this._acKeepTick(), 9 * 60 * 1000);
-      timer?.unref?.();
-      this._acKeepTimer = timer;
-    } else if (!want && this._acKeepTimer) {
-      clearInterval(this._acKeepTimer);
-      this._acKeepTimer = null;
-    }
-  }
-
-  _acKeepTick() {
-    const climate = this._state('climate');
-    const on = !!climate && !['off', 'unavailable', 'unknown'].includes(String(climate.state).toLowerCase());
-    const prefs = this._loadPrefs();
-    if (!on || prefs.ac?.swing !== AC_UNLIMITED || !this._hass) { this._syncAcKeepAlive(); return; }
-    const temp = Number.isFinite(Number(prefs.ac.temp)) ? Number(prefs.ac.temp) : this._climateTargetTemp().value;
-    if (temp === null || temp === undefined) return;
-    try {
-      Promise.resolve(this._hass.callService('climate', 'set_temperature', { entity_id: climate.entity_id, temperature: temp }))
-        .catch(() => {});
-    } catch (_) { /* ignore */ }
   }
 
   // 一键备车：按设置页的默认模式/风量/时长/温度下发；无空调实体时回退到备车脚本
@@ -633,7 +598,7 @@ class BydChinaCard extends HTMLElement {
       temp: Number.isFinite(Number(p.temp)) ? Number(p.temp) : view.temp,
       preset: Array.isArray(attrs.preset_modes) && attrs.preset_modes.includes(p.cycle) ? p.cycle : view.preset,
       fan: Array.isArray(attrs.fan_modes) && attrs.fan_modes.includes(p.fan) ? p.fan : view.fan,
-      swing: p.duration === AC_UNLIMITED || (Array.isArray(attrs.swing_modes) && attrs.swing_modes.includes(p.duration)) ? p.duration : view.swing,
+      swing: Array.isArray(attrs.swing_modes) && attrs.swing_modes.includes(p.duration) ? p.duration : view.swing,
     };
     this._saveAcPrefs({ ...opts });
     this._applyAc(opts, '已发送备车指令');
@@ -1074,8 +1039,6 @@ class BydChinaCard extends HTMLElement {
             this._pop = null;
             this.render();
             this._applyAc({ temp: view.temp, preset: view.preset, fan: view.fan, swing: view.swing });
-            const t = setTimeout(() => this._syncAcKeepAlive(), 1800);
-            t?.unref?.();
           };
           if (btn.dataset.confirm) {
             this._confirm = { text: btn.dataset.confirm, action: run };
@@ -1118,9 +1081,8 @@ class BydChinaCard extends HTMLElement {
       const climate = this._state('climate');
       if (!climate) return;
       this._saveAcPrefs({ swing: arg });
-      if (this._acView().on && arg !== AC_UNLIMITED) this._call('climate', 'set_swing_mode', climate.entity_id, { swing_mode: arg });
+      if (this._acView().on) this._call('climate', 'set_swing_mode', climate.entity_id, { swing_mode: arg });
       else this.render();
-      this._syncAcKeepAlive();
     } else if (action === 'trend_range') {
       const prefs = this._loadPrefs();
       if (prefs.trend_range !== arg) {
@@ -1147,7 +1109,6 @@ class BydChinaCard extends HTMLElement {
     } else if (action === 'prefs_reset') {
       try { localStorage.removeItem(this._prefKey()); } catch (_) { /* ignore */ }
       this._prefs = null;
-      if (this._acKeepTimer) { clearInterval(this._acKeepTimer); this._acKeepTimer = null; }
       this.render();
       this._showFeedback('ok', '已恢复默认设置');
     } else if (action === 'confirm_yes') {
@@ -1886,8 +1847,8 @@ class BydChinaCard extends HTMLElement {
     const p = prefs.precondition || {};
     const cycles = (Array.isArray(attrs.preset_modes) && attrs.preset_modes.length) ? attrs.preset_modes : ['外循环', '内循环'];
     const fans = (Array.isArray(attrs.fan_modes) && attrs.fan_modes.length) ? attrs.fan_modes : ['自动'];
-    const durations = ((Array.isArray(attrs.swing_modes) && attrs.swing_modes.length)
-      ? attrs.swing_modes : ['10分钟', '15分钟', '20分钟', '25分钟', '30分钟']).concat([AC_UNLIMITED]);
+    const durations = (Array.isArray(attrs.swing_modes) && attrs.swing_modes.length)
+      ? attrs.swing_modes : ['10分钟', '15分钟', '20分钟', '25分钟', '30分钟'];
     const homeZone = this._hass?.states?.['zone.home'];
     const homeRadius = Number(homeZone?.attributes?.radius) > 0 ? Number(homeZone.attributes.radius) : 100;
     const chips = (action, field, values, current) => values.map((v) =>
@@ -1895,7 +1856,7 @@ class BydChinaCard extends HTMLElement {
     const preTemp = Number.isFinite(Number(p.temp)) ? Number(p.temp) : 25;
     return `<div class="panel">
       <div class="surface settings-card">
-        ${this._sectionHead('一键备车默认参数', '用于空调悬浮窗 / 控制页的一键备车')}
+        ${this._sectionHead('一键备车默认参数', '远程定时备车（最长 30 分钟）')}
         <div class="set-row">
           <div class="set-label">默认温度<small>备车启动时下发的设定温度（17–33°C）</small></div>
           <div class="set-stepper">
@@ -1913,7 +1874,7 @@ class BydChinaCard extends HTMLElement {
           <div class="chip-row">${chips('pref_pre', 'fan', fans, p.fan)}</div>
         </div>
         <div class="set-row set-col">
-          <div class="set-label">运行时长<small>即空调定时关闭时间（10–30 分钟）；「不限」在页面保持打开时每 9 分钟自动续时</small></div>
+          <div class="set-label">运行时长<small>空调定时关闭时间（10–30 分钟），到点后自动关闭空调并下电</small></div>
           <div class="chip-row">${chips('pref_pre', 'duration', durations, p.duration)}</div>
         </div>
         <div class="muted footnote">备车入口：空调悬浮窗 / 控制页「一键备车」；未找到空调实体时回退到脚本 ${esc(this._preconditionScript)}。</div>
@@ -2047,10 +2008,10 @@ class BydChinaCard extends HTMLElement {
       const temp = view.temp;
       const modeText = hvacLabel(attrs.hvac_mode || climate?.state);
       const chipRow = (label, values, current, action) => (!values?.length ? '' : `<div class="pop-group"><span class="pop-group-label">${label}</span><div class="pop-chips">${values.map((m) => `<button class="mini-chip ${current === m ? 'active' : ''}" data-action="${action}" data-arg="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>`);
-      const swings = (attrs.swing_modes || []).concat([AC_UNLIMITED]);
+      const swings = Array.isArray(attrs.swing_modes) ? attrs.swing_modes : ['10分钟', '15分钟', '20分钟', '25分钟', '30分钟'];
       body = `${head('空调', on ? `运行中 · ${modeText}` : '已关闭')}
         <div class="pop-actions">
-          <button class="btn primary" data-action="climate_power" data-arg="on" data-confirm="确认开启空调？"><ha-icon icon="mdi:power"></ha-icon>开启</button>
+          <button class="btn primary" data-action="climate_power" data-arg="on" data-confirm="确认开启空调？远程空调按当前「送风」时长定时运行，到点自动关闭。"><ha-icon icon="mdi:power"></ha-icon>开启</button>
           <button class="btn" data-action="climate_power" data-arg="off"><ha-icon icon="mdi:power-off"></ha-icon>关闭</button>
           <button class="btn" data-action="press" data-arg="precondition" data-confirm="确认一键备车？将按「设置」页的默认温度/循环/风量/时长启动空调。"><ha-icon icon="mdi:car-connected"></ha-icon>一键备车</button>
         </div>
@@ -2064,7 +2025,7 @@ class BydChinaCard extends HTMLElement {
         ${chipRow('循环', attrs.preset_modes, view.preset, 'climate_preset')}
         ${chipRow('风量', attrs.fan_modes, view.fan, 'climate_fan')}
         ${chipRow('送风', swings, view.swing, 'climate_swing')}
-        <div class="pop-note">「送风」分钟数为空调定时关闭时间（10–30 分钟，到点自动关闭）；选「不限」时页面保持打开会每 9 分钟自动续时，离开页面后云端仍最长 30 分钟自动关闭。</div>`;
+        <div class="pop-note">远程空调为「定时备车」：按「送风」选定的分钟数（10–30 分钟）运行，到点自动关闭空调/下电；需要提前结束请点「关闭」。</div>`;
     } else {
       return '';
     }
