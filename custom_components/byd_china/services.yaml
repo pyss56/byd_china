@@ -1,15 +1,1 @@
-fetch_realtime:
-  fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: byd_china
-
-fetch_gps:
-  fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: byd_china
+ZmV0Y2hfcmVhbHRpbWU6CiAgZmllbGRzOgogICAgZGV2aWNlX2lkOgogICAgICByZXF1aXJlZDogdHJ1ZQogICAgICBzZWxlY3RvcjoKICAgICAgICBkZXZpY2U6CiAgICAgICAgICBpbnRlZ3JhdGlvbjogYnlkX2NoaW5hCgpmZXRjaF9ncHM6CiAgZmllbGRzOgogICAgZGV2aWNlX2lkOgogICAgICByZXF1aXJlZDogdHJ1ZQogICAgICBzZWxlY3RvcjoKICAgICAgICBkZXZpY2U6CiAgICAgICAgICBpbnRlZ3JhdGlvbjogYnlkX2NoaW5hCg==

@@ -1,16 +1,1 @@
-{
-  "domain": "byd_china",
-  "name": "BYD China",
-  "codeowners": [
-    "@pyss56"
-  ],
-  "config_flow": true,
-  "documentation": "https://github.com/pyss56/byd_china",
-  "issue_tracker": "https://github.com/pyss56/byd_china/issues",
-  "iot_class": "cloud_polling",
-  "requirements": [
-    "pycryptodome==3.24.1"
-  ],
-  "version": "2026.12.29.8",
-  "icon": "mdi:car-electric"
-}
+ewogICJkb21haW4iOiAiYnlkX2NoaW5hIiwKICAibmFtZSI6ICJCWUQgQ2hpbmEiLAogICJjb2Rlb3duZXJzIjogWwogICAgIkBweXNzNTYiCiAgXSwKICAiY29uZmlnX2Zsb3ciOiB0cnVlLAogICJkb2N1bWVudGF0aW9uIjogImh0dHBzOi8vZ2l0aHViLmNvbS9weXNzNTYvYnlkX2NoaW5hIiwKICAiaXNzdWVfdHJhY2tlciI6ICJodHRwczovL2dpdGh1Yi5jb20vcHlzczU2L2J5ZF9jaGluYS9pc3N1ZXMiLAogICJpb3RfY2xhc3MiOiAiY2xvdWRfcG9sbGluZyIsCiAgInJlcXVpcmVtZW50cyI6IFsKICAgICJweWNyeXB0b2RvbWU9PTMuMjQuMSIKICBdLAogICJ2ZXJzaW9uIjogIjIwMjYuMTIuMjkuOCIsCiAgImljb24iOiAibWRpOmNhci1lbGVjdHJpYyIKfQo=
