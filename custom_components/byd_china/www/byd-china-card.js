@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.31.2';
+const CARD_VERSION = '2026.12.31.3';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -606,6 +606,26 @@ class BydChinaCard extends HTMLElement {
     return Promise.resolve();
   }
 
+  // 「使用模板」：只把设置页的一键备车参数套用到空调悬浮窗的选项并记住，不下发任何车辆指令；
+  // 用户核对无误后再点「开启」，才会真正远程启动空调。
+  _applyTemplate() {
+    const climate = this._state('climate');
+    const attrs = climate?.attributes || {};
+    const prefs = this._loadPrefs();
+    const p = prefs.precondition || {};
+    const view = this._acView();
+    const opts = {
+      temp: Number.isFinite(Number(p.temp)) ? Math.min(33, Math.max(17, Math.round(Number(p.temp)))) : view.temp,
+      preset: Array.isArray(attrs.preset_modes) && attrs.preset_modes.includes(p.cycle) ? p.cycle : view.preset,
+      fan: Array.isArray(attrs.fan_modes) && attrs.fan_modes.includes(p.fan) ? p.fan : view.fan,
+      swing: Array.isArray(attrs.swing_modes) && attrs.swing_modes.includes(p.duration) ? p.duration : view.swing,
+    };
+    this._saveAcPrefs({ ...opts });
+    this.render();
+    this._showFeedback('ok', view.on ? '已套用备车模板，下次开启生效' : '已套用备车模板，点「开启」后才会下发');
+    return opts;
+  }
+
   _allEntities() {
     return this._hass?.states || {};
   }
@@ -1083,6 +1103,8 @@ class BydChinaCard extends HTMLElement {
       this._saveAcPrefs({ swing: arg });
       if (this._acView().on) this._call('climate', 'set_swing_mode', climate.entity_id, { swing_mode: arg });
       else this.render();
+    } else if (action === 'ac_template') {
+      this._applyTemplate();
     } else if (action === 'trend_range') {
       const prefs = this._loadPrefs();
       if (prefs.trend_range !== arg) {
@@ -1852,11 +1874,11 @@ class BydChinaCard extends HTMLElement {
     const homeZone = this._hass?.states?.['zone.home'];
     const homeRadius = Number(homeZone?.attributes?.radius) > 0 ? Number(homeZone.attributes.radius) : 100;
     const chips = (action, field, values, current) => values.map((v) =>
-      `<button class="mini-chip ${current === v ? 'active' : ''}" data-action="${action}"${field ? ` data-field="${field}"` : ''} data-arg="${esc(v)}">${esc(v)}</button>`).join('');
+      `<button class="mini-chip ${current === v ? 'active' : ''}" data-action="${action}"${field ? ` data-field="${field}"` : ''} data-arg="${esc(v)}" title="${esc(v)}">${esc(String(v).replace('分钟', '分'))}</button>`).join('');
     const preTemp = Number.isFinite(Number(p.temp)) ? Number(p.temp) : 25;
     return `<div class="panel">
       <div class="surface settings-card">
-        ${this._sectionHead('一键备车默认参数', '远程定时备车（最长 30 分钟）')}
+        ${this._sectionHead('一键备车默认参数', '模板默认值（远程定时最长 30 分钟）')}
         <div class="set-row">
           <div class="set-label">默认温度<small>备车启动时下发的设定温度（17–33°C）</small></div>
           <div class="set-stepper">
@@ -1877,7 +1899,7 @@ class BydChinaCard extends HTMLElement {
           <div class="set-label">运行时长<small>空调定时关闭时间（10–30 分钟），到点后自动关闭空调并下电</small></div>
           <div class="chip-row">${chips('pref_pre', 'duration', durations, p.duration)}</div>
         </div>
-        <div class="muted footnote">备车入口：空调悬浮窗 / 控制页「一键备车」；未找到空调实体时回退到脚本 ${esc(this._preconditionScript)}。</div>
+        <div class="muted footnote">模板入口：空调悬浮窗「使用模板」；直接启动入口：控制页「一键备车」；未找到空调实体时回退到脚本 ${esc(this._preconditionScript)}。</div>
       </div>
       <div class="surface settings-card">
         ${this._sectionHead('定位与能耗')}
@@ -2007,25 +2029,27 @@ class BydChinaCard extends HTMLElement {
       const on = view.on;
       const temp = view.temp;
       const modeText = hvacLabel(attrs.hvac_mode || climate?.state);
-      const chipRow = (label, values, current, action) => (!values?.length ? '' : `<div class="pop-group"><span class="pop-group-label">${label}</span><div class="pop-chips">${values.map((m) => `<button class="mini-chip ${current === m ? 'active' : ''}" data-action="${action}" data-arg="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>`);
+      const chipRow = (label, values, current, action) => (!values?.length ? '' : `<div class="pop-group"><span class="pop-group-label">${label}</span><div class="pop-chips">${values.map((m) => `<button class="mini-chip ${current === m ? 'active' : ''}" data-action="${action}" data-arg="${esc(m)}" title="${esc(m)}">${esc(String(m).replace('分钟', '分'))}</button>`).join('')}</div></div>`);
       const swings = Array.isArray(attrs.swing_modes) ? attrs.swing_modes : ['10分钟', '15分钟', '20分钟', '25分钟', '30分钟'];
       body = `${head('空调', on ? `运行中 · ${modeText}` : '已关闭')}
         <div class="pop-actions">
           <button class="btn primary" data-action="climate_power" data-arg="on" data-confirm="确认开启空调？远程空调按当前「送风」时长定时运行，到点自动关闭。"><ha-icon icon="mdi:power"></ha-icon>开启</button>
           <button class="btn" data-action="climate_power" data-arg="off"><ha-icon icon="mdi:power-off"></ha-icon>关闭</button>
-          <button class="btn" data-action="press" data-arg="precondition" data-confirm="确认一键备车？将按「设置」页的默认温度/循环/风量/时长启动空调。"><ha-icon icon="mdi:car-connected"></ha-icon>一键备车</button>
+          <button class="btn" data-action="ac_template" title="把「设置」页的一键备车参数套用到下方选项，不会启动空调"><ha-icon icon="mdi:clipboard-text-outline"></ha-icon>使用模板</button>
         </div>
-        ${on ? '<div class="pop-note pop-warn">云端「关闭空调」与熄火/下电指令效果接近，关闭后车辆可能同时下电；车内使用时建议直接在车机上关闭。</div>' : ''}
-        <div class="pop-row pop-temp">
-          <button class="btn icon-only" data-action="climate_temp" data-arg="-1" title="降温" ${temp === null ? 'disabled' : ''}><ha-icon icon="mdi:minus"></ha-icon></button>
-          <span class="pop-temp-val">${temp !== null ? `${temp}°C` : '--'}</span>
-          <button class="btn icon-only" data-action="climate_temp" data-arg="1" title="升温" ${temp === null ? 'disabled' : ''}><ha-icon icon="mdi:plus"></ha-icon></button>
+        ${on ? '<div class="pop-note pop-warn">云端「关闭空调」与熄火/下电效果接近，关闭后车辆可能同时下电；车内使用时建议直接在车机上关闭。</div>' : ''}
+        <div class="pop-group">
+          <span class="pop-group-label">温度</span>
+          <div class="pop-temp">
+            <button class="btn icon-only" data-action="climate_temp" data-arg="-1" title="降温" ${temp === null ? 'disabled' : ''}><ha-icon icon="mdi:minus"></ha-icon></button>
+            <span class="pop-temp-val">${temp !== null ? `${temp}°C` : '--'}</span>
+            <button class="btn icon-only" data-action="climate_temp" data-arg="1" title="升温" ${temp === null ? 'disabled' : ''}><ha-icon icon="mdi:plus"></ha-icon></button>
+          </div>
         </div>
-        ${!on && view.remembered ? '<div class="pop-note">已按上次使用的选项默认勾选，点击「开启」即按当前选项启动。</div>' : ''}
         ${chipRow('循环', attrs.preset_modes, view.preset, 'climate_preset')}
         ${chipRow('风量', attrs.fan_modes, view.fan, 'climate_fan')}
         ${chipRow('送风', swings, view.swing, 'climate_swing')}
-        <div class="pop-note">远程空调为「定时备车」：按「送风」选定的分钟数（10–30 分钟）运行，到点自动关闭空调/下电；需要提前结束请点「关闭」。</div>`;
+        <div class="pop-note">${!on && view.remembered ? '已按上次选项默认勾选。' : ''}「使用模板」只套用设置页参数，点「开启」才会下发；远程空调定时运行（10–30 分），到点自动关闭。</div>`;
     } else {
       return '';
     }
@@ -2634,8 +2658,8 @@ class BydChinaCard extends HTMLElement {
 
       /* 概览状态标签的悬浮快捷操作面板 */
       .pop-backdrop { position: fixed; inset: 0; z-index: 9000; background: transparent; }
-      .pop { position: fixed; z-index: 9001; left: 8px; top: 8px; width: min(296px, calc(100vw - 16px));
-        max-height: min(72vh, 460px); overflow: auto; padding: 13px 14px; border-radius: 14px;
+      .pop { position: fixed; z-index: 9001; left: 8px; top: 8px; width: min(320px, calc(100vw - 16px));
+        max-height: min(78vh, 520px); overflow: auto; padding: 11px 12px; border-radius: 14px;
         background: var(--card-background-color, #12213d); color: var(--primary-text-color);
         border: 1px solid var(--byd-border);
         box-shadow: 0 18px 44px -14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
@@ -2644,11 +2668,14 @@ class BydChinaCard extends HTMLElement {
       .pop-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; margin-bottom: 8px; }
       .pop-state { font-size: 11px; font-weight: 700; color: var(--byd-accent); white-space: nowrap; }
       .pop-text { font-size: 11px; color: var(--secondary-text-color); line-height: 1.5; }
-      .pop-actions, .pop-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-      .pop-actions, .pop-row, .pop-list, .pop-group { margin-top: 9px; }
-      .pop-group { display: grid; gap: 5px; }
-      .pop-group-label { font-size: 10px; font-weight: 700; color: var(--secondary-text-color); }
-      .pop-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+      .pop-actions, .pop-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+      .pop .btn { padding: 7px 10px; gap: 4px; font-size: 11px; }
+      .pop .btn.icon-only { width: 32px; padding: 6px 0; }
+      .pop-actions, .pop-row, .pop-list, .pop-group { margin-top: 7px; }
+      .pop-group { display: flex; align-items: center; gap: 7px; }
+      .pop-group-label { flex: 0 0 28px; font-size: 10px; font-weight: 700; color: var(--secondary-text-color); white-space: nowrap; }
+      .pop-chips { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+      .pop-chips .mini-chip { padding: 3px 7px; }
       .mini-chip { padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 600; cursor: pointer;
         border: 1px solid var(--byd-border); font-family: inherit;
         background: color-mix(in srgb, var(--secondary-background-color) 60%, transparent); color: var(--primary-text-color);
@@ -2663,8 +2690,8 @@ class BydChinaCard extends HTMLElement {
       .pop-item.bad { color: var(--byd-bad); border-color: color-mix(in srgb, var(--byd-bad) 45%, var(--byd-border)); }
       .pop-item.bad i { background: var(--byd-bad); }
       .pop-item em { margin-left: auto; font-style: normal; font-size: 10px; color: var(--secondary-text-color); }
-      .pop-temp { justify-content: center; gap: 14px; }
-      .pop-temp-val { font-size: 20px; font-weight: 800; min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+      .pop-temp { display: flex; align-items: center; justify-content: flex-start; gap: 10px; }
+      .pop-temp-val { font-size: 17px; font-weight: 800; min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
       .pop-note { margin-top: 9px; font-size: 10px; line-height: 1.55; color: var(--secondary-text-color); }
       .pop-note.pop-warn { padding: 7px 9px; border-radius: 9px; color: var(--byd-warn);
         background: color-mix(in srgb, var(--byd-warn) 12%, transparent);
