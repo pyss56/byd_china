@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Backup gitignored BYD China site config (run on NAS, e.g. daily via cron).
-set -euo pipefail
+set -eu
 HA_CONFIG="${HA_CONFIG:-/volume1/docker/service/homeassist/data}"
 SRC="$HA_CONFIG/byd_china_site.json"
 DST_DIR="$HA_CONFIG/backup/byd_china_site"
