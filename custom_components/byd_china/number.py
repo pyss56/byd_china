@@ -1,1 +1,245 @@
-IiIiTnVtYmVyIGVudGl0aWVzIGZvciBCWUQgVmVoaWNsZS4iIiIKCmZyb20gX19mdXR1cmVfXyBpbXBvcnQgYW5ub3RhdGlvbnMKCmltcG9ydCBsb2dnaW5nCgpmcm9tIGhvbWVhc3Npc3RhbnQuY29tcG9uZW50cy5udW1iZXIgaW1wb3J0IE51bWJlckVudGl0eSwgTnVtYmVyTW9kZQpmcm9tIGhvbWVhc3Npc3RhbnQuY29uZmlnX2VudHJpZXMgaW1wb3J0IENvbmZpZ0VudHJ5CmZyb20gaG9tZWFzc2lzdGFudC5jb25zdCBpbXBvcnQgVW5pdE9mVGVtcGVyYXR1cmUsIFVuaXRPZlRpbWUKZnJvbSBob21lYXNzaXN0YW50LmNvcmUgaW1wb3J0IEhvbWVBc3Npc3RhbnQKZnJvbSBob21lYXNzaXN0YW50LmhlbHBlcnMuZW50aXR5IGltcG9ydCBFbnRpdHlDYXRlZ29yeQpmcm9tIGhvbWVhc3Npc3RhbnQuaGVscGVycy5lbnRpdHlfcGxhdGZvcm0gaW1wb3J0IEFkZEVudGl0aWVzQ2FsbGJhY2sKZnJvbSAucHlieWRfY2hpbmEubW9kZWxzLnZlaGljbGUgaW1wb3J0IFZlaGljbGUKCmZyb20gLmNvbnN0IGltcG9ydCAoCiAgICBBQ19URU1QX01BWCwKICAgIEFDX1RFTVBfTUlOLAogICAgQUNfVEVNUF9TVEVQLAogICAgQ09ORl9BQ19URU1QRVJBVFVSRSwKICAgIENPTkZfR1BTX1BPTExfSU5URVJWQUwsCiAgICBDT05GX1BPTExfSU5URVJWQUwsCiAgICBERUZBVUxUX0FDX1RFTVBFUkFUVVJFLAogICAgRE9NQUlOLAogICAgTUFYX0dQU19QT0xMX0lOVEVSVkFMLAogICAgTUFYX1BPTExfSU5URVJWQUwsCiAgICBNSU5fR1BTX1BPTExfSU5URVJWQUwsCiAgICBNSU5fUE9MTF9JTlRFUlZBTCwKKQpmcm9tIC5jb29yZGluYXRvciBpbXBvcnQgQnlkRGF0YVVwZGF0ZUNvb3JkaW5hdG9yLCBCeWRHcHNVcGRhdGVDb29yZGluYXRvcgpmcm9tIC5lbnRpdHkgaW1wb3J0IEJ5ZFZlaGljbGVFbnRpdHkKCl9MT0dHRVIgPSBsb2dnaW5nLmdldExvZ2dlcihfX25hbWVfXykKCgpkZWYgX2hvdXJzX3RvX3NlYyhoOiBmbG9hdCkgLT4gaW50OgogICAgcmV0dXJuIG1heCgxLCBpbnQoaCAqIDM2MDApKQoKCmRlZiBfc2VjX3RvX2hvdXJzKHM6IGludCkgLT4gZmxvYXQ6CiAgICByZXR1cm4gcm91bmQocyAvIDM2MDAsIDEpCgoKYXN5bmMgZGVmIGFzeW5jX3NldHVwX2VudHJ5KAogICAgaGFzczogSG9tZUFzc2lzdGFudCwKICAgIGVudHJ5OiBDb25maWdFbnRyeSwKICAgIGFzeW5jX2FkZF9lbnRpdGllczogQWRkRW50aXRpZXNDYWxsYmFjaywKKSAtPiBOb25lOgogICAgIiIiU2V0IHVwIEJZRCBudW1iZXIgZW50aXRpZXMgZnJvbSBhIGNvbmZpZyBlbnRyeS4iIiIKICAgIGRhdGEgPSBoYXNzLmRhdGFbRE9NQUlOXVtlbnRyeS5lbnRyeV9pZF0KICAgIGNvb3JkaW5hdG9yczogZGljdFtzdHIsIEJ5ZERhdGFVcGRhdGVDb29yZGluYXRvcl0gPSBkYXRhWyJjb29yZGluYXRvcnMiXQogICAgZ3BzX2Nvb3JkaW5hdG9yczogZGljdFtzdHIsIEJ5ZEdwc1VwZGF0ZUNvb3JkaW5hdG9yXSA9IGRhdGEuZ2V0KAogICAgICAgICJncHNfY29vcmRpbmF0b3JzIiwge30KICAgICkKCiAgICBlbnRpdGllczogbGlzdFtOdW1iZXJFbnRpdHldID0gW10KICAgIGZvciB2aW4sIGNvb3JkaW5hdG9yIGluIGNvb3JkaW5hdG9ycy5pdGVtcygpOgogICAgICAgIHZlaGljbGUgPSBjb29yZGluYXRvci52ZWhpY2xlCiAgICAgICAgZW50aXRpZXMuYXBwZW5kKAogICAgICAgICAgICBCeWRSZWFsdGltZVBvbGxJbnRlcnZhbE51bWJlcihoYXNzLCBlbnRyeSwgY29vcmRpbmF0b3IsIHZpbiwgdmVoaWNsZSkKICAgICAgICApCiAgICAgICAgZW50aXRpZXMuYXBwZW5kKAogICAgICAgICAgICBCeWRBY1RlbXBlcmF0dXJlTnVtYmVyKGhhc3MsIGVudHJ5LCBjb29yZGluYXRvciwgdmluLCB2ZWhpY2xlKQogICAgICAgICkKCiAgICAgICAgZ3BzX2Nvb3JkaW5hdG9yID0gZ3BzX2Nvb3JkaW5hdG9ycy5nZXQodmluKQogICAgICAgIGlmIGdwc19jb29yZGluYXRvciBpcyBub3QgTm9uZToKICAgICAgICAgICAgZW50aXRpZXMuYXBwZW5kKAogICAgICAgICAgICAgICAgQnlkR3BzUG9sbEludGVydmFsTnVtYmVyKAogICAgICAgICAgICAgICAgICAgIGhhc3MsCiAgICAgICAgICAgICAgICAgICAgZW50cnksCiAgICAgICAgICAgICAgICAgICAgY29vcmRpbmF0b3IsCiAgICAgICAgICAgICAgICAgICAgZ3BzX2Nvb3JkaW5hdG9yLAogICAgICAgICAgICAgICAgICAgIHZpbiwKICAgICAgICAgICAgICAgICAgICB2ZWhpY2xlLAogICAgICAgICAgICAgICAgKQogICAgICAgICAgICApCgogICAgYXN5bmNfYWRkX2VudGl0aWVzKGVudGl0aWVzKQoKCmNsYXNzIEJ5ZFBvbGxJbnRlcnZhbE51bWJlck1peGluOgogICAgIiIiTWl4aW4gZm9yIGhvdXItYmFzZWQgcG9sbCBpbnRlcnZhbCBudW1iZXIgZW50aXRpZXMuIiIiCgogICAgX2F0dHJfaGFzX2VudGl0eV9uYW1lID0gVHJ1ZQogICAgX2F0dHJfZW50aXR5X2NhdGVnb3J5ID0gRW50aXR5Q2F0ZWdvcnkuQ09ORklHCiAgICBfYXR0cl9uYXRpdmVfdW5pdF9vZl9tZWFzdXJlbWVudCA9IFVuaXRPZlRpbWUuSE9VUlMKICAgIF9hdHRyX21vZGUgPSBOdW1iZXJNb2RlLkJPWAoKCmNsYXNzIEJ5ZFJlYWx0aW1lUG9sbEludGVydmFsTnVtYmVyKEJ5ZFZlaGljbGVFbnRpdHksIEJ5ZFBvbGxJbnRlcnZhbE51bWJlck1peGluLCBOdW1iZXJFbnRpdHkpOgogICAgIiIiUnVudGltZS1jb25maWd1cmFibGUgcmVhbHRpbWUgcG9sbGluZyBpbnRlcnZhbCAoaG91cnMpLgoKICAgIFRoZSBpbnRlcnZhbCBpcyBhbiBlbnRyeS1sZXZlbCBzZXR0aW5nOiBjaGFuZ2luZyBpdCBvbiBhbnkgdmVoaWNsZSdzCiAgICBlbnRpdHkgYXBwbGllcyB0byBldmVyeSB2ZWhpY2xlIGluIHRoZSBhY2NvdW50IChwZXJzaXN0ZWQgaW4gZW50cnkgb3B0aW9ucykuCiAgICAiIiIKCiAgICBfYXR0cl90cmFuc2xhdGlvbl9rZXkgPSAicmVhbHRpbWVfcG9sbF9pbnRlcnZhbCIKICAgIF9hdHRyX25hdGl2ZV9taW5fdmFsdWUgPSBNSU5fUE9MTF9JTlRFUlZBTCAvIDM2MDAKICAgIF9hdHRyX25hdGl2ZV9tYXhfdmFsdWUgPSBNQVhfUE9MTF9JTlRFUlZBTCAvIDM2MDAKICAgIF9hdHRyX25hdGl2ZV9zdGVwID0gMC41CgogICAgZGVmIF9faW5pdF9fKAogICAgICAgIHNlbGYsCiAgICAgICAgaGFzczogSG9tZUFzc2lzdGFudCwKICAgICAgICBlbnRyeTogQ29uZmlnRW50cnksCiAgICAgICAgY29vcmRpbmF0b3I6IEJ5ZERhdGFVcGRhdGVDb29yZGluYXRvciwKICAgICAgICB2aW46IHN0ciwKICAgICAgICB2ZWhpY2xlOiBWZWhpY2xlLAogICAgKSAtPiBOb25lOgogICAgICAgIHNlbGYuaGFzcyA9IGhhc3MKICAgICAgICBzZWxmLl9lbnRyeSA9IGVudHJ5CiAgICAgICAgc2VsZi5fdmluID0gdmluCiAgICAgICAgc2VsZi5fdmVoaWNsZSA9IHZlaGljbGUKICAgICAgICBzZWxmLl9hdHRyX3VuaXF1ZV9pZCA9IGYie3Zpbn1fbnVtYmVyX3JlYWx0aW1lX3BvbGxfaW50ZXJ2YWwiCiAgICAgICAgc3VwZXIoKS5fX2luaXRfXyhjb29yZGluYXRvcikKCiAgICBAcHJvcGVydHkKICAgIGRlZiBuYXRpdmVfdmFsdWUoc2VsZikgLT4gZmxvYXQ6CiAgICAgICAgIiIiUmV0dXJuIHBvbGwgaW50ZXJ2YWwgaW4gaG91cnMuIiIiCiAgICAgICAgcmV0dXJuIF9zZWNfdG9faG91cnMoc2VsZi5jb29yZGluYXRvci5wb2xsX2ludGVydmFsX3NlY29uZHMpCgogICAgYXN5bmMgZGVmIGFzeW5jX3NldF9uYXRpdmVfdmFsdWUoc2VsZiwgdmFsdWU6IGZsb2F0KSAtPiBOb25lOgogICAgICAgICIiIlNldCBhbmQgcGVyc2lzdCBwb2xsIGludGVydmFsLiIiIgogICAgICAgIGludGVydmFsID0gX2hvdXJzX3RvX3NlYyh2YWx1ZSkKICAgICAgICBpbnRlcnZhbCA9IG1heChNSU5fUE9MTF9JTlRFUlZBTCwgbWluKE1BWF9QT0xMX0lOVEVSVkFMLCBpbnRlcnZhbCkpCgogICAgICAgICMgRW50cnktbGV2ZWwgc2V0dGluZzogYXBwbHkgdG8gZXZlcnkgdmVoaWNsZSBpbiB0aGlzIGFjY291bnQuCiAgICAgICAgZW50cnlfZGF0YSA9IHNlbGYuaGFzcy5kYXRhW0RPTUFJTl1bc2VsZi5fZW50cnkuZW50cnlfaWRdCiAgICAgICAgZm9yIGNvb3JkaW5hdG9yIGluIGVudHJ5X2RhdGFbImNvb3JkaW5hdG9ycyJdLnZhbHVlcygpOgogICAgICAgICAgICBjb29yZGluYXRvci5zZXRfcG9sbF9pbnRlcnZhbChpbnRlcnZhbCkKCiAgICAgICAgb3B0aW9ucyA9IHsqKnNlbGYuX2VudHJ5Lm9wdGlvbnMsIENPTkZfUE9MTF9JTlRFUlZBTDogaW50ZXJ2YWx9CiAgICAgICAgaWYgb3B0aW9ucyAhPSBzZWxmLl9lbnRyeS5vcHRpb25zOgogICAgICAgICAgICBzZWxmLmhhc3MuY29uZmlnX2VudHJpZXMuYXN5bmNfdXBkYXRlX2VudHJ5KHNlbGYuX2VudHJ5LCBvcHRpb25zPW9wdGlvbnMpCiAgICAgICAgc2VsZi5hc3luY193cml0ZV9oYV9zdGF0ZSgpCgoKY2xhc3MgQnlkR3BzUG9sbEludGVydmFsTnVtYmVyKEJ5ZFZlaGljbGVFbnRpdHksIEJ5ZFBvbGxJbnRlcnZhbE51bWJlck1peGluLCBOdW1iZXJFbnRpdHkpOgogICAgIiIiUnVudGltZS1jb25maWd1cmFibGUgR1BTIHBvbGxpbmcgaW50ZXJ2YWwgKGhvdXJzKS4KCiAgICBUaGUgaW50ZXJ2YWwgaXMgYW4gZW50cnktbGV2ZWwgc2V0dGluZzogY2hhbmdpbmcgaXQgb24gYW55IHZlaGljbGUncwogICAgZW50aXR5IGFwcGxpZXMgdG8gZXZlcnkgdmVoaWNsZSBpbiB0aGUgYWNjb3VudCAocGVyc2lzdGVkIGluIGVudHJ5IG9wdGlvbnMpLgogICAgIiIiCgogICAgX2F0dHJfdHJhbnNsYXRpb25fa2V5ID0gImdwc19wb2xsX2ludGVydmFsIgogICAgX2F0dHJfbmF0aXZlX21pbl92YWx1ZSA9IE1JTl9HUFNfUE9MTF9JTlRFUlZBTCAvIDM2MDAKICAgIF9hdHRyX25hdGl2ZV9tYXhfdmFsdWUgPSBNQVhfR1BTX1BPTExfSU5URVJWQUwgLyAzNjAwCiAgICBfYXR0cl9uYXRpdmVfc3RlcCA9IDAuNQoKICAgIGRlZiBfX2luaXRfXygKICAgICAgICBzZWxmLAogICAgICAgIGhhc3M6IEhvbWVBc3Npc3RhbnQsCiAgICAgICAgZW50cnk6IENvbmZpZ0VudHJ5LAogICAgICAgIGNvb3JkaW5hdG9yOiBCeWREYXRhVXBkYXRlQ29vcmRpbmF0b3IsCiAgICAgICAgZ3BzX2Nvb3JkaW5hdG9yOiBCeWRHcHNVcGRhdGVDb29yZGluYXRvciwKICAgICAgICB2aW46IHN0ciwKICAgICAgICB2ZWhpY2xlOiBWZWhpY2xlLAogICAgKSAtPiBOb25lOgogICAgICAgIHNlbGYuaGFzcyA9IGhhc3MKICAgICAgICBzZWxmLl9lbnRyeSA9IGVudHJ5CiAgICAgICAgc2VsZi5fZ3BzX2Nvb3JkaW5hdG9yID0gZ3BzX2Nvb3JkaW5hdG9yCiAgICAgICAgc2VsZi5fdmluID0gdmluCiAgICAgICAgc2VsZi5fdmVoaWNsZSA9IHZlaGljbGUKICAgICAgICBzZWxmLl9hdHRyX3VuaXF1ZV9pZCA9IGYie3Zpbn1fbnVtYmVyX2dwc19wb2xsX2ludGVydmFsIgogICAgICAgIHN1cGVyKCkuX19pbml0X18oY29vcmRpbmF0b3IpCgogICAgQHByb3BlcnR5CiAgICBkZWYgbmF0aXZlX3ZhbHVlKHNlbGYpIC0+IGZsb2F0OgogICAgICAgICIiIlJldHVybiBHUFMgcG9sbCBpbnRlcnZhbCBpbiBob3Vycy4iIiIKICAgICAgICByZXR1cm4gX3NlY190b19ob3VycyhzZWxmLl9ncHNfY29vcmRpbmF0b3IucG9sbF9pbnRlcnZhbF9zZWNvbmRzKQoKICAgIGFzeW5jIGRlZiBhc3luY19zZXRfbmF0aXZlX3ZhbHVlKHNlbGYsIHZhbHVlOiBmbG9hdCkgLT4gTm9uZToKICAgICAgICAiIiJTZXQgYW5kIHBlcnNpc3QgR1BTIHBvbGwgaW50ZXJ2YWwuIiIiCiAgICAgICAgaW50ZXJ2YWwgPSBfaG91cnNfdG9fc2VjKHZhbHVlKQogICAgICAgIGludGVydmFsID0gbWF4KE1JTl9HUFNfUE9MTF9JTlRFUlZBTCwgbWluKE1BWF9HUFNfUE9MTF9JTlRFUlZBTCwgaW50ZXJ2YWwpKQoKICAgICAgICAjIEVudHJ5LWxldmVsIHNldHRpbmc6IGFwcGx5IHRvIGV2ZXJ5IHZlaGljbGUgaW4gdGhpcyBhY2NvdW50LgogICAgICAgIGVudHJ5X2RhdGEgPSBzZWxmLmhhc3MuZGF0YVtET01BSU5dW3NlbGYuX2VudHJ5LmVudHJ5X2lkXQogICAgICAgIGZvciBncHNfY29vcmRpbmF0b3IgaW4gZW50cnlfZGF0YVsiZ3BzX2Nvb3JkaW5hdG9ycyJdLnZhbHVlcygpOgogICAgICAgICAgICBncHNfY29vcmRpbmF0b3Iuc2V0X3BvbGxfaW50ZXJ2YWwoaW50ZXJ2YWwpCgogICAgICAgIG9wdGlvbnMgPSB7KipzZWxmLl9lbnRyeS5vcHRpb25zLCBDT05GX0dQU19QT0xMX0lOVEVSVkFMOiBpbnRlcnZhbH0KICAgICAgICBpZiBvcHRpb25zICE9IHNlbGYuX2VudHJ5Lm9wdGlvbnM6CiAgICAgICAgICAgIHNlbGYuaGFzcy5jb25maWdfZW50cmllcy5hc3luY191cGRhdGVfZW50cnkoc2VsZi5fZW50cnksIG9wdGlvbnM9b3B0aW9ucykKICAgICAgICBzZWxmLmFzeW5jX3dyaXRlX2hhX3N0YXRlKCkKCgpjbGFzcyBCeWRBY1RlbXBlcmF0dXJlTnVtYmVyKEJ5ZFZlaGljbGVFbnRpdHksIE51bWJlckVudGl0eSk6CiAgICAiIiJSdW50aW1lLWNvbmZpZ3VyYWJsZSBkZWZhdWx0IEEvQyB0ZW1wZXJhdHVyZS4KCiAgICBUaGlzIGlzIHRoZSB0ZW1wZXJhdHVyZSBhcHBsaWVkIHdoZW5ldmVyIHRoZSBBL0MgaXMgdHVybmVkIG9uICp3aXRob3V0KiBhbgogICAgZXhwbGljaXRseSBzcGVjaWZpZWQgdGVtcGVyYXR1cmUgKGUuZy4gdmlhIGBgY2xpbWF0ZS50dXJuX29uYGAgb3IgdGhlCiAgICBgYE9QRU5BSVJgYCBidXR0b24pLiAgVGhlIHZhbHVlIGlzIHBlcnNpc3RlZCBwZXItdmVoaWNsZSBpbiB0aGUgZW50cnkKICAgIG9wdGlvbnMgc28gaXQgc3Vydml2ZXMgcmVzdGFydHMuCiAgICAiIiIKCiAgICBfYXR0cl90cmFuc2xhdGlvbl9rZXkgPSAiYWNfdGVtcGVyYXR1cmUiCiAgICBfYXR0cl9lbnRpdHlfY2F0ZWdvcnkgPSBFbnRpdHlDYXRlZ29yeS5DT05GSUcKICAgIF9hdHRyX25hdGl2ZV91bml0X29mX21lYXN1cmVtZW50ID0gVW5pdE9mVGVtcGVyYXR1cmUuQ0VMU0lVUwogICAgX2F0dHJfbmF0aXZlX21pbl92YWx1ZSA9IEFDX1RFTVBfTUlOCiAgICBfYXR0cl9uYXRpdmVfbWF4X3ZhbHVlID0gQUNfVEVNUF9NQVgKICAgIF9hdHRyX25hdGl2ZV9zdGVwID0gQUNfVEVNUF9TVEVQCiAgICBfYXR0cl9tb2RlID0gTnVtYmVyTW9kZS5CT1gKCiAgICBkZWYgX19pbml0X18oCiAgICAgICAgc2VsZiwKICAgICAgICBoYXNzOiBIb21lQXNzaXN0YW50LAogICAgICAgIGVudHJ5OiBDb25maWdFbnRyeSwKICAgICAgICBjb29yZGluYXRvcjogQnlkRGF0YVVwZGF0ZUNvb3JkaW5hdG9yLAogICAgICAgIHZpbjogc3RyLAogICAgICAgIHZlaGljbGU6IFZlaGljbGUsCiAgICApIC0+IE5vbmU6CiAgICAgICAgc2VsZi5oYXNzID0gaGFzcwogICAgICAgIHNlbGYuX2VudHJ5ID0gZW50cnkKICAgICAgICBzZWxmLl92aW4gPSB2aW4KICAgICAgICBzZWxmLl92ZWhpY2xlID0gdmVoaWNsZQogICAgICAgIHNlbGYuX2F0dHJfdW5pcXVlX2lkID0gZiJ7dmlufV9udW1iZXJfYWNfdGVtcGVyYXR1cmUiCiAgICAgICAgc3VwZXIoKS5fX2luaXRfXyhjb29yZGluYXRvcikKCiAgICBAcHJvcGVydHkKICAgIGRlZiBuYXRpdmVfdmFsdWUoc2VsZikgLT4gZmxvYXQ6CiAgICAgICAgIiIiUmV0dXJuIHRoZSBwZXJzaXN0ZWQgZGVmYXVsdCBBL0MgdGVtcGVyYXR1cmUgZm9yIHRoaXMgdmVoaWNsZS4iIiIKICAgICAgICB0ZW1wcyA9IHNlbGYuX2VudHJ5Lm9wdGlvbnMuZ2V0KENPTkZfQUNfVEVNUEVSQVRVUkUsIHt9KQogICAgICAgIGlmIGlzaW5zdGFuY2UodGVtcHMsIGRpY3QpOgogICAgICAgICAgICB2YWx1ZSA9IHRlbXBzLmdldChzZWxmLl92aW4pCiAgICAgICAgZWxzZToKICAgICAgICAgICAgdmFsdWUgPSB0ZW1wcwogICAgICAgIHRyeToKICAgICAgICAgICAgcmV0dXJuIGZsb2F0KHZhbHVlKQogICAgICAgIGV4Y2VwdCAoVHlwZUVycm9yLCBWYWx1ZUVycm9yKToKICAgICAgICAgICAgcmV0dXJuIERFRkFVTFRfQUNfVEVNUEVSQVRVUkUKCiAgICBhc3luYyBkZWYgYXN5bmNfc2V0X25hdGl2ZV92YWx1ZShzZWxmLCB2YWx1ZTogZmxvYXQpIC0+IE5vbmU6CiAgICAgICAgIiIiU2V0IGFuZCBwZXJzaXN0IHRoZSBkZWZhdWx0IEEvQyB0ZW1wZXJhdHVyZSBmb3IgdGhpcyB2ZWhpY2xlLiIiIgogICAgICAgIHZhbHVlID0gbWF4KEFDX1RFTVBfTUlOLCBtaW4oQUNfVEVNUF9NQVgsIGZsb2F0KHZhbHVlKSkpCgogICAgICAgIHRlbXBzID0gZGljdChzZWxmLl9lbnRyeS5vcHRpb25zLmdldChDT05GX0FDX1RFTVBFUkFUVVJFLCB7fSkpCiAgICAgICAgaWYgbm90IGlzaW5zdGFuY2UodGVtcHMsIGRpY3QpOgogICAgICAgICAgICB0ZW1wcyA9IHt9CiAgICAgICAgdGVtcHNbc2VsZi5fdmluXSA9IHZhbHVlCgogICAgICAgIG9wdGlvbnMgPSB7KipzZWxmLl9lbnRyeS5vcHRpb25zLCBDT05GX0FDX1RFTVBFUkFUVVJFOiB0ZW1wc30KICAgICAgICBpZiBvcHRpb25zICE9IHNlbGYuX2VudHJ5Lm9wdGlvbnM6CiAgICAgICAgICAgIHNlbGYuaGFzcy5jb25maWdfZW50cmllcy5hc3luY191cGRhdGVfZW50cnkoc2VsZi5fZW50cnksIG9wdGlvbnM9b3B0aW9ucykKICAgICAgICBzZWxmLmFzeW5jX3dyaXRlX2hhX3N0YXRlKCkK
+"""Number entities for BYD Vehicle."""
+
+from __future__ import annotations
+
+import logging
+
+from homeassistant.components.number import NumberEntity, NumberMode
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import UnitOfTemperature, UnitOfTime
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity import EntityCategory
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from .pybyd_china.models.vehicle import Vehicle
+
+from .const import (
+    AC_TEMP_MAX,
+    AC_TEMP_MIN,
+    AC_TEMP_STEP,
+    CONF_AC_TEMPERATURE,
+    CONF_GPS_POLL_INTERVAL,
+    CONF_POLL_INTERVAL,
+    DEFAULT_AC_TEMPERATURE,
+    DOMAIN,
+    MAX_GPS_POLL_INTERVAL,
+    MAX_POLL_INTERVAL,
+    MIN_GPS_POLL_INTERVAL,
+    MIN_POLL_INTERVAL,
+)
+from .coordinator import BydDataUpdateCoordinator, BydGpsUpdateCoordinator
+from .entity import BydVehicleEntity
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def _hours_to_sec(h: float) -> int:
+    return max(1, int(h * 3600))
+
+
+def _sec_to_hours(s: int) -> float:
+    return round(s / 3600, 1)
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Set up BYD number entities from a config entry."""
+    data = hass.data[DOMAIN][entry.entry_id]
+    coordinators: dict[str, BydDataUpdateCoordinator] = data["coordinators"]
+    gps_coordinators: dict[str, BydGpsUpdateCoordinator] = data.get(
+        "gps_coordinators", {}
+    )
+
+    entities: list[NumberEntity] = []
+    for vin, coordinator in coordinators.items():
+        vehicle = coordinator.vehicle
+        entities.append(
+            BydRealtimePollIntervalNumber(hass, entry, coordinator, vin, vehicle)
+        )
+        entities.append(
+            BydAcTemperatureNumber(hass, entry, coordinator, vin, vehicle)
+        )
+
+        gps_coordinator = gps_coordinators.get(vin)
+        if gps_coordinator is not None:
+            entities.append(
+                BydGpsPollIntervalNumber(
+                    hass,
+                    entry,
+                    coordinator,
+                    gps_coordinator,
+                    vin,
+                    vehicle,
+                )
+            )
+
+    async_add_entities(entities)
+
+
+class BydPollIntervalNumberMixin:
+    """Mixin for hour-based poll interval number entities."""
+
+    _attr_has_entity_name = True
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_native_unit_of_measurement = UnitOfTime.HOURS
+    _attr_mode = NumberMode.BOX
+
+
+class BydRealtimePollIntervalNumber(BydVehicleEntity, BydPollIntervalNumberMixin, NumberEntity):
+    """Runtime-configurable realtime polling interval (hours).
+
+    The interval is an entry-level setting: changing it on any vehicle's
+    entity applies to every vehicle in the account (persisted in entry options).
+    """
+
+    _attr_translation_key = "realtime_poll_interval"
+    _attr_native_min_value = MIN_POLL_INTERVAL / 3600
+    _attr_native_max_value = MAX_POLL_INTERVAL / 3600
+    _attr_native_step = 0.5
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry,
+        coordinator: BydDataUpdateCoordinator,
+        vin: str,
+        vehicle: Vehicle,
+    ) -> None:
+        self.hass = hass
+        self._entry = entry
+        self._vin = vin
+        self._vehicle = vehicle
+        self._attr_unique_id = f"{vin}_number_realtime_poll_interval"
+        super().__init__(coordinator)
+
+    @property
+    def native_value(self) -> float:
+        """Return poll interval in hours."""
+        return _sec_to_hours(self.coordinator.poll_interval_seconds)
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Set and persist poll interval."""
+        interval = _hours_to_sec(value)
+        interval = max(MIN_POLL_INTERVAL, min(MAX_POLL_INTERVAL, interval))
+
+        # Entry-level setting: apply to every vehicle in this account.
+        entry_data = self.hass.data[DOMAIN][self._entry.entry_id]
+        for coordinator in entry_data["coordinators"].values():
+            coordinator.set_poll_interval(interval)
+
+        options = {**self._entry.options, CONF_POLL_INTERVAL: interval}
+        if options != self._entry.options:
+            self.hass.config_entries.async_update_entry(self._entry, options=options)
+        self.async_write_ha_state()
+
+
+class BydGpsPollIntervalNumber(BydVehicleEntity, BydPollIntervalNumberMixin, NumberEntity):
+    """Runtime-configurable GPS polling interval (hours).
+
+    The interval is an entry-level setting: changing it on any vehicle's
+    entity applies to every vehicle in the account (persisted in entry options).
+    """
+
+    _attr_translation_key = "gps_poll_interval"
+    _attr_native_min_value = MIN_GPS_POLL_INTERVAL / 3600
+    _attr_native_max_value = MAX_GPS_POLL_INTERVAL / 3600
+    _attr_native_step = 0.5
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry,
+        coordinator: BydDataUpdateCoordinator,
+        gps_coordinator: BydGpsUpdateCoordinator,
+        vin: str,
+        vehicle: Vehicle,
+    ) -> None:
+        self.hass = hass
+        self._entry = entry
+        self._gps_coordinator = gps_coordinator
+        self._vin = vin
+        self._vehicle = vehicle
+        self._attr_unique_id = f"{vin}_number_gps_poll_interval"
+        super().__init__(coordinator)
+
+    @property
+    def native_value(self) -> float:
+        """Return GPS poll interval in hours."""
+        return _sec_to_hours(self._gps_coordinator.poll_interval_seconds)
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Set and persist GPS poll interval."""
+        interval = _hours_to_sec(value)
+        interval = max(MIN_GPS_POLL_INTERVAL, min(MAX_GPS_POLL_INTERVAL, interval))
+
+        # Entry-level setting: apply to every vehicle in this account.
+        entry_data = self.hass.data[DOMAIN][self._entry.entry_id]
+        for gps_coordinator in entry_data["gps_coordinators"].values():
+            gps_coordinator.set_poll_interval(interval)
+
+        options = {**self._entry.options, CONF_GPS_POLL_INTERVAL: interval}
+        if options != self._entry.options:
+            self.hass.config_entries.async_update_entry(self._entry, options=options)
+        self.async_write_ha_state()
+
+
+class BydAcTemperatureNumber(BydVehicleEntity, NumberEntity):
+    """Runtime-configurable default A/C temperature.
+
+    This is the temperature applied whenever the A/C is turned on *without* an
+    explicitly specified temperature (e.g. via ``climate.turn_on`` or the
+    ``OPENAIR`` button).  The value is persisted per-vehicle in the entry
+    options so it survives restarts.
+    """
+
+    _attr_translation_key = "ac_temperature"
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_native_min_value = AC_TEMP_MIN
+    _attr_native_max_value = AC_TEMP_MAX
+    _attr_native_step = AC_TEMP_STEP
+    _attr_mode = NumberMode.BOX
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry,
+        coordinator: BydDataUpdateCoordinator,
+        vin: str,
+        vehicle: Vehicle,
+    ) -> None:
+        self.hass = hass
+        self._entry = entry
+        self._vin = vin
+        self._vehicle = vehicle
+        self._attr_unique_id = f"{vin}_number_ac_temperature"
+        super().__init__(coordinator)
+
+    @property
+    def native_value(self) -> float:
+        """Return the persisted default A/C temperature for this vehicle."""
+        temps = self._entry.options.get(CONF_AC_TEMPERATURE, {})
+        if isinstance(temps, dict):
+            value = temps.get(self._vin)
+        else:
+            value = temps
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return DEFAULT_AC_TEMPERATURE
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Set and persist the default A/C temperature for this vehicle."""
+        value = max(AC_TEMP_MIN, min(AC_TEMP_MAX, float(value)))
+
+        temps = dict(self._entry.options.get(CONF_AC_TEMPERATURE, {}))
+        if not isinstance(temps, dict):
+            temps = {}
+        temps[self._vin] = value
+
+        options = {**self._entry.options, CONF_AC_TEMPERATURE: temps}
+        if options != self._entry.options:
+            self.hass.config_entries.async_update_entry(self._entry, options=options)
+        self.async_write_ha_state()

@@ -1,1 +1,594 @@
-IiIiVmVoaWNsZSByZWFsdGltZSBkYXRhIG1vZGVsLgoKRW51bSB2YWx1ZXMgYW5kIGZpZWxkIG1lYW5pbmdzIGFyZSBkb2N1bWVudGVkIGluIEFQSV9NQVBQSU5HLm1kLgoiIiIKCmZyb20gX19mdXR1cmVfXyBpbXBvcnQgYW5ub3RhdGlvbnMKCmZyb20gY29sbGVjdGlvbnMuYWJjIGltcG9ydCBDYWxsYWJsZQpmcm9tIHR5cGluZyBpbXBvcnQgQW55LCBDbGFzc1ZhcgoKZnJvbSAuLm1vZGVscy5fYmFzZSBpbXBvcnQgQ09NTU9OX0tFWV9BTElBU0VTLCBCeWRCYXNlTW9kZWwsIEJ5ZEVudW0sIEJ5ZFRpbWVzdGFtcCwgaXNfbmVnYXRpdmUsIGlzX3RlbXBfc2VudGluZWwKCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCiMgRW51bXMKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KCgpjbGFzcyBPbmxpbmVTdGF0ZShCeWRFbnVtKToKICAgICIiIlZlaGljbGUgb25saW5lL29mZmxpbmUgc3RhdGUuIiIiCgogICAgVU5LTk9XTiA9IC0xCiAgICBPTkxJTkUgPSAxCiAgICBPRkZMSU5FID0gMgoKCmNsYXNzIENvbm5lY3RTdGF0ZShCeWRFbnVtKToKICAgICIiIlQtQm94IGNvbm5lY3Rpb24gc3RhdGUuIiIiCgogICAgVU5LTk9XTiA9IC0xCiAgICBESVNDT05ORUNURUQgPSAwCiAgICBDT05ORUNURUQgPSAxCgoKY2xhc3MgVmVoaWNsZVN0YXRlKEJ5ZEVudW0pOgogICAgIiIiVmVoaWNsZSBwb3dlciBzdGF0ZS4iIiIKCiAgICBVTktOT1dOID0gLTEKICAgIE9GRiA9IDAKICAgIE9OID0gMiAgIyBub3QgY29uZmlybWVkCgoKY2xhc3MgQ2hhcmdpbmdTdGF0ZShCeWRFbnVtKToKICAgICIiIkNoYXJnaW5nIHN0YXRlIGluZGljYXRvci4iIiIKCiAgICBVTktOT1dOID0gLTEKICAgIE5PVF9DSEFSR0lORyA9IDAKICAgIENIQVJHSU5HID0gMQogICAgQ09OTkVDVEVEID0gMTUKICAgICMgV2UgcHJldmlvdXNseSB0aG91Z2h0IHZhbHVlIDE1IHJlcHJlc2VudGVkICJjb25uZWN0ZWQiLCBidXQgdGhpcyB2YWx1ZQogICAgIyBkb2VzIG5vdCBjaGFuZ2Ugd2hlbiB0aGUgY2hhcmdpbmcgZ3VuIGlzIGRpc2Nvbm5lY3RlZCwgc28gd2Ugc2hvdWxkIG5vdAogICAgIyByZWx5IG9uIGl0LgoKCmNsYXNzIFRpcmVQcmVzc3VyZVVuaXQoQnlkRW51bSk6CiAgICAiIiJVbml0IHVzZWQgZm9yIHRpcmUgcHJlc3N1cmUgcmVhZGluZ3MuIiIiCgogICAgVU5LTk9XTiA9IC0xCiAgICBCQVIgPSAxCiAgICBQU0kgPSAyCiAgICBLUEEgPSAzCgoKY2xhc3MgRG9vck9wZW5TdGF0ZShCeWRFbnVtKToKICAgICIiIkRvb3IvdHJ1bmsgb3Blbi9jbG9zZWQgc3RhdGUuIiIiCgogICAgVU5LTk9XTiA9IC0xCiAgICBDTE9TRUQgPSAwCiAgICBPUEVOID0gMQoKCmNsYXNzIExvY2tTdGF0ZShCeWRFbnVtKToKICAgICIiIkRvb3IgbG9jayBzdGF0ZS4KCiAgICBgYFVOQVZBSUxBQkxFYGAgKDApIGlzIHJldHVybmVkIGJ5IHRoZSBBUEkgd2hlbiBzdGF0ZSBpcyB1bmtub3duLgogICAgIiIiCgogICAgVU5LTk9XTiA9IC0xCiAgICBVTkFWQUlMQUJMRSA9IDAKICAgIFVOTE9DS0VEID0gMQogICAgTE9DS0VEID0gMgoKCmNsYXNzIFdpbmRvd1N0YXRlKEJ5ZEVudW0pOgogICAgIiIiV2luZG93IG9wZW4vY2xvc2VkIHN0YXRlLiIiIgoKICAgIFVOS05PV04gPSAtMQogICAgQ0xPU0VEID0gMQogICAgT1BFTiA9IDIKCgpjbGFzcyBQb3dlckdlYXIoQnlkRW51bSk6CiAgICAiIiJWZWhpY2xlIHBvd2VyIHN0YXRlLiIiIgoKICAgIFVOS05PV04gPSAtMQogICAgT0ZGID0gMQogICAgT04gPSAzCgoKY2xhc3MgU3RlYXJpbmdXaGVlbEhlYXQoQnlkRW51bSk6CiAgICAiIiJTdGVlcmluZyB3aGVlbCBoZWF0aW5nIHN0YXRlLgoKICAgIFN0YXR1cyB2YWx1ZXM6IGBgLTFgYCA9IG9uLCBgYDFgYCA9IG9mZi4KICAgIENvbW1hbmQgdmFsdWVzIHVzZSBhIGRpZmZlcmVudCBzY2FsZSAoc2VlIGBgdG9fY29tbWFuZF9sZXZlbGBgKS4KICAgICIiIgoKICAgIE9OID0gLTEKICAgIE9GRiA9IDEKCiAgICBkZWYgdG9fY29tbWFuZF9sZXZlbChzZWxmKSAtPiBpbnQ6CiAgICAgICAgIiIiUmV0dXJuIHRoZSB2YWx1ZSB0byBzZW5kIGluIGEgc2VhdC1jbGltYXRlIGNvbW1hbmQuCgogICAgICAgIENvbW1hbmQgc2NhbGU6IGBgMWBgID0gb24sIGBgM2BgID0gb2ZmLgogICAgICAgICIiIgogICAgICAgIHJldHVybiAxIGlmIHNlbGYgPT0gU3RlYXJpbmdXaGVlbEhlYXQuT04gZWxzZSAzCgoKY2xhc3MgU2VhdEhlYXRWZW50U3RhdGUoQnlkRW51bSk6CiAgICAiIiJTZWF0IGhlYXRpbmcgLyB2ZW50aWxhdGlvbiBsZXZlbC4KCiAgICBgYE5PX0RBVEFgYCAoMCkgbWVhbnMgdGhlIEFQSSBoYXMgbm8gaW5mb3JtYXRpb24gZm9yIHRoaXMgc2VhdAogICAgaW4gdGhlIGN1cnJlbnQgcmVzcG9uc2UgLS0gaXQgZG9lcyBub3QgaW5kaWNhdGUgaGFyZHdhcmUgYWJzZW5jZS4KICAgICIiIgoKICAgIFVOS05PV04gPSAtMQogICAgTk9fREFUQSA9IDAKICAgIE9GRiA9IDEKICAgIExPVyA9IDIKICAgIEhJR0ggPSAzCgogICAgZGVmIHRvX2NvbW1hbmRfbGV2ZWwoc2VsZikgLT4gaW50OgogICAgICAgICIiIlJldHVybiB0aGUgdmFsdWUgdG8gc2VuZCBpbiBhIGBgc2V0X3NlYXRfY2xpbWF0ZSgpYGAgY29tbWFuZC4KCiAgICAgICAgQ29tbWFuZCBzY2FsZSBpcyBpbnZlcnRlZDogSElHSD0zIC0+IDEsIExPVz0yIC0+IDIsIE9GRj0xIC0+IDMuCiAgICAgICAgYGBOT19EQVRBYGAgYW5kIGBgVU5LTk9XTmBgIG1hcCB0byBgYDBgYCAobm8gYWN0aW9uKS4KICAgICAgICAiIiIKICAgICAgICByZXR1cm4gX1NFQVRfU1RBVFVTX1RPX0NPTU1BTkQuZ2V0KHNlbGYudmFsdWUsIDApCgoKX1NFQVRfU1RBVFVTX1RPX0NPTU1BTkQ6IGRpY3RbaW50LCBpbnRdID0gewogICAgLTE6IDAsICAjIFVOS05PV04gIC0+IG5vIGFjdGlvbgogICAgMDogMCwgICMgTk9fREFUQSAgLT4gbm8gYWN0aW9uCiAgICAxOiAzLCAgIyBPRkYgICAgICAtPiAzIChvZmYpCiAgICAyOiAyLCAgIyBMT1cgICAgICAtPiAyIChsb3cpCiAgICAzOiAxLCAgIyBISUdIICAgICAtPiAxIChoaWdoKQp9CgoKY2xhc3MgQWlyQ2lyY3VsYXRpb25Nb2RlKEJ5ZEVudW0pOgogICAgIiIiQWlyIGNpcmN1bGF0aW9uIG1vZGUuCgogICAgWHBvc2VkIGxvZyBjb25maXJtZWQ6CiAgICAtIFJlcXVlc3QgMSAoZmlyc3Qgb3BlbiBBQywgZGVmYXVsdCA9IGludGVybmFsIGNpcmN1bGF0aW9uKTogY3ljbGVNb2RlPTIKICAgIC0gUmVxdWVzdCA0IChvbmx5IG9jY3VycmVuY2UsIHN3aXRjaGVkIHRvIGV4dGVybmFsKTogY3ljbGVNb2RlPTEKICAgIFRoZXJlZm9yZTogMSA9IEVYVEVSTkFMICjlpJblvqrnjq8pLCAyID0gSU5URVJOQUwgKOWGheW+queOrykuCiAgICAiIiIKCiAgICBVTktOT1dOID0gLTEKICAgIFVOQVZBSUxBQkxFID0gMAogICAgRVhURVJOQUwgPSAxCiAgICBJTlRFUk5BTCA9IDIKCgojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQojIEtleSBhbGlhc2VzOiBCWUQgQVBJIGtleSAtPiBjYW5vbmljYWwgY2FtZWxDYXNlIGtleQojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQoKX0tFWV9BTElBU0VTOiBkaWN0W3N0ciwgc3RyXSA9IHsKICAgICoqQ09NTU9OX0tFWV9BTElBU0VTLAogICAgImJhY2tDb3ZlciI6ICJ0cnVua0xpZCIsCiAgICAibGVmdEZyb250VGlyZXByZXNzdXJlIjogImxlZnRGcm9udFRpcmVQcmVzc3VyZSIsCiAgICAicmlnaHRGcm9udFRpcmVwcmVzc3VyZSI6ICJyaWdodEZyb250VGlyZVByZXNzdXJlIiwKICAgICJsZWZ0UmVhclRpcmVwcmVzc3VyZSI6ICJsZWZ0UmVhclRpcmVQcmVzc3VyZSIsCiAgICAicmlnaHRSZWFyVGlyZXByZXNzdXJlIjogInJpZ2h0UmVhclRpcmVQcmVzc3VyZSIsCiAgICAiYWJzIjogImFic1dhcm5pbmciLAogICAgInRpbWUiOiAidGltZXN0YW1wIiwKICAgICJyZWNlbnQ1MGttRW5lcmd5IjogInJlY2VudDUwS21FbmVyZ3kiLAp9CgoKY2xhc3MgVmVoaWNsZVJlYWx0aW1lRGF0YShCeWRCYXNlTW9kZWwpOgogICAgIiIiUmVhbHRpbWUgdGVsZW1ldHJ5IGRhdGEgZm9yIGEgdmVoaWNsZS4KCiAgICBOdW1lcmljIGZpZWxkcyBhcmUgYGBOb25lYGAgd2hlbiB0aGUgdmFsdWUgaXMgYWJzZW50IG9yCiAgICB1bnBhcnNlYWJsZSBmcm9tIHRoZSBBUEkgcmVzcG9uc2UuICBBbGwgb3JpZ2luYWwgZGF0YSBpcwogICAgYXZhaWxhYmxlIGluIHRoZSBgYHJhd2BgIGRpY3QuCiAgICAiIiIKCiAgICBfS0VZX0FMSUFTRVM6IENsYXNzVmFyW2RpY3Rbc3RyLCBzdHJdXSA9IF9LRVlfQUxJQVNFUwoKICAgIF9TRU5USU5FTF9SVUxFUzogQ2xhc3NWYXJbZGljdFtzdHIsIENhbGxhYmxlWy4uLiwgYm9vbF1dXSA9IHsKICAgICAgICAidGVtcF9pbl9jYXIiOiBpc190ZW1wX3NlbnRpbmVsLAogICAgICAgICJmdWxsX2hvdXIiOiBpc19uZWdhdGl2ZSwKICAgICAgICAiZnVsbF9taW51dGUiOiBpc19uZWdhdGl2ZSwKICAgICAgICAicmVtYWluaW5nX2hvdXJzIjogaXNfbmVnYXRpdmUsCiAgICAgICAgInJlbWFpbmluZ19taW51dGVzIjogaXNfbmVnYXRpdmUsCiAgICAgICAgIyBFQ1QgdmFsdWUgdXNlcyBib3RoIC0xMjkgKHRlbXAgc2VudGluZWwpIGFuZCAtMSAoZ2VuZXJpYyB1bmF2YWlsYWJsZSkuCiAgICAgICAgImVjdF92YWx1ZSI6IGxhbWJkYSB2OiBpc190ZW1wX3NlbnRpbmVsKHYpIG9yIGlzX25lZ2F0aXZlKHYpLAogICAgICAgICMgV2FybmluZyAvIHN0YXR1cyBpbmRpY2F0b3JzOiAtMSBtZWFucyB1bmF2YWlsYWJsZS4KICAgICAgICAiZWN0IjogaXNfbmVnYXRpdmUsCiAgICAgICAgImFic193YXJuaW5nIjogaXNfbmVnYXRpdmUsCiAgICAgICAgInN2cyI6IGlzX25lZ2F0aXZlLAogICAgICAgICJzcnMiOiBpc19uZWdhdGl2ZSwKICAgICAgICAiZXBzIjogaXNfbmVnYXRpdmUsCiAgICAgICAgImVzcCI6IGlzX25lZ2F0aXZlLAogICAgICAgICJwd3IiOiBpc19uZWdhdGl2ZSwKICAgICAgICAicG93ZXJfc3lzdGVtIjogaXNfbmVnYXRpdmUsCiAgICAgICAgInRpcmVwcmVzc3VyZV9zeXN0ZW0iOiBpc19uZWdhdGl2ZSwKICAgICAgICAicmFwaWRfdGlyZV9sZWFrIjogaXNfbmVnYXRpdmUsCiAgICAgICAgImxlZnRfZnJvbnRfdGlyZV9zdGF0dXMiOiBpc19uZWdhdGl2ZSwKICAgICAgICAicmlnaHRfZnJvbnRfdGlyZV9zdGF0dXMiOiBpc19uZWdhdGl2ZSwKICAgICAgICAibGVmdF9yZWFyX3RpcmVfc3RhdHVzIjogaXNfbmVnYXRpdmUsCiAgICAgICAgInJpZ2h0X3JlYXJfdGlyZV9zdGF0dXMiOiBpc19uZWdhdGl2ZSwKICAgICAgICAidXBncmFkZV9zdGF0dXMiOiBpc19uZWdhdGl2ZSwKICAgICAgICAjIEZ1ZWwgcmFuZ2U6IC0xIG1lYW5zIHVuYXZhaWxhYmxlIChCRVYgb3Igbm8gZGF0YSkuCiAgICAgICAgIm9pbF9lbmR1cmFuY2UiOiBpc19uZWdhdGl2ZSwKICAgICAgICAjIENoYXJnZSByYXRlOiBsYXJnZSBuZWdhdGl2ZSBzZW50aW5lbHMgd2hlbiBub3QgY2hhcmdpbmcuCiAgICAgICAgInJhdGUiOiBsYW1iZGEgdjogdiBpcyBub3QgTm9uZSBhbmQgdiA8PSAtOSwKICAgIH0KCiAgICAjIC0tLSBDb25uZWN0aW9uICYgc3RhdGUgLS0tCiAgICBvbmxpbmVfc3RhdGU6IE9ubGluZVN0YXRlID0gT25saW5lU3RhdGUuVU5LTk9XTgogICAgY29ubmVjdF9zdGF0ZTogQ29ubmVjdFN0YXRlID0gQ29ubmVjdFN0YXRlLlVOS05PV04KICAgIHZlaGljbGVfc3RhdGU6IFZlaGljbGVTdGF0ZSA9IFZlaGljbGVTdGF0ZS5VTktOT1dOCiAgICByZXF1ZXN0X3NlcmlhbDogc3RyIHwgTm9uZSA9IE5vbmUKCiAgICAjIC0tLSBCYXR0ZXJ5ICYgcmFuZ2UgLS0tCiAgICBlbGVjX3BlcmNlbnQ6IGZsb2F0IHwgTm9uZSA9IE5vbmUKICAgICIiIkJhdHRlcnkgc3RhdGUgb2YgY2hhcmdlICgwLTEwMCAlKS4iIiIKICAgIHBvd2VyX2JhdHRlcnk6IGZsb2F0IHwgTm9uZSA9IE5vbmUKICAgICIiIkFsdGVybmF0aXZlIGJhdHRlcnkgcGVyY2VudGFnZSBmaWVsZC4iIiIKICAgIGVuZHVyYW5jZV9taWxlYWdlOiBmbG9hdCB8IE5vbmUgPSBOb25lCiAgICAiIiJFc3RpbWF0ZWQgcmVtYWluaW5nIEVWIHJhbmdlIChrbSkuIiIiCiAgICBldl9lbmR1cmFuY2U6IGZsb2F0IHwgTm9uZSA9IE5vbmUKICAgICIiIkFsdGVybmF0aXZlIEVWIHJhbmdlIGZpZWxkLiIiIgogICAgZW5kdXJhbmNlX21pbGVhZ2VfdjI6IGZsb2F0IHwgTm9uZSA9IE5vbmUKICAgIGVuZHVyYW5jZV9taWxlYWdlX3YyX3VuaXQ6IHN0ciB8IE5vbmUgPSBOb25lCiAgICB0b3RhbF9taWxlYWdlOiBmbG9hdCB8IE5vbmUgPSBOb25lCiAgICAiIiJPZG9tZXRlciByZWFkaW5nIChrbSkuIiIiCiAgICB0b3RhbF9taWxlYWdlX3YyOiBmbG9hdCB8IE5vbmUgPSBOb25lCiAgICB0b3RhbF9taWxlYWdlX3YyX3VuaXQ6IHN0ciB8IE5vbmUgPSBOb25lCgogICAgIyAtLS0gRHJpdmluZyAtLS0KICAgIHNwZWVkOiBmbG9hdCB8IE5vbmUgPSBOb25lCiAgICAiIiJDdXJyZW50IHNwZWVkIChrbS9oKS4iIiIKICAgIHBvd2VyX2dlYXI6IFBvd2VyR2VhciB8IE5vbmUgPSBOb25lCiAgICAiIiJWZWhpY2xlIHBvd2VyIHN0YXRlIChvZmYgLyBvbikuIiIiCgogICAgIyAtLS0gQ2xpbWF0ZSAtLS0KICAgIHRlbXBfaW5fY2FyOiBmbG9hdCB8IE5vbmUgPSBOb25lCiAgICAiIiJJbnRlcmlvciB0ZW1wZXJhdHVyZSAoZGVnIEMpLiBTZW50aW5lbCBgYC0xMjlgYCBpcyBub3JtYWxpc2VkIHRvIGBgTm9uZWBgLiIiIgogICAgbWFpbl9zZXR0aW5nX3RlbXA6IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJEcml2ZXItc2lkZSBzZXQgdGVtcGVyYXR1cmUgb24gQllEIHNjYWxlICgxLTE3KS4iIiIKICAgIG1haW5fc2V0dGluZ190ZW1wX25ldzogZmxvYXQgfCBOb25lID0gTm9uZQogICAgIiIiRHJpdmVyLXNpZGUgc2V0IHRlbXBlcmF0dXJlIChkZWcgQywgcHJlY2lzZSkuIiIiCiAgICBhaXJfcnVuX3N0YXRlOiBBaXJDaXJjdWxhdGlvbk1vZGUgfCBOb25lID0gTm9uZQogICAgIiIiQWlyIGNpcmN1bGF0aW9uIG1vZGUuIiIiCgogICAgIyAtLS0gU2VhdCBoZWF0aW5nL3ZlbnRpbGF0aW9uIC0tLQogICAgbWFpbl9zZWF0X2hlYXRfc3RhdGU6IFNlYXRIZWF0VmVudFN0YXRlIHwgTm9uZSA9IE5vbmUKICAgIG1haW5fc2VhdF92ZW50aWxhdGlvbl9zdGF0ZTogU2VhdEhlYXRWZW50U3RhdGUgfCBOb25lID0gTm9uZQogICAgY29waWxvdF9zZWF0X2hlYXRfc3RhdGU6IFNlYXRIZWF0VmVudFN0YXRlIHwgTm9uZSA9IE5vbmUKICAgIGNvcGlsb3Rfc2VhdF92ZW50aWxhdGlvbl9zdGF0ZTogU2VhdEhlYXRWZW50U3RhdGUgfCBOb25lID0gTm9uZQogICAgc3RlZXJpbmdfd2hlZWxfaGVhdF9zdGF0ZTogU3RlYXJpbmdXaGVlbEhlYXQgfCBOb25lID0gTm9uZQogICAgbHJfc2VhdF9oZWF0X3N0YXRlOiBTZWF0SGVhdFZlbnRTdGF0ZSB8IE5vbmUgPSBOb25lCiAgICBscl9zZWF0X3ZlbnRpbGF0aW9uX3N0YXRlOiBTZWF0SGVhdFZlbnRTdGF0ZSB8IE5vbmUgPSBOb25lCiAgICBycl9zZWF0X2hlYXRfc3RhdGU6IFNlYXRIZWF0VmVudFN0YXRlIHwgTm9uZSA9IE5vbmUKICAgIHJyX3NlYXRfdmVudGlsYXRpb25fc3RhdGU6IFNlYXRIZWF0VmVudFN0YXRlIHwgTm9uZSA9IE5vbmUKCiAgICAjIC0tLSBDaGFyZ2luZyAtLS0KICAgIGNoYXJnaW5nX3N0YXRlOiBDaGFyZ2luZ1N0YXRlID0gQ2hhcmdpbmdTdGF0ZS5VTktOT1dOCiAgICAiIiJDaGFyZ2luZyBmaWVsZCBmcm9tIHRoZSByZWFsdGltZSBwYXlsb2FkLgoKICAgIE1heSByZW1haW4gYGBVTktOT1dOYGAgd2hpbGUgYGBjaGFyZ2Vfc3RhdGVgYCBjYXJyaWVzIHRoZQogICAgYXV0aG9yaXRhdGl2ZSBzdGF0dXMuICBQcmVmZXIgOnB5YXR0cjpgZWZmZWN0aXZlX2NoYXJnaW5nX3N0YXRlYC4KICAgICIiIgogICAgY2hhcmdlX3N0YXRlOiBDaGFyZ2luZ1N0YXRlIHwgTm9uZSA9IE5vbmUKICAgICIiIkF1dGhvcml0YXRpdmUgcmVhbHRpbWUgY2hhcmdpbmcgc3RhdGUuIiIiCiAgICB3YWl0X3N0YXR1czogaW50IHwgTm9uZSA9IE5vbmUKICAgICIiIkNoYXJnZSB3YWl0IHN0YXR1cy4iIiIKICAgIGZ1bGxfaG91cjogaW50IHwgTm9uZSA9IE5vbmUKICAgICIiIkVzdGltYXRlZCBob3VycyB0byBmdWxsIGNoYXJnZS4gU2VudGluZWwgYGAtMWBgIC0+IGBgTm9uZWBgLiIiIgogICAgZnVsbF9taW51dGU6IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJFc3RpbWF0ZWQgbWludXRlcyB0byBmdWxsIGNoYXJnZS4gU2VudGluZWwgYGAtMWBgIC0+IGBgTm9uZWBgLiIiIgogICAgcmVtYWluaW5nX2hvdXJzOiBpbnQgfCBOb25lID0gTm9uZQogICAgIiIiUmVtYWluaW5nIGhvdXJzIGNvbXBvbmVudC4gU2VudGluZWwgYGAtMWBgIC0+IGBgTm9uZWBgLiIiIgogICAgcmVtYWluaW5nX21pbnV0ZXM6IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJSZW1haW5pbmcgbWludXRlcyBjb21wb25lbnQuIFNlbnRpbmVsIGBgLTFgYCAtPiBgYE5vbmVgYC4iIiIKICAgIGJvb2tpbmdfY2hhcmdlX3N0YXRlOiBpbnQgfCBOb25lID0gTm9uZQogICAgIiIiU2NoZWR1bGVkIGNoYXJnaW5nIHN0YXRlICgwPW9mZikuIiIiCiAgICBib29raW5nX2NoYXJnaW5nX2hvdXI6IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJTY2hlZHVsZWQgY2hhcmdlIHN0YXJ0IGhvdXIuIiIiCiAgICBib29raW5nX2NoYXJnaW5nX21pbnV0ZTogaW50IHwgTm9uZSA9IE5vbmUKICAgICIiIlNjaGVkdWxlZCBjaGFyZ2Ugc3RhcnQgbWludXRlLiIiIgoKICAgICMgLS0tIERvb3JzIC0tLQogICAgbGVmdF9mcm9udF9kb29yOiBEb29yT3BlblN0YXRlIHwgTm9uZSA9IE5vbmUKICAgIHJpZ2h0X2Zyb250X2Rvb3I6IERvb3JPcGVuU3RhdGUgfCBOb25lID0gTm9uZQogICAgbGVmdF9yZWFyX2Rvb3I6IERvb3JPcGVuU3RhdGUgfCBOb25lID0gTm9uZQogICAgcmlnaHRfcmVhcl9kb29yOiBEb29yT3BlblN0YXRlIHwgTm9uZSA9IE5vbmUKICAgIHRydW5rX2xpZDogRG9vck9wZW5TdGF0ZSB8IE5vbmUgPSBOb25lCiAgICBzbGlkaW5nX2Rvb3I6IERvb3JPcGVuU3RhdGUgfCBOb25lID0gTm9uZQogICAgZm9yZWhvbGQ6IERvb3JPcGVuU3RhdGUgfCBOb25lID0gTm9uZQogICAgIiIiRnJvbnQgdHJ1bmsgLyBmcnVuay4iIiIKCiAgICAjIC0tLSBMb2NrcyAtLS0KICAgIGxlZnRfZnJvbnRfZG9vcl9sb2NrOiBMb2NrU3RhdGUgfCBOb25lID0gTm9uZQogICAgcmlnaHRfZnJvbnRfZG9vcl9sb2NrOiBMb2NrU3RhdGUgfCBOb25lID0gTm9uZQogICAgbGVmdF9yZWFyX2Rvb3JfbG9jazogTG9ja1N0YXRlIHwgTm9uZSA9IE5vbmUKICAgIHJpZ2h0X3JlYXJfZG9vcl9sb2NrOiBMb2NrU3RhdGUgfCBOb25lID0gTm9uZQogICAgc2xpZGluZ19kb29yX2xvY2s6IExvY2tTdGF0ZSB8IE5vbmUgPSBOb25lCgogICAgIyAtLS0gV2luZG93cyAtLS0KICAgIGxlZnRfZnJvbnRfd2luZG93OiBXaW5kb3dTdGF0ZSB8IE5vbmUgPSBOb25lCiAgICByaWdodF9mcm9udF93aW5kb3c6IFdpbmRvd1N0YXRlIHwgTm9uZSA9IE5vbmUKICAgIGxlZnRfcmVhcl93aW5kb3c6IFdpbmRvd1N0YXRlIHwgTm9uZSA9IE5vbmUKICAgIHJpZ2h0X3JlYXJfd2luZG93OiBXaW5kb3dTdGF0ZSB8IE5vbmUgPSBOb25lCiAgICBza3lsaWdodDogV2luZG93U3RhdGUgfCBOb25lID0gTm9uZQoKICAgICMgLS0tIFRpcmUgcHJlc3N1cmUgLS0tCiAgICBsZWZ0X2Zyb250X3RpcmVfcHJlc3N1cmU6IGZsb2F0IHwgTm9uZSA9IE5vbmUKICAgIHJpZ2h0X2Zyb250X3RpcmVfcHJlc3N1cmU6IGZsb2F0IHwgTm9uZSA9IE5vbmUKICAgIGxlZnRfcmVhcl90aXJlX3ByZXNzdXJlOiBmbG9hdCB8IE5vbmUgPSBOb25lCiAgICByaWdodF9yZWFyX3RpcmVfcHJlc3N1cmU6IGZsb2F0IHwgTm9uZSA9IE5vbmUKICAgIGxlZnRfZnJvbnRfdGlyZV9zdGF0dXM6IGludCB8IE5vbmUgPSBOb25lCiAgICByaWdodF9mcm9udF90aXJlX3N0YXR1czogaW50IHwgTm9uZSA9IE5vbmUKICAgIGxlZnRfcmVhcl90aXJlX3N0YXR1czogaW50IHwgTm9uZSA9IE5vbmUKICAgIHJpZ2h0X3JlYXJfdGlyZV9zdGF0dXM6IGludCB8IE5vbmUgPSBOb25lCiAgICB0aXJlX3ByZXNzX3VuaXQ6IFRpcmVQcmVzc3VyZVVuaXQgfCBOb25lID0gTm9uZQogICAgIiIiUHJlc3N1cmUgdW5pdDogQkFSICgxKSwgUFNJICgyKSwgS1BBICgzKS4iIiIKICAgIHRpcmVwcmVzc3VyZV9zeXN0ZW06IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJUUE1TIHN5c3RlbSBzdGF0ZS4gMD1ub3JtYWwsID4wPXdhcm5pbmcuIFNlbnRpbmVsIGBgLTFgYCAtPiBgYE5vbmVgYC4iIiIKICAgIHJhcGlkX3RpcmVfbGVhazogaW50IHwgTm9uZSA9IE5vbmUKICAgICIiIlJhcGlkIHRpcmUgbGVhayBpbmRpY2F0b3IuIDA9bm8gbGVhaywgPjA9bGVhay4gU2VudGluZWwgYGAtMWBgIC0+IGBgTm9uZWBgLiIiIgoKICAgICMgLS0tIEVuZXJneSBjb25zdW1wdGlvbiAtLS0KICAgIHRvdGFsX3Bvd2VyOiBmbG9hdCB8IE5vbmUgPSBOb25lCiAgICBnbDogZmxvYXQgfCBOb25lID0gTm9uZQogICAgIiIiSW5zdGFudGFuZW91cyBiYXR0ZXJ5IHBvd2VyIChXKS4iIiIKICAgIHRvdGFsX2VuZXJneTogc3RyIHwgTm9uZSA9IE5vbmUKICAgICIiIlRvdGFsIGVuZXJneSAoc3RyaW5nOyAiLS0iIHdoZW4gdW5hdmFpbGFibGUpLiIiIgogICAgbmVhcmVzdF9lbmVyZ3lfY29uc3VtcHRpb246IHN0ciB8IE5vbmUgPSBOb25lCiAgICAiIiJOZWFyZXN0IGVuZXJneSBjb25zdW1wdGlvbiAoc3RyaW5nOyAiLS0iIHdoZW4gdW5hdmFpbGFibGUpLiIiIgogICAgbmVhcmVzdF9lbmVyZ3lfY29uc3VtcHRpb25fdW5pdDogc3RyIHwgTm9uZSA9IE5vbmUKICAgIHJlY2VudF81MGttX2VuZXJneTogc3RyIHwgTm9uZSA9IE5vbmUKICAgICIiIlJlY2VudCA1MCBrbSBlbmVyZ3kgKHN0cmluZzsgIi0tIiB3aGVuIHVuYXZhaWxhYmxlKS4iIiIKCiAgICAjIC0tLSBGdWVsIChoeWJyaWQgdmVoaWNsZXMpIC0tLQogICAgb2lsX2VuZHVyYW5jZTogZmxvYXQgfCBOb25lID0gTm9uZQogICAgIiIiRnVlbC1iYXNlZCByYW5nZSAoa20pLiBTZW50aW5lbCBgYC0xYGAgLT4gYGBOb25lYGAuIiIiCiAgICBvaWxfcGVyY2VudDogZmxvYXQgfCBOb25lID0gTm9uZQogICAgIiIiRnVlbCBwZXJjZW50YWdlLiIiIgogICAgdG90YWxfb2lsOiBmbG9hdCB8IE5vbmUgPSBOb25lCiAgICAiIiJUb3RhbCBmdWVsIGNvbnN1bXB0aW9uLiIiIgoKICAgICMgLS0tIFN5c3RlbSBpbmRpY2F0b3JzIC0tLQogICAgcG93ZXJfc3lzdGVtOiBpbnQgfCBOb25lID0gTm9uZQogICAgIiIiUG93ZXIgc3lzdGVtIHdhcm5pbmcuIDA9bm9ybWFsLCA+MD13YXJuaW5nLiIiIgogICAgZW5naW5lX3N0YXR1czogaW50IHwgTm9uZSA9IE5vbmUKICAgICIiIkVuZ2luZSBzdGF0dXMuIiIiCiAgICBlcGI6IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJFbGVjdHJvbmljIHBhcmtpbmcgYnJha2UuIDA9cmVsZWFzZWQsIDE9ZW5nYWdlZC4iIiIKICAgIGVwczogaW50IHwgTm9uZSA9IE5vbmUKICAgICIiIkVsZWN0cmljIHBvd2VyIHN0ZWVyaW5nIHdhcm5pbmcuIDA9bm9ybWFsLCA+MD13YXJuaW5nLiIiIgogICAgZXNwOiBpbnQgfCBOb25lID0gTm9uZQogICAgIiIiRWxlY3Ryb25pYyBzdGFiaWxpdHkgcHJvZ3JhbSB3YXJuaW5nLiAwPW5vcm1hbCwgPjA9d2FybmluZy4iIiIKICAgIGFic193YXJuaW5nOiBpbnQgfCBOb25lID0gTm9uZQogICAgIiIiQUJTIHdhcm5pbmcuIDA9bm9ybWFsLCA+MD13YXJuaW5nLiIiIgogICAgc3ZzOiBpbnQgfCBOb25lID0gTm9uZQogICAgIiIiU2VydmljZSB2ZWhpY2xlIHNvb24uIDA9bm9ybWFsLCA+MD13YXJuaW5nLiIiIgogICAgc3JzOiBpbnQgfCBOb25lID0gTm9uZQogICAgIiIiU3VwcGxlbWVudGFsIHJlc3RyYWludCBzeXN0ZW0gKGFpcmJhZykgd2FybmluZy4gMD1ub3JtYWwsID4wPXdhcm5pbmcuIiIiCiAgICBlY3Q6IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJFbmdpbmUgY29vbGFudCB0ZW1wZXJhdHVyZSB3YXJuaW5nLiAwPW5vcm1hbCwgPjA9d2FybmluZy4iIiIKICAgIGVjdF92YWx1ZTogaW50IHwgTm9uZSA9IE5vbmUKICAgICIiIkVuZ2luZSBjb29sYW50IHRlbXBlcmF0dXJlIChkZWcgQykuIiIiCiAgICBwd3I6IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJQb3dlciB3YXJuaW5nLiAwPW5vcm1hbCwgPjA9d2FybmluZy4iIiIKCiAgICAjIC0tLSBGZWF0dXJlIHN0YXRlcyAtLS0KICAgIHNlbnRyeV9zdGF0dXM6IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJTZW50cnkvZGFzaGNhbSBtb2RlICgwPW9mZiwgMT1vbikuIiIiCiAgICBiYXR0ZXJ5X2hlYXRfc3RhdGU6IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJCYXR0ZXJ5IGhlYXRpbmcgc3RhdGUuIiIiCiAgICBjaGFyZ2VfaGVhdF9zdGF0ZTogaW50IHwgTm9uZSA9IE5vbmUKICAgICIiIkNoYXJnZSBoZWF0aW5nIHN0YXRlLiIiIgogICAgdXBncmFkZV9zdGF0dXM6IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJPVEEgdXBncmFkZSBzdGF0dXMuIDA9bm9uZSwgPjA9YWN0aXZlLiIiIgoKICAgICMgLS0tIFRoaXJkLXJvdyBzZWF0cyAtLS0KICAgIGxyX3RoaXJkX2hlYXRfc3RhdGU6IFNlYXRIZWF0VmVudFN0YXRlIHwgTm9uZSA9IE5vbmUKICAgICIiIlRoaXJkLXJvdyBsZWZ0IHNlYXQgaGVhdCBzdGF0ZS4iIiIKICAgIGxyX3RoaXJkX3ZlbnRpbGF0aW9uX3N0YXRlOiBTZWF0SGVhdFZlbnRTdGF0ZSB8IE5vbmUgPSBOb25lCiAgICAiIiJUaGlyZC1yb3cgbGVmdCBzZWF0IHZlbnRpbGF0aW9uIHN0YXRlLiIiIgogICAgcnJfdGhpcmRfaGVhdF9zdGF0ZTogU2VhdEhlYXRWZW50U3RhdGUgfCBOb25lID0gTm9uZQogICAgIiIiVGhpcmQtcm93IHJpZ2h0IHNlYXQgaGVhdCBzdGF0ZS4iIiIKICAgIHJyX3RoaXJkX3ZlbnRpbGF0aW9uX3N0YXRlOiBTZWF0SGVhdFZlbnRTdGF0ZSB8IE5vbmUgPSBOb25lCiAgICAiIiJUaGlyZC1yb3cgcmlnaHQgc2VhdCB2ZW50aWxhdGlvbiBzdGF0ZS4iIiIKCiAgICAjIC0tLSBDaGFyZ2luZyAoZXh0ZW5kZWQpIC0tLQogICAgcmF0ZTogZmxvYXQgfCBOb25lID0gTm9uZQogICAgIiIiQ2hhcmdlIHJhdGUuIFNlbnRpbmVsIHZhbHVlcyAoLTk5OSwgLTkpIHdoZW4gbm90IGNoYXJnaW5nLiIiIgogICAgbGVzc19vbmVfbWluOiBib29sIHwgTm9uZSA9IE5vbmUKICAgICIiIlRpbWUtdG8tZnVsbCBpcyBsZXNzIHRoYW4gb25lIG1pbnV0ZS4iIiIKCiAgICAjIC0tLSBFbmVyZ3kgKGV4dGVuZGVkKSAtLS0KICAgIGVuZXJneV9jb25zdW1wdGlvbjogc3RyIHwgTm9uZSA9IE5vbmUKICAgICIiIkVuZXJneSBjb25zdW1wdGlvbiB2YWx1ZSAoc3RyaW5nLCBkaWZmZXJzIGZyb20gbmVhcmVzdEVuZXJneUNvbnN1bXB0aW9uKS4iIiIKICAgIHRvdGFsX2NvbnN1bXB0aW9uOiBzdHIgfCBOb25lID0gTm9uZQogICAgIiIiQ2hpbmVzZS1sb2NhbGUgdG90YWwgY29uc3VtcHRpb24gbGFiZWwuIiIiCiAgICB0b3RhbF9jb25zdW1wdGlvbl9lbjogc3RyIHwgTm9uZSA9IE5vbmUKICAgICIiIkVuZ2xpc2gtbG9jYWxlIHRvdGFsIGNvbnN1bXB0aW9uIGxhYmVsIChlLmcuICcxNi42a1fCt2gvMTAwa20nKS4iIiIKICAgIGNoYXJnaW5nX3Bvd2VyOiBzdHIgfCBOb25lID0gTm9uZQogICAgIiIiQ2hhcmdpbmcgcG93ZXIgKHN0cmluZywgZS5nLiAnMCcgb3IgJzcuMCcpLiIiIgogICAgaGV2X21pbGVhZ2U6IGZsb2F0IHwgTm9uZSA9IE5vbmUKICAgICIiIkhFViAoaHlicmlkKSBtaWxlYWdlIGluIGttLiIiIgoKICAgICMgLS0tIEZ1ZWwgKGV4dGVuZGVkKSAtLS0KICAgIG9pbF9wcmVzc3VyZV9zeXN0ZW06IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJPaWwgcHJlc3N1cmUgd2FybmluZy4gMD1ub3JtYWwuIiIiCgogICAgIyAtLS0gSFZBQyAoQ04gZXh0ZW5kZWQpIC0tLQogICAgaGVhdF9zdGF0dXM6IHN0ciB8IE5vbmUgPSBOb25lCiAgICAiIiJTZWF0L3N0ZWVyaW5nIGhlYXQgc3RhdHVzIChDTiBBUEksIHN0cmluZyBsaWtlICdudWxsJyBvciAnMScpLiIiIgogICAgc21hbGxfdWlfc21hcnRfY2hhcmdlX3RpcHM6IHN0ciB8IE5vbmUgPSBOb25lCiAgICAiIiJTbWFydCBjaGFyZ2luZyB0aXAgdGV4dCAoQ04gQVBJLCBlLmcuICfmnKrpooTnuqYnKS4iIiIKCiAgICAjIC0tLSBXYXJuaW5ncyAoZXh0ZW5kZWQpIC0tLQogICAgYnJha2luZ19zeXN0ZW06IGludCB8IE5vbmUgPSBOb25lCiAgICAiIiJCcmFraW5nIHN5c3RlbSB3YXJuaW5nLiAwPW5vcm1hbC4iIiIKICAgIGNoYXJnaW5nX3N5c3RlbTogaW50IHwgTm9uZSA9IE5vbmUKICAgICIiIkNoYXJnaW5nIHN5c3RlbSB3YXJuaW5nLiAwPW5vcm1hbC4iIiIKICAgIHN0ZWVyaW5nX3N5c3RlbTogaW50IHwgTm9uZSA9IE5vbmUKICAgICIiIlN0ZWVyaW5nIHN5c3RlbSB3YXJuaW5nLiAwPW5vcm1hbC4iIiIKICAgIG9rX2xpZ2h0OiBpbnQgfCBOb25lID0gTm9uZQogICAgIiIiT0svcmVhZHkgaW5kaWNhdG9yLiAwPW9mZi4iIiIKCiAgICAjIC0tLSBGZWF0dXJlcyAoZXh0ZW5kZWQpIC0tLQogICAgcmVwYWlyX21vZGVfc3dpdGNoOiBzdHIgfCBOb25lID0gTm9uZQogICAgIiIiUmVwYWlyL3NlcnZpY2UgbW9kZS4gJzAnPW9mZi4iIiIKCiAgICAjIC0tLSBNaXNjIC0tLQogICAgdmVoaWNsZV90aW1lX3pvbmU6IHN0ciB8IE5vbmUgPSBOb25lCiAgICAiIiJWZWhpY2xlIHRpbWV6b25lIChlLmcuICdFdXJvcGUvUm9tZScpLiIiIgogICAgcG93ZXJfYmF0dGVyeV9jb25uZWN0aW9uOiBpbnQgfCBOb25lID0gTm9uZQogICAgIiIiQmF0dGVyeSBjb25uZWN0aXZpdHkgaW5kaWNhdG9yLiAtMT11bmtub3duLCAwPWRpc2Nvbm5lY3RlZC4iIiIKICAgIGluczogaW50IHwgTm9uZSA9IE5vbmUKICAgICIiIlVua25vd24gaW5kaWNhdG9yIGZpZWxkLiIiIgoKICAgICMgLS0tIE1ldGFkYXRhIC0tLQogICAgdGltZXN0YW1wOiBCeWRUaW1lc3RhbXAgPSBOb25lCiAgICAiIiJEYXRhIHRpbWVzdGFtcCAocGFyc2VkIHRvIFVUQyBkYXRldGltZSkuIiIiCgogICAgIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KICAgICMgU3RhdGljIGhlbHBlcnMKICAgICMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCgogICAgQHN0YXRpY21ldGhvZAogICAgZGVmIGlzX3JlYWR5X3Jhdyh2ZWhpY2xlX2luZm86IGRpY3Rbc3RyLCBBbnldKSAtPiBib29sOgogICAgICAgICIiIlJldHVybiBUcnVlIGlmIGEgcmF3IHJlYWx0aW1lIHBheWxvYWQgYXBwZWFycyB0byBjb250YWluIG1lYW5pbmdmdWwgZGF0YS4iIiIKICAgICAgICBpZiBub3QgdmVoaWNsZV9pbmZvOgogICAgICAgICAgICByZXR1cm4gRmFsc2UKICAgICAgICBpZiB2ZWhpY2xlX2luZm8uZ2V0KCJvbmxpbmVTdGF0ZSIpID09IGludChPbmxpbmVTdGF0ZS5PRkZMSU5FKToKICAgICAgICAgICAgcmV0dXJuIEZhbHNlCgogICAgICAgIHRpcmVfZmllbGRzID0gWwogICAgICAgICAgICAibGVmdEZyb250VGlyZXByZXNzdXJlIiwKICAgICAgICAgICAgInJpZ2h0RnJvbnRUaXJlcHJlc3N1cmUiLAogICAgICAgICAgICAibGVmdFJlYXJUaXJlcHJlc3N1cmUiLAogICAgICAgICAgICAicmlnaHRSZWFyVGlyZXByZXNzdXJlIiwKICAgICAgICBdCiAgICAgICAgdHJ5OgogICAgICAgICAgICBpZiBhbnkoZmxvYXQodmVoaWNsZV9pbmZvLmdldChmKSBvciAwKSA+IDAgZm9yIGYgaW4gdGlyZV9maWVsZHMpOgogICAgICAgICAgICAgICAgcmV0dXJuIFRydWUKICAgICAgICBleGNlcHQgKFZhbHVlRXJyb3IsIFR5cGVFcnJvcik6CiAgICAgICAgICAgIHBhc3MKICAgICAgICB0cnk6CiAgICAgICAgICAgIGlmIGludCh2ZWhpY2xlX2luZm8uZ2V0KCJ0aW1lIikgb3IgMCkgPiAwOgogICAgICAgICAgICAgICAgcmV0dXJuIFRydWUKICAgICAgICBleGNlcHQgKFZhbHVlRXJyb3IsIFR5cGVFcnJvcik6CiAgICAgICAgICAgIHBhc3MKICAgICAgICB0cnk6CiAgICAgICAgICAgIHJldHVybiBmbG9hdCh2ZWhpY2xlX2luZm8uZ2V0KCJlbmR1cmFuY2VNaWxlYWdlIikgb3IgMCkgPiAwCiAgICAgICAgZXhjZXB0IChWYWx1ZUVycm9yLCBUeXBlRXJyb3IpOgogICAgICAgICAgICByZXR1cm4gRmFsc2UKCiAgICAjIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQogICAgIyBDb252ZW5pZW5jZSBwcm9wZXJ0aWVzCiAgICAjIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQoKICAgIEBwcm9wZXJ0eQogICAgZGVmIGlzX29ubGluZShzZWxmKSAtPiBib29sOgogICAgICAgICIiIldoZXRoZXIgdGhlIHZlaGljbGUgaXMgcmVwb3J0aW5nIGFzIG9ubGluZS4iIiIKICAgICAgICByZXR1cm4gc2VsZi5vbmxpbmVfc3RhdGUgPT0gT25saW5lU3RhdGUuT05MSU5FCgogICAgQHByb3BlcnR5CiAgICBkZWYgZWZmZWN0aXZlX2NoYXJnaW5nX3N0YXRlKHNlbGYpIC0+IENoYXJnaW5nU3RhdGU6CiAgICAgICAgIiIiQ2Fub25pY2FsIGNoYXJnaW5nIHN0YXRlIGRlcml2ZWQgZnJvbSByZWFsdGltZSBwYXlsb2FkLgoKICAgICAgICBgYGNoYXJnZV9zdGF0ZWBgIGlzIHRoZSBhdXRob3JpdGF0aXZlIHNvdXJjZS4KICAgICAgICAiIiIKICAgICAgICBpZiBzZWxmLmNoYXJnZV9zdGF0ZSBpcyBOb25lOgogICAgICAgICAgICByZXR1cm4gQ2hhcmdpbmdTdGF0ZS5VTktOT1dOCiAgICAgICAgcmV0dXJuIHNlbGYuY2hhcmdlX3N0YXRlCgogICAgQHByb3BlcnR5CiAgICBkZWYgaXNfY2hhcmdpbmcoc2VsZikgLT4gYm9vbDoKICAgICAgICAiIiJXaGV0aGVyIHRoZSB2ZWhpY2xlIGlzIGN1cnJlbnRseSBjaGFyZ2luZy4iIiIKICAgICAgICByZXR1cm4gc2VsZi5lZmZlY3RpdmVfY2hhcmdpbmdfc3RhdGUgPT0gQ2hhcmdpbmdTdGF0ZS5DSEFSR0lORwoKICAgIEBwcm9wZXJ0eQogICAgZGVmIGlzX2NoYXJnZXJfY29ubmVjdGVkKHNlbGYpIC0+IGJvb2w6CiAgICAgICAgIiIiV2hldGhlciB0aGUgY2hhcmdpbmcgZ3VuIGlzIHBoeXNpY2FsbHkgY29ubmVjdGVkLiIiIgogICAgICAgIHJldHVybiBzZWxmLmVmZmVjdGl2ZV9jaGFyZ2luZ19zdGF0ZSBpbiAoCiAgICAgICAgICAgIENoYXJnaW5nU3RhdGUuQ0hBUkdJTkcsCiAgICAgICAgICAgIENoYXJnaW5nU3RhdGUuQ09OTkVDVEVELAogICAgICAgICkKCiAgICBAcHJvcGVydHkKICAgIGRlZiB0aW1lX3RvX2Z1bGxfbWludXRlcyhzZWxmKSAtPiBpbnQgfCBOb25lOgogICAgICAgICIiIlRvdGFsIGVzdGltYXRlZCBtaW51dGVzIHVudGlsIGZ1bGx5IGNoYXJnZWQuCgogICAgICAgIFJldHVybnMgYGBOb25lYGAgd2hlbiBlaXRoZXIgY29tcG9uZW50IGlzIHVuYXZhaWxhYmxlLgogICAgICAgICIiIgogICAgICAgIGlmIHNlbGYuZnVsbF9ob3VyIGlzIE5vbmUgb3Igc2VsZi5mdWxsX21pbnV0ZSBpcyBOb25lOgogICAgICAgICAgICByZXR1cm4gTm9uZQogICAgICAgIHJldHVybiBzZWxmLmZ1bGxfaG91ciAqIDYwICsgc2VsZi5mdWxsX21pbnV0ZQoKICAgIEBwcm9wZXJ0eQogICAgZGVmIGludGVyaW9yX3RlbXBfYXZhaWxhYmxlKHNlbGYpIC0+IGJvb2w6CiAgICAgICAgIiIiV2hldGhlciBpbnRlcmlvciB0ZW1wZXJhdHVyZSByZWFkaW5nIGlzIHZhbGlkLiIiIgogICAgICAgIHJldHVybiBzZWxmLnRlbXBfaW5fY2FyIGlzIG5vdCBOb25lCgogICAgQHByb3BlcnR5CiAgICBkZWYgaXNfbG9ja2VkKHNlbGYpIC0+IGJvb2wgfCBOb25lOgogICAgICAgICIiIldoZXRoZXIgYWxsIGRvb3JzIGFyZSBsb2NrZWQuCgogICAgICAgIFJldHVybnMgYGBOb25lYGAgd2hlbiBubyBhdXRob3JpdGF0aXZlIGxvY2sgc3RhdGUgaXMgYXZhaWxhYmxlLgogICAgICAgICIiIgogICAgICAgIGxvY2tzID0gWwogICAgICAgICAgICBzZWxmLmxlZnRfZnJvbnRfZG9vcl9sb2NrLAogICAgICAgICAgICBzZWxmLnJpZ2h0X2Zyb250X2Rvb3JfbG9jaywKICAgICAgICAgICAgc2VsZi5sZWZ0X3JlYXJfZG9vcl9sb2NrLAogICAgICAgICAgICBzZWxmLnJpZ2h0X3JlYXJfZG9vcl9sb2NrLAogICAgICAgIF0KICAgICAgICBfU0tJUCA9IHtOb25lLCBMb2NrU3RhdGUuVU5LTk9XTiwgTG9ja1N0YXRlLlVOQVZBSUxBQkxFfQogICAgICAgIGtub3duID0gW2xrIGZvciBsayBpbiBsb2NrcyBpZiBsayBub3QgaW4gX1NLSVBdCiAgICAgICAgaWYgbm90IGtub3duOgogICAgICAgICAgICByZXR1cm4gTm9uZQogICAgICAgIHJldHVybiBhbGwobGsgPT0gTG9ja1N0YXRlLkxPQ0tFRCBmb3IgbGsgaW4ga25vd24pCgogICAgQHByb3BlcnR5CiAgICBkZWYgaXNfYW55X2Rvb3Jfb3BlbihzZWxmKSAtPiBib29sOgogICAgICAgICIiIldoZXRoZXIgYW55IGRvb3IvdHJ1bmsvZnJ1bmsgaXMgb3Blbi4iIiIKICAgICAgICBkb29ycyA9IFsKICAgICAgICAgICAgc2VsZi5sZWZ0X2Zyb250X2Rvb3IsCiAgICAgICAgICAgIHNlbGYucmlnaHRfZnJvbnRfZG9vciwKICAgICAgICAgICAgc2VsZi5sZWZ0X3JlYXJfZG9vciwKICAgICAgICAgICAgc2VsZi5yaWdodF9yZWFyX2Rvb3IsCiAgICAgICAgICAgIHNlbGYudHJ1bmtfbGlkLAogICAgICAgICAgICBzZWxmLnNsaWRpbmdfZG9vciwKICAgICAgICAgICAgc2VsZi5mb3JlaG9sZCwKICAgICAgICBdCiAgICAgICAgcmV0dXJuIGFueShkID09IERvb3JPcGVuU3RhdGUuT1BFTiBmb3IgZCBpbiBkb29ycyBpZiBkIGlzIG5vdCBOb25lKQoKICAgIEBwcm9wZXJ0eQogICAgZGVmIGlzX2FueV93aW5kb3dfb3BlbihzZWxmKSAtPiBib29sOgogICAgICAgICIiIldoZXRoZXIgYW55IHdpbmRvdyBpcyBvcGVuLiIiIgogICAgICAgIHdpbmRvd3MgPSBbCiAgICAgICAgICAgIHNlbGYubGVmdF9mcm9udF93aW5kb3csCiAgICAgICAgICAgIHNlbGYucmlnaHRfZnJvbnRfd2luZG93LAogICAgICAgICAgICBzZWxmLmxlZnRfcmVhcl93aW5kb3csCiAgICAgICAgICAgIHNlbGYucmlnaHRfcmVhcl93aW5kb3csCiAgICAgICAgICAgIHNlbGYuc2t5bGlnaHQsCiAgICAgICAgXQogICAgICAgIHJldHVybiBhbnkodyA9PSBXaW5kb3dTdGF0ZS5PUEVOIGZvciB3IGluIHdpbmRvd3MgaWYgdyBpcyBub3QgTm9uZSkKCiAgICBAcHJvcGVydHkKICAgIGRlZiBpc192ZWhpY2xlX29uKHNlbGYpIC0+IGJvb2w6CiAgICAgICAgIiIiV2hldGhlciB0aGUgdmVoaWNsZSBpcyBwb3dlcmVkIG9uLiIiIgogICAgICAgIHJldHVybiBzZWxmLnBvd2VyX2dlYXIgPT0gUG93ZXJHZWFyLk9OCgogICAgQHByb3BlcnR5CiAgICBkZWYgaXNfYmF0dGVyeV9oZWF0aW5nKHNlbGYpIC0+IGJvb2wgfCBOb25lOgogICAgICAgICIiIldoZXRoZXIgdGhlIGJhdHRlcnkgaGVhdGluZyBzeXN0ZW0gaXMgYWN0aXZlLiIiIgogICAgICAgIGlmIHNlbGYuYmF0dGVyeV9oZWF0X3N0YXRlIGlzIE5vbmU6CiAgICAgICAgICAgIHJldHVybiBOb25lCiAgICAgICAgcmV0dXJuIGJvb2woc2VsZi5iYXR0ZXJ5X2hlYXRfc3RhdGUpCgogICAgQHByb3BlcnR5CiAgICBkZWYgaXNfc3RlZXJpbmdfd2hlZWxfaGVhdGluZyhzZWxmKSAtPiBib29sIHwgTm9uZToKICAgICAgICAiIiJXaGV0aGVyIHN0ZWVyaW5nIHdoZWVsIGhlYXRpbmcgaXMgYWN0aXZlLiIiIgogICAgICAgIGlmIHNlbGYuc3RlZXJpbmdfd2hlZWxfaGVhdF9zdGF0ZSBpcyBOb25lOgogICAgICAgICAgICByZXR1cm4gTm9uZQogICAgICAgIHJldHVybiBzZWxmLnN0ZWVyaW5nX3doZWVsX2hlYXRfc3RhdGUgPT0gU3RlYXJpbmdXaGVlbEhlYXQuT04K
+"""Vehicle realtime data model.
+
+Enum values and field meanings are documented in API_MAPPING.md.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any, ClassVar
+
+from ..models._base import COMMON_KEY_ALIASES, BydBaseModel, BydEnum, BydTimestamp, is_negative, is_temp_sentinel
+
+# ------------------------------------------------------------------
+# Enums
+# ------------------------------------------------------------------
+
+
+class OnlineState(BydEnum):
+    """Vehicle online/offline state."""
+
+    UNKNOWN = -1
+    ONLINE = 1
+    OFFLINE = 2
+
+
+class ConnectState(BydEnum):
+    """T-Box connection state."""
+
+    UNKNOWN = -1
+    DISCONNECTED = 0
+    CONNECTED = 1
+
+
+class VehicleState(BydEnum):
+    """Vehicle power state."""
+
+    UNKNOWN = -1
+    OFF = 0
+    ON = 2  # not confirmed
+
+
+class ChargingState(BydEnum):
+    """Charging state indicator."""
+
+    UNKNOWN = -1
+    NOT_CHARGING = 0
+    CHARGING = 1
+    CONNECTED = 15
+    # We previously thought value 15 represented "connected", but this value
+    # does not change when the charging gun is disconnected, so we should not
+    # rely on it.
+
+
+class TirePressureUnit(BydEnum):
+    """Unit used for tire pressure readings."""
+
+    UNKNOWN = -1
+    BAR = 1
+    PSI = 2
+    KPA = 3
+
+
+class DoorOpenState(BydEnum):
+    """Door/trunk open/closed state."""
+
+    UNKNOWN = -1
+    CLOSED = 0
+    OPEN = 1
+
+
+class LockState(BydEnum):
+    """Door lock state.
+
+    ``UNAVAILABLE`` (0) is returned by the API when state is unknown.
+    """
+
+    UNKNOWN = -1
+    UNAVAILABLE = 0
+    UNLOCKED = 1
+    LOCKED = 2
+
+
+class WindowState(BydEnum):
+    """Window open/closed state."""
+
+    UNKNOWN = -1
+    CLOSED = 1
+    OPEN = 2
+
+
+class PowerGear(BydEnum):
+    """Vehicle power state."""
+
+    UNKNOWN = -1
+    OFF = 1
+    ON = 3
+
+
+class StearingWheelHeat(BydEnum):
+    """Steering wheel heating state.
+
+    Status values: ``-1`` = on, ``1`` = off.
+    Command values use a different scale (see ``to_command_level``).
+    """
+
+    ON = -1
+    OFF = 1
+
+    def to_command_level(self) -> int:
+        """Return the value to send in a seat-climate command.
+
+        Command scale: ``1`` = on, ``3`` = off.
+        """
+        return 1 if self == StearingWheelHeat.ON else 3
+
+
+class SeatHeatVentState(BydEnum):
+    """Seat heating / ventilation level.
+
+    ``NO_DATA`` (0) means the API has no information for this seat
+    in the current response -- it does not indicate hardware absence.
+    """
+
+    UNKNOWN = -1
+    NO_DATA = 0
+    OFF = 1
+    LOW = 2
+    HIGH = 3
+
+    def to_command_level(self) -> int:
+        """Return the value to send in a ``set_seat_climate()`` command.
+
+        Command scale is inverted: HIGH=3 -> 1, LOW=2 -> 2, OFF=1 -> 3.
+        ``NO_DATA`` and ``UNKNOWN`` map to ``0`` (no action).
+        """
+        return _SEAT_STATUS_TO_COMMAND.get(self.value, 0)
+
+
+_SEAT_STATUS_TO_COMMAND: dict[int, int] = {
+    -1: 0,  # UNKNOWN  -> no action
+    0: 0,  # NO_DATA  -> no action
+    1: 3,  # OFF      -> 3 (off)
+    2: 2,  # LOW      -> 2 (low)
+    3: 1,  # HIGH     -> 1 (high)
+}
+
+
+class AirCirculationMode(BydEnum):
+    """Air circulation mode.
+
+    Xposed log confirmed:
+    - Request 1 (first open AC, default = internal circulation): cycleMode=2
+    - Request 4 (only occurrence, switched to external): cycleMode=1
+    Therefore: 1 = EXTERNAL (外循环), 2 = INTERNAL (内循环).
+    """
+
+    UNKNOWN = -1
+    UNAVAILABLE = 0
+    EXTERNAL = 1
+    INTERNAL = 2
+
+
+# ------------------------------------------------------------------
+# Key aliases: BYD API key -> canonical camelCase key
+# ------------------------------------------------------------------
+
+_KEY_ALIASES: dict[str, str] = {
+    **COMMON_KEY_ALIASES,
+    "backCover": "trunkLid",
+    "leftFrontTirepressure": "leftFrontTirePressure",
+    "rightFrontTirepressure": "rightFrontTirePressure",
+    "leftRearTirepressure": "leftRearTirePressure",
+    "rightRearTirepressure": "rightRearTirePressure",
+    "abs": "absWarning",
+    "time": "timestamp",
+    "recent50kmEnergy": "recent50KmEnergy",
+}
+
+
+class VehicleRealtimeData(BydBaseModel):
+    """Realtime telemetry data for a vehicle.
+
+    Numeric fields are ``None`` when the value is absent or
+    unparseable from the API response.  All original data is
+    available in the ``raw`` dict.
+    """
+
+    _KEY_ALIASES: ClassVar[dict[str, str]] = _KEY_ALIASES
+
+    _SENTINEL_RULES: ClassVar[dict[str, Callable[..., bool]]] = {
+        "temp_in_car": is_temp_sentinel,
+        "full_hour": is_negative,
+        "full_minute": is_negative,
+        "remaining_hours": is_negative,
+        "remaining_minutes": is_negative,
+        # ECT value uses both -129 (temp sentinel) and -1 (generic unavailable).
+        "ect_value": lambda v: is_temp_sentinel(v) or is_negative(v),
+        # Warning / status indicators: -1 means unavailable.
+        "ect": is_negative,
+        "abs_warning": is_negative,
+        "svs": is_negative,
+        "srs": is_negative,
+        "eps": is_negative,
+        "esp": is_negative,
+        "pwr": is_negative,
+        "power_system": is_negative,
+        "tirepressure_system": is_negative,
+        "rapid_tire_leak": is_negative,
+        "left_front_tire_status": is_negative,
+        "right_front_tire_status": is_negative,
+        "left_rear_tire_status": is_negative,
+        "right_rear_tire_status": is_negative,
+        "upgrade_status": is_negative,
+        # Fuel range: -1 means unavailable (BEV or no data).
+        "oil_endurance": is_negative,
+        # Charge rate: large negative sentinels when not charging.
+        "rate": lambda v: v is not None and v <= -9,
+    }
+
+    # --- Connection & state ---
+    online_state: OnlineState = OnlineState.UNKNOWN
+    connect_state: ConnectState = ConnectState.UNKNOWN
+    vehicle_state: VehicleState = VehicleState.UNKNOWN
+    request_serial: str | None = None
+
+    # --- Battery & range ---
+    elec_percent: float | None = None
+    """Battery state of charge (0-100 %)."""
+    power_battery: float | None = None
+    """Alternative battery percentage field."""
+    endurance_mileage: float | None = None
+    """Estimated remaining EV range (km)."""
+    ev_endurance: float | None = None
+    """Alternative EV range field."""
+    endurance_mileage_v2: float | None = None
+    endurance_mileage_v2_unit: str | None = None
+    total_mileage: float | None = None
+    """Odometer reading (km)."""
+    total_mileage_v2: float | None = None
+    total_mileage_v2_unit: str | None = None
+
+    # --- Driving ---
+    speed: float | None = None
+    """Current speed (km/h)."""
+    power_gear: PowerGear | None = None
+    """Vehicle power state (off / on)."""
+
+    # --- Climate ---
+    temp_in_car: float | None = None
+    """Interior temperature (deg C). Sentinel ``-129`` is normalised to ``None``."""
+    main_setting_temp: int | None = None
+    """Driver-side set temperature on BYD scale (1-17)."""
+    main_setting_temp_new: float | None = None
+    """Driver-side set temperature (deg C, precise)."""
+    air_run_state: AirCirculationMode | None = None
+    """Air circulation mode."""
+
+    # --- Seat heating/ventilation ---
+    main_seat_heat_state: SeatHeatVentState | None = None
+    main_seat_ventilation_state: SeatHeatVentState | None = None
+    copilot_seat_heat_state: SeatHeatVentState | None = None
+    copilot_seat_ventilation_state: SeatHeatVentState | None = None
+    steering_wheel_heat_state: StearingWheelHeat | None = None
+    lr_seat_heat_state: SeatHeatVentState | None = None
+    lr_seat_ventilation_state: SeatHeatVentState | None = None
+    rr_seat_heat_state: SeatHeatVentState | None = None
+    rr_seat_ventilation_state: SeatHeatVentState | None = None
+
+    # --- Charging ---
+    charging_state: ChargingState = ChargingState.UNKNOWN
+    """Charging field from the realtime payload.
+
+    May remain ``UNKNOWN`` while ``charge_state`` carries the
+    authoritative status.  Prefer :pyattr:`effective_charging_state`.
+    """
+    charge_state: ChargingState | None = None
+    """Authoritative realtime charging state."""
+    wait_status: int | None = None
+    """Charge wait status."""
+    full_hour: int | None = None
+    """Estimated hours to full charge. Sentinel ``-1`` -> ``None``."""
+    full_minute: int | None = None
+    """Estimated minutes to full charge. Sentinel ``-1`` -> ``None``."""
+    remaining_hours: int | None = None
+    """Remaining hours component. Sentinel ``-1`` -> ``None``."""
+    remaining_minutes: int | None = None
+    """Remaining minutes component. Sentinel ``-1`` -> ``None``."""
+    booking_charge_state: int | None = None
+    """Scheduled charging state (0=off)."""
+    booking_charging_hour: int | None = None
+    """Scheduled charge start hour."""
+    booking_charging_minute: int | None = None
+    """Scheduled charge start minute."""
+
+    # --- Doors ---
+    left_front_door: DoorOpenState | None = None
+    right_front_door: DoorOpenState | None = None
+    left_rear_door: DoorOpenState | None = None
+    right_rear_door: DoorOpenState | None = None
+    trunk_lid: DoorOpenState | None = None
+    sliding_door: DoorOpenState | None = None
+    forehold: DoorOpenState | None = None
+    """Front trunk / frunk."""
+
+    # --- Locks ---
+    left_front_door_lock: LockState | None = None
+    right_front_door_lock: LockState | None = None
+    left_rear_door_lock: LockState | None = None
+    right_rear_door_lock: LockState | None = None
+    sliding_door_lock: LockState | None = None
+
+    # --- Windows ---
+    left_front_window: WindowState | None = None
+    right_front_window: WindowState | None = None
+    left_rear_window: WindowState | None = None
+    right_rear_window: WindowState | None = None
+    skylight: WindowState | None = None
+
+    # --- Tire pressure ---
+    left_front_tire_pressure: float | None = None
+    right_front_tire_pressure: float | None = None
+    left_rear_tire_pressure: float | None = None
+    right_rear_tire_pressure: float | None = None
+    left_front_tire_status: int | None = None
+    right_front_tire_status: int | None = None
+    left_rear_tire_status: int | None = None
+    right_rear_tire_status: int | None = None
+    tire_press_unit: TirePressureUnit | None = None
+    """Pressure unit: BAR (1), PSI (2), KPA (3)."""
+    tirepressure_system: int | None = None
+    """TPMS system state. 0=normal, >0=warning. Sentinel ``-1`` -> ``None``."""
+    rapid_tire_leak: int | None = None
+    """Rapid tire leak indicator. 0=no leak, >0=leak. Sentinel ``-1`` -> ``None``."""
+
+    # --- Energy consumption ---
+    total_power: float | None = None
+    gl: float | None = None
+    """Instantaneous battery power (W)."""
+    total_energy: str | None = None
+    """Total energy (string; "--" when unavailable)."""
+    nearest_energy_consumption: str | None = None
+    """Nearest energy consumption (string; "--" when unavailable)."""
+    nearest_energy_consumption_unit: str | None = None
+    recent_50km_energy: str | None = None
+    """Recent 50 km energy (string; "--" when unavailable)."""
+
+    # --- Fuel (hybrid vehicles) ---
+    oil_endurance: float | None = None
+    """Fuel-based range (km). Sentinel ``-1`` -> ``None``."""
+    oil_percent: float | None = None
+    """Fuel percentage."""
+    total_oil: float | None = None
+    """Total fuel consumption."""
+
+    # --- System indicators ---
+    power_system: int | None = None
+    """Power system warning. 0=normal, >0=warning."""
+    engine_status: int | None = None
+    """Engine status."""
+    epb: int | None = None
+    """Electronic parking brake. 0=released, 1=engaged."""
+    eps: int | None = None
+    """Electric power steering warning. 0=normal, >0=warning."""
+    esp: int | None = None
+    """Electronic stability program warning. 0=normal, >0=warning."""
+    abs_warning: int | None = None
+    """ABS warning. 0=normal, >0=warning."""
+    svs: int | None = None
+    """Service vehicle soon. 0=normal, >0=warning."""
+    srs: int | None = None
+    """Supplemental restraint system (airbag) warning. 0=normal, >0=warning."""
+    ect: int | None = None
+    """Engine coolant temperature warning. 0=normal, >0=warning."""
+    ect_value: int | None = None
+    """Engine coolant temperature (deg C)."""
+    pwr: int | None = None
+    """Power warning. 0=normal, >0=warning."""
+
+    # --- Feature states ---
+    sentry_status: int | None = None
+    """Sentry/dashcam mode (0=off, 1=on)."""
+    battery_heat_state: int | None = None
+    """Battery heating state."""
+    charge_heat_state: int | None = None
+    """Charge heating state."""
+    upgrade_status: int | None = None
+    """OTA upgrade status. 0=none, >0=active."""
+
+    # --- Third-row seats ---
+    lr_third_heat_state: SeatHeatVentState | None = None
+    """Third-row left seat heat state."""
+    lr_third_ventilation_state: SeatHeatVentState | None = None
+    """Third-row left seat ventilation state."""
+    rr_third_heat_state: SeatHeatVentState | None = None
+    """Third-row right seat heat state."""
+    rr_third_ventilation_state: SeatHeatVentState | None = None
+    """Third-row right seat ventilation state."""
+
+    # --- Charging (extended) ---
+    rate: float | None = None
+    """Charge rate. Sentinel values (-999, -9) when not charging."""
+    less_one_min: bool | None = None
+    """Time-to-full is less than one minute."""
+
+    # --- Energy (extended) ---
+    energy_consumption: str | None = None
+    """Energy consumption value (string, differs from nearestEnergyConsumption)."""
+    total_consumption: str | None = None
+    """Chinese-locale total consumption label."""
+    total_consumption_en: str | None = None
+    """English-locale total consumption label (e.g. '16.6kW·h/100km')."""
+    charging_power: str | None = None
+    """Charging power (string, e.g. '0' or '7.0')."""
+    hev_mileage: float | None = None
+    """HEV (hybrid) mileage in km."""
+
+    # --- Fuel (extended) ---
+    oil_pressure_system: int | None = None
+    """Oil pressure warning. 0=normal."""
+
+    # --- HVAC (CN extended) ---
+    heat_status: str | None = None
+    """Seat/steering heat status (CN API, string like 'null' or '1')."""
+    small_ui_smart_charge_tips: str | None = None
+    """Smart charging tip text (CN API, e.g. '未预约')."""
+
+    # --- Warnings (extended) ---
+    braking_system: int | None = None
+    """Braking system warning. 0=normal."""
+    charging_system: int | None = None
+    """Charging system warning. 0=normal."""
+    steering_system: int | None = None
+    """Steering system warning. 0=normal."""
+    ok_light: int | None = None
+    """OK/ready indicator. 0=off."""
+
+    # --- Features (extended) ---
+    repair_mode_switch: str | None = None
+    """Repair/service mode. '0'=off."""
+
+    # --- Misc ---
+    vehicle_time_zone: str | None = None
+    """Vehicle timezone (e.g. 'Europe/Rome')."""
+    power_battery_connection: int | None = None
+    """Battery connectivity indicator. -1=unknown, 0=disconnected."""
+    ins: int | None = None
+    """Unknown indicator field."""
+
+    # --- Metadata ---
+    timestamp: BydTimestamp = None
+    """Data timestamp (parsed to UTC datetime)."""
+
+    # ------------------------------------------------------------------
+    # Static helpers
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def is_ready_raw(vehicle_info: dict[str, Any]) -> bool:
+        """Return True if a raw realtime payload appears to contain meaningful data."""
+        if not vehicle_info:
+            return False
+        if vehicle_info.get("onlineState") == int(OnlineState.OFFLINE):
+            return False
+
+        tire_fields = [
+            "leftFrontTirepressure",
+            "rightFrontTirepressure",
+            "leftRearTirepressure",
+            "rightRearTirepressure",
+        ]
+        try:
+            if any(float(vehicle_info.get(f) or 0) > 0 for f in tire_fields):
+                return True
+        except (ValueError, TypeError):
+            pass
+        try:
+            if int(vehicle_info.get("time") or 0) > 0:
+                return True
+        except (ValueError, TypeError):
+            pass
+        try:
+            return float(vehicle_info.get("enduranceMileage") or 0) > 0
+        except (ValueError, TypeError):
+            return False
+
+    # ------------------------------------------------------------------
+    # Convenience properties
+    # ------------------------------------------------------------------
+
+    @property
+    def is_online(self) -> bool:
+        """Whether the vehicle is reporting as online."""
+        return self.online_state == OnlineState.ONLINE
+
+    @property
+    def effective_charging_state(self) -> ChargingState:
+        """Canonical charging state derived from realtime payload.
+
+        ``charge_state`` is the authoritative source.
+        """
+        if self.charge_state is None:
+            return ChargingState.UNKNOWN
+        return self.charge_state
+
+    @property
+    def is_charging(self) -> bool:
+        """Whether the vehicle is currently charging."""
+        return self.effective_charging_state == ChargingState.CHARGING
+
+    @property
+    def is_charger_connected(self) -> bool:
+        """Whether the charging gun is physically connected."""
+        return self.effective_charging_state in (
+            ChargingState.CHARGING,
+            ChargingState.CONNECTED,
+        )
+
+    @property
+    def time_to_full_minutes(self) -> int | None:
+        """Total estimated minutes until fully charged.
+
+        Returns ``None`` when either component is unavailable.
+        """
+        if self.full_hour is None or self.full_minute is None:
+            return None
+        return self.full_hour * 60 + self.full_minute
+
+    @property
+    def interior_temp_available(self) -> bool:
+        """Whether interior temperature reading is valid."""
+        return self.temp_in_car is not None
+
+    @property
+    def is_locked(self) -> bool | None:
+        """Whether all doors are locked.
+
+        Returns ``None`` when no authoritative lock state is available.
+        """
+        locks = [
+            self.left_front_door_lock,
+            self.right_front_door_lock,
+            self.left_rear_door_lock,
+            self.right_rear_door_lock,
+        ]
+        _SKIP = {None, LockState.UNKNOWN, LockState.UNAVAILABLE}
+        known = [lk for lk in locks if lk not in _SKIP]
+        if not known:
+            return None
+        return all(lk == LockState.LOCKED for lk in known)
+
+    @property
+    def is_any_door_open(self) -> bool:
+        """Whether any door/trunk/frunk is open."""
+        doors = [
+            self.left_front_door,
+            self.right_front_door,
+            self.left_rear_door,
+            self.right_rear_door,
+            self.trunk_lid,
+            self.sliding_door,
+            self.forehold,
+        ]
+        return any(d == DoorOpenState.OPEN for d in doors if d is not None)
+
+    @property
+    def is_any_window_open(self) -> bool:
+        """Whether any window is open."""
+        windows = [
+            self.left_front_window,
+            self.right_front_window,
+            self.left_rear_window,
+            self.right_rear_window,
+            self.skylight,
+        ]
+        return any(w == WindowState.OPEN for w in windows if w is not None)
+
+    @property
+    def is_vehicle_on(self) -> bool:
+        """Whether the vehicle is powered on."""
+        return self.power_gear == PowerGear.ON
+
+    @property
+    def is_battery_heating(self) -> bool | None:
+        """Whether the battery heating system is active."""
+        if self.battery_heat_state is None:
+            return None
+        return bool(self.battery_heat_state)
+
+    @property
+    def is_steering_wheel_heating(self) -> bool | None:
+        """Whether steering wheel heating is active."""
+        if self.steering_wheel_heat_state is None:
+            return None
+        return self.steering_wheel_heat_state == StearingWheelHeat.ON

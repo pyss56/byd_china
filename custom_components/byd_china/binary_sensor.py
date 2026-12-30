@@ -1,1 +1,23 @@
-IiIiQmluYXJ5IHNlbnNvcnMgZm9yIEJZRCBWZWhpY2xlLgoKQWxsIGRvb3IvbG9jay93aW5kb3cvdGlyZS1zdGF0dXMgZW50aXRpZXMgaGF2ZSBiZWVuIG1vdmVkIHRvIHNlbnNvci5weQphcyB0ZXh0IHNlbnNvcnMgKHNob3dpbmcgIuaJk+W8gCIvIuWFs+mXrSIvIuW3sumUgeWumiIvIuW3suino+mUgSIvIuato+W4uCIvIuW8guW4uCIvIuacqumFjeWkhyIpCnBlciB1c2VyIHJlcXVpcmVtZW50LiBUaGlzIGZpbGUgaXMga2VwdCBhcyBhIHN0dWIgZm9yIHRoZSBwbGF0Zm9ybSByZWdpc3RyYXRpb24uCiIiIgoKZnJvbSBfX2Z1dHVyZV9fIGltcG9ydCBhbm5vdGF0aW9ucwoKZnJvbSBob21lYXNzaXN0YW50LmNvbmZpZ19lbnRyaWVzIGltcG9ydCBDb25maWdFbnRyeQpmcm9tIGhvbWVhc3Npc3RhbnQuY29yZSBpbXBvcnQgSG9tZUFzc2lzdGFudApmcm9tIGhvbWVhc3Npc3RhbnQuaGVscGVycy5lbnRpdHlfcGxhdGZvcm0gaW1wb3J0IEFkZEVudGl0aWVzQ2FsbGJhY2sKCmZyb20gLmNvbnN0IGltcG9ydCBET01BSU4KCgphc3luYyBkZWYgYXN5bmNfc2V0dXBfZW50cnkoCiAgICBoYXNzOiBIb21lQXNzaXN0YW50LAogICAgZW50cnk6IENvbmZpZ0VudHJ5LAogICAgYXN5bmNfYWRkX2VudGl0aWVzOiBBZGRFbnRpdGllc0NhbGxiYWNrLAopIC0+IE5vbmU6CiAgICAiIiJTZXQgdXAgQllEIGJpbmFyeSBzZW5zb3JzIGZyb20gYSBjb25maWcgZW50cnkg4oCUIGN1cnJlbnRseSBlbXB0eS4iIiIKICAgICMgQWxsIGVudGl0aWVzIG1vdmVkIHRvIHNlbnNvci5weSBhcyB0ZXh0IHNlbnNvcnMuCg==
+"""Binary sensors for BYD Vehicle.
+
+All door/lock/window/tire-status entities have been moved to sensor.py
+as text sensors (showing "打开"/"关闭"/"已锁定"/"已解锁"/"正常"/"异常"/"未配备")
+per user requirement. This file is kept as a stub for the platform registration.
+"""
+
+from __future__ import annotations
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
+from .const import DOMAIN
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Set up BYD binary sensors from a config entry — currently empty."""
+    # All entities moved to sensor.py as text sensors.

@@ -1,1 +1,37 @@
-IiIiR1BTIGluZm9ybWF0aW9uIG1vZGVsLiIiIgoKZnJvbSBfX2Z1dHVyZV9fIGltcG9ydCBhbm5vdGF0aW9ucwoKZnJvbSB0eXBpbmcgaW1wb3J0IEFueQoKZnJvbSBweWRhbnRpYyBpbXBvcnQgRmllbGQsIG1vZGVsX3ZhbGlkYXRvcgoKZnJvbSAuLm1vZGVscy5fYmFzZSBpbXBvcnQgQnlkQmFzZU1vZGVsLCBCeWRUaW1lc3RhbXAKCgpjbGFzcyBHcHNJbmZvKEJ5ZEJhc2VNb2RlbCk6CiAgICAiIiJHUFMgbG9jYXRpb24gZGF0YSBmb3IgYSB2ZWhpY2xlLgoKICAgIFRoZSByZXNwb25zZSBuZXN0cyBmaWVsZHMgdW5kZXIgYSBgYGRhdGFgYCBkaWN0IHdoaWNoIGlzCiAgICBmbGF0dGVuZWQgYXV0b21hdGljYWxseS4KICAgICIiIgoKICAgIGxhdGl0dWRlOiBmbG9hdCB8IE5vbmUgPSBOb25lCiAgICBsb25naXR1ZGU6IGZsb2F0IHwgTm9uZSA9IE5vbmUKICAgIHNwZWVkOiBmbG9hdCB8IE5vbmUgPSBOb25lCiAgICBkaXJlY3Rpb246IGZsb2F0IHwgTm9uZSA9IE5vbmUKICAgIGdwc190aW1lc3RhbXA6IEJ5ZFRpbWVzdGFtcCA9IEZpZWxkKGRlZmF1bHQ9Tm9uZSwgdmFsaWRhdGlvbl9hbGlhcz0iZ3BzVGltZVN0YW1wIikKICAgIHJlcXVlc3Rfc2VyaWFsOiBzdHIgfCBOb25lID0gTm9uZQoKICAgIEBtb2RlbF92YWxpZGF0b3IobW9kZT0iYmVmb3JlIikKICAgIEBjbGFzc21ldGhvZAogICAgZGVmIF9mbGF0dGVuX25lc3RlZF9kYXRhKGNscywgdmFsdWVzOiBBbnkpIC0+IEFueToKICAgICAgICAiIiJGbGF0dGVuIHRoZSBuZXN0ZWQgYGBkYXRhYGAgZGljdCB0aGUgR1BTIGVuZHBvaW50IHdyYXBzIHJlc3VsdHMgaW4uIiIiCiAgICAgICAgaWYgbm90IGlzaW5zdGFuY2UodmFsdWVzLCBkaWN0KToKICAgICAgICAgICAgcmV0dXJuIHZhbHVlcwogICAgICAgIG5lc3RlZCA9IHZhbHVlcy5nZXQoImRhdGEiKQogICAgICAgIGlmIGlzaW5zdGFuY2UobmVzdGVkLCBkaWN0KToKICAgICAgICAgICAgbWVyZ2VkID0gZGljdCh2YWx1ZXMpCiAgICAgICAgICAgIG1lcmdlZC51cGRhdGUobmVzdGVkKQogICAgICAgICAgICByZXR1cm4gbWVyZ2VkCiAgICAgICAgcmV0dXJuIHZhbHVlcwo=
+"""GPS information model."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from pydantic import Field, model_validator
+
+from ..models._base import BydBaseModel, BydTimestamp
+
+
+class GpsInfo(BydBaseModel):
+    """GPS location data for a vehicle.
+
+    The response nests fields under a ``data`` dict which is
+    flattened automatically.
+    """
+
+    latitude: float | None = None
+    longitude: float | None = None
+    speed: float | None = None
+    direction: float | None = None
+    gps_timestamp: BydTimestamp = Field(default=None, validation_alias="gpsTimeStamp")
+    request_serial: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _flatten_nested_data(cls, values: Any) -> Any:
+        """Flatten the nested ``data`` dict the GPS endpoint wraps results in."""
+        if not isinstance(values, dict):
+            return values
+        nested = values.get("data")
+        if isinstance(nested, dict):
+            merged = dict(values)
+            merged.update(nested)
+            return merged
+        return values

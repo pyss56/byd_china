@@ -1,1 +1,40 @@
-IiIiSW50ZXJuYWwgY29uc3RhbnRzIHNoYXJlZCBhY3Jvc3MgdGhlIGxpYnJhcnkuIiIiCgojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQojIEJZRCBjbGltYXRlIHRlbXBlcmF0dXJlIHNjYWxlICAowrBDIOKGkiBzY2FsZSAxLTE3KQojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQoKX1NDQUxFX01JTiA9IDEKX1NDQUxFX01BWCA9IDE3Cl9PRkZTRVRfQyA9IDE2LjAKX1RFTVBfTUlOX0MgPSBfT0ZGU0VUX0MgKyBfU0NBTEVfTUlOICAjIDE3LjAKX1RFTVBfTUFYX0MgPSBfT0ZGU0VUX0MgKyBfU0NBTEVfTUFYICAjIDMzLjAKCgpkZWYgY2Vsc2l1c190b19zY2FsZSh0ZW1wX2M6IGZsb2F0KSAtPiBpbnQ6CiAgICAiIiJDb252ZXJ0IGEgwrBDIHRlbXBlcmF0dXJlICgxNy0zMykgdG8gQllEJ3MgY2xpbWF0ZSBzY2FsZSAoMS0xNykuCgogICAgUmFpc2VzIDpjbGFzczpgVmFsdWVFcnJvcmAgaWYgKnRlbXBfYyogaXMgb3V0c2lkZSB0aGUgc3VwcG9ydGVkIHJhbmdlLgogICAgIiIiCiAgICB2YWx1ZSA9IGZsb2F0KHRlbXBfYykKICAgIGlmIG5vdCBfVEVNUF9NSU5fQyA8PSB2YWx1ZSA8PSBfVEVNUF9NQVhfQzoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidGVtcGVyYXR1cmUgbXVzdCBiZSBiZXR3ZWVuIHtfVEVNUF9NSU5fQ30gYW5kIHtfVEVNUF9NQVhfQ30gwrBDLCBnb3Qge3ZhbHVlfSIpCiAgICByZXR1cm4gbWF4KF9TQ0FMRV9NSU4sIG1pbihfU0NBTEVfTUFYLCBpbnQocm91bmQodmFsdWUgLSBfT0ZGU0VUX0MpKSkpCgoKZGVmIHNjYWxlX3RvX2NlbHNpdXMoc2NhbGU6IGZsb2F0KSAtPiBmbG9hdCB8IE5vbmU6CiAgICAiIiJDb252ZXJ0IGEgQllEIGNsaW1hdGUgc2NhbGUgdmFsdWUgKDEtMTcpIHRvIMKwQyAoMTctMzMpLgoKICAgIGBgbWFpbl9zZXR0aW5nX3RlbXBgYCBmcm9tIHRoZSBBUEkgaXMgYWx3YXlzIHNjYWxlOyBwcmVjaXNlIGRlZ3JlZXMgY29tZQogICAgZnJvbSBgYG1haW5fc2V0dGluZ190ZW1wX25ld2BgLiBSZXR1cm5zIE5vbmUgZm9yIGFueXRoaW5nIG91dHNpZGUgMS0xNyBzbwogICAgY2FsbGVycyBjYW4gZmFsbCBiYWNrIGluc3RlYWQgb2YgbWlzLWRlY29kaW5nIGEgcmF3IMKwQyB2YWx1ZS4KICAgICIiIgogICAgdHJ5OgogICAgICAgIHZhbHVlID0gZmxvYXQoc2NhbGUpCiAgICBleGNlcHQgKFR5cGVFcnJvciwgVmFsdWVFcnJvcik6CiAgICAgICAgcmV0dXJuIE5vbmUKICAgIGlmIG5vdCBfU0NBTEVfTUlOIDw9IHZhbHVlIDw9IF9TQ0FMRV9NQVg6CiAgICAgICAgcmV0dXJuIE5vbmUKICAgIHJldHVybiB2YWx1ZSArIF9PRkZTRVRfQwoKCg==
+"""Internal constants shared across the library."""
+
+# ------------------------------------------------------------------
+# BYD climate temperature scale  (°C → scale 1-17)
+# ------------------------------------------------------------------
+
+_SCALE_MIN = 1
+_SCALE_MAX = 17
+_OFFSET_C = 16.0
+_TEMP_MIN_C = _OFFSET_C + _SCALE_MIN  # 17.0
+_TEMP_MAX_C = _OFFSET_C + _SCALE_MAX  # 33.0
+
+
+def celsius_to_scale(temp_c: float) -> int:
+    """Convert a °C temperature (17-33) to BYD's climate scale (1-17).
+
+    Raises :class:`ValueError` if *temp_c* is outside the supported range.
+    """
+    value = float(temp_c)
+    if not _TEMP_MIN_C <= value <= _TEMP_MAX_C:
+        raise ValueError(f"temperature must be between {_TEMP_MIN_C} and {_TEMP_MAX_C} °C, got {value}")
+    return max(_SCALE_MIN, min(_SCALE_MAX, int(round(value - _OFFSET_C))))
+
+
+def scale_to_celsius(scale: float) -> float | None:
+    """Convert a BYD climate scale value (1-17) to °C (17-33).
+
+    ``main_setting_temp`` from the API is always scale; precise degrees come
+    from ``main_setting_temp_new``. Returns None for anything outside 1-17 so
+    callers can fall back instead of mis-decoding a raw °C value.
+    """
+    try:
+        value = float(scale)
+    except (TypeError, ValueError):
+        return None
+    if not _SCALE_MIN <= value <= _SCALE_MAX:
+        return None
+    return value + _OFFSET_C
+
+

@@ -1,1 +1,16 @@
-IyEvdXNyL2Jpbi9lbnYgYmFzaA0KIyBCYWNrdXAgZ2l0aWdub3JlZCBCWUQgQ2hpbmEgc2l0ZSBjb25maWcgKHJ1biBvbiBOQVMsIGUuZy4gZGFpbHkgdmlhIGNyb24pLg0Kc2V0IC1ldW8gcGlwZWZhaWwNCkhBX0NPTkZJRz0iJHtIQV9DT05GSUc6LS92b2x1bWUxL2RvY2tlci9zZXJ2aWNlL2hvbWVhc3Npc3QvZGF0YX0iDQpTUkM9IiRIQV9DT05GSUcvYnlkX2NoaW5hX3NpdGUuanNvbiINCkRTVF9ESVI9IiRIQV9DT05GSUcvYmFja3VwL2J5ZF9jaGluYV9zaXRlIg0KWyAtZiAiJFNSQyIgXSB8fCB7IGVjaG8gInNraXA6ICRTUkMgbm90IGZvdW5kIjsgZXhpdCAwOyB9DQpta2RpciAtcCAiJERTVF9ESVIiDQpUUz0iJChkYXRlICslWSVtJWRfJUglTSVTKSINCmNwIC1wICIkU1JDIiAiJERTVF9ESVIvYnlkX2NoaW5hX3NpdGUuanNvbi4kVFMiDQpjaG1vZCA2MDAgIiREU1RfRElSL2J5ZF9jaGluYV9zaXRlLmpzb24uJFRTIg0KIyBLZWVwIGxhc3QgMTAgc25hcHNob3RzDQpscyAtMXQgIiREU1RfRElSIi9ieWRfY2hpbmFfc2l0ZS5qc29uLiogMj4vZGV2L251bGwgfCB0YWlsIC1uICsxMSB8IHdoaWxlIHJlYWQgLXIgZjsgZG8NCiAgcm0gLWYgIiRmIg0KZG9uZQ0KZWNobyAiYmFja2VkIHVwICRTUkMgLT4gJERTVF9ESVIvYnlkX2NoaW5hX3NpdGUuanNvbi4kVFMiDQo=
+#!/usr/bin/env bash
+# Backup gitignored BYD China site config (run on NAS, e.g. daily via cron).
+set -euo pipefail
+HA_CONFIG="${HA_CONFIG:-/volume1/docker/service/homeassist/data}"
+SRC="$HA_CONFIG/byd_china_site.json"
+DST_DIR="$HA_CONFIG/backup/byd_china_site"
+[ -f "$SRC" ] || { echo "skip: $SRC not found"; exit 0; }
+mkdir -p "$DST_DIR"
+TS="$(date +%Y%m%d_%H%M%S)"
+cp -p "$SRC" "$DST_DIR/byd_china_site.json.$TS"
+chmod 600 "$DST_DIR/byd_china_site.json.$TS"
+# Keep last 10 snapshots
+ls -1t "$DST_DIR"/byd_china_site.json.* 2>/dev/null | tail -n +11 | while read -r f; do
+  rm -f "$f"
+done
+echo "backed up $SRC -> $DST_DIR/byd_china_site.json.$TS"

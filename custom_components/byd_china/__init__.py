@@ -1,1 +1,460 @@
-IiIiQllEIENoaW5hIGludGVncmF0aW9uLiIiIg0KDQpmcm9tIF9fZnV0dXJlX18gaW1wb3J0IGFubm90YXRpb25zDQoNCmltcG9ydCBhc3luY2lvDQppbXBvcnQganNvbg0KaW1wb3J0IGxvZ2dpbmcNCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aA0KZnJvbSB0eXBpbmcgaW1wb3J0IEFueQ0KDQpmcm9tIGhvbWVhc3Npc3RhbnQuY29tcG9uZW50cy5odHRwIGltcG9ydCBIb21lQXNzaXN0YW50VmlldywgU3RhdGljUGF0aENvbmZpZw0KZnJvbSBob21lYXNzaXN0YW50LmNvbXBvbmVudHMubG92ZWxhY2UuY29uc3QgaW1wb3J0IExPVkVMQUNFX0RBVEENCmZyb20gaG9tZWFzc2lzdGFudC5jb21wb25lbnRzLmxvdmVsYWNlLnJlc291cmNlcyBpbXBvcnQgUmVzb3VyY2VTdG9yYWdlQ29sbGVjdGlvbg0KZnJvbSBob21lYXNzaXN0YW50LmNvbmZpZ19lbnRyaWVzIGltcG9ydCBDb25maWdFbnRyeQ0KZnJvbSBob21lYXNzaXN0YW50LmNvcmUgaW1wb3J0IEhvbWVBc3Npc3RhbnQsIFNlcnZpY2VDYWxsDQpmcm9tIGhvbWVhc3Npc3RhbnQuZXhjZXB0aW9ucyBpbXBvcnQgKA0KICAgIENvbmZpZ0VudHJ5QXV0aEZhaWxlZCwNCiAgICBDb25maWdFbnRyeU5vdFJlYWR5LA0KICAgIEhvbWVBc3Npc3RhbnRFcnJvciwNCikNCmZyb20gaG9tZWFzc2lzdGFudC5oZWxwZXJzIGltcG9ydCBkZXZpY2VfcmVnaXN0cnkgYXMgZHINCmZyb20gaG9tZWFzc2lzdGFudC5oZWxwZXJzLmFpb2h0dHBfY2xpZW50IGltcG9ydCBhc3luY19nZXRfY2xpZW50c2Vzc2lvbg0KDQpmcm9tIC5weWJ5ZF9jaGluYS5jbGllbnQgaW1wb3J0IEJ5ZENsaWVudA0KDQpmcm9tIC5jb25zdCBpbXBvcnQgKA0KICAgIENPTkZfQUNfVEVNUEVSQVRVUkUsDQogICAgQ09ORl9CQVNFX1VSTCwNCiAgICBDT05GX0NPTlRST0xfUElOLA0KICAgIENPTkZfQ09VTlRSWV9DT0RFLA0KICAgIENPTkZfREVWSUNFX1BST0ZJTEUsDQogICAgQ09ORl9HUFNfUE9MTF9JTlRFUlZBTCwNCiAgICBDT05GX0xBTkdVQUdFLA0KICAgIENPTkZfUE9MTF9JTlRFUlZBTCwNCiAgICBDT05GX1RBUkdFVF9CUkFORCwNCiAgICBERUZBVUxUX0JBU0VfVVJMLA0KICAgIERFRkFVTFRfQ09VTlRSWV9DT0RFLA0KICAgIERFRkFVTFRfR1BTX1BPTExfSU5URVJWQUwsDQogICAgREVGQVVMVF9MQU5HVUFHRSwNCiAgICBERUZBVUxUX1BPTExfSU5URVJWQUwsDQogICAgREVGQVVMVF9UQVJHRVRfQlJBTkQsDQogICAgRE9NQUlOLA0KICAgIE1BWF9HUFNfUE9MTF9JTlRFUlZBTCwNCiAgICBNQVhfUE9MTF9JTlRFUlZBTCwNCiAgICBNSU5fR1BTX1BPTExfSU5URVJWQUwsDQogICAgTUlOX1BPTExfSU5URVJWQUwsDQogICAgUExBVEZPUk1TLA0KKQ0KZnJvbSAuY29vcmRpbmF0b3IgaW1wb3J0IEJ5ZEFwaSwgQnlkRGF0YVVwZGF0ZUNvb3JkaW5hdG9yLCBCeWRHcHNVcGRhdGVDb29yZGluYXRvcg0KZnJvbSAuZGV2aWNlX2ZpbmdlcnByaW50IGltcG9ydCBhc3luY19nZW5lcmF0ZV9kZXZpY2VfcHJvZmlsZQ0KDQpfTE9HR0VSID0gbG9nZ2luZy5nZXRMb2dnZXIoX19uYW1lX18pDQoNClNJVEVfQ09ORklHX0ZJTEUgPSAiYnlkX2NoaW5hX3NpdGUuanNvbiINCg0KDQpjbGFzcyBCeWRDaGluYVNpdGVDb25maWdWaWV3KEhvbWVBc3Npc3RhbnRWaWV3KToNCiAgICAiIiJFeHBvc2UgZ2l0aWdub3JlZCwgbm9uLWNyZWRlbnRpYWwgc2l0ZSBkZWZhdWx0cyBmb3IgdGhlIExvdmVsYWNlIGNhcmQuIiIiDQoNCiAgICB1cmwgPSAiL2FwaS9ieWRfY2hpbmEvc2l0ZV9jb25maWciDQogICAgbmFtZSA9ICJhcGk6YnlkX2NoaW5hOnNpdGVfY29uZmlnIg0KICAgIHJlcXVpcmVzX2F1dGggPSBUcnVlDQoNCiAgICBhc3luYyBkZWYgZ2V0KHNlbGYsIHJlcXVlc3QpOg0KICAgICAgICBoYXNzID0gcmVxdWVzdC5hcHBbImhhc3MiXQ0KICAgICAgICBwYXRoID0gUGF0aChoYXNzLmNvbmZpZy5wYXRoKFNJVEVfQ09ORklHX0ZJTEUpKQ0KDQogICAgICAgIGRlZiBfcmVhZCgpOg0KICAgICAgICAgICAgaWYgbm90IHBhdGguaXNfZmlsZSgpOg0KICAgICAgICAgICAgICAgIHJldHVybiB7fQ0KICAgICAgICAgICAgcmV0dXJuIGpzb24ubG9hZHMocGF0aC5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04IikpDQoNCiAgICAgICAgdHJ5Og0KICAgICAgICAgICAgZGF0YSA9IGF3YWl0IGhhc3MuYXN5bmNfYWRkX2V4ZWN1dG9yX2pvYihfcmVhZCkNCiAgICAgICAgZXhjZXB0IChPU0Vycm9yLCBWYWx1ZUVycm9yKSBhcyBlcnI6DQogICAgICAgICAgICBfTE9HR0VSLndhcm5pbmcoIlVuYWJsZSB0byByZWFkICVzOiAlcyIsIFNJVEVfQ09ORklHX0ZJTEUsIGVycikNCiAgICAgICAgICAgIGRhdGEgPSB7fQ0KICAgICAgICByZXR1cm4gc2VsZi5qc29uKGRhdGEgaWYgaXNpbnN0YW5jZShkYXRhLCBkaWN0KSBlbHNlIHt9KQ0KDQoNCmRlZiBfc2FuaXRpemVfaW50ZXJ2YWwodmFsdWU6IGludCwgZGVmYXVsdDogaW50LCBtaW5fdmFsdWU6IGludCwgbWF4X3ZhbHVlOiBpbnQpIC0+IGludDoNCiAgICB0cnk6DQogICAgICAgIHBhcnNlZCA9IGludCh2YWx1ZSkNCiAgICBleGNlcHQgKFR5cGVFcnJvciwgVmFsdWVFcnJvcik6DQogICAgICAgIHJldHVybiBkZWZhdWx0DQogICAgcmV0dXJuIG1heChtaW5fdmFsdWUsIG1pbihtYXhfdmFsdWUsIHBhcnNlZCkpDQoNCg0KYXN5bmMgZGVmIGFzeW5jX21pZ3JhdGVfZW50cnkoaGFzczogSG9tZUFzc2lzdGFudCwgZW50cnk6IENvbmZpZ0VudHJ5KSAtPiBib29sOg0KICAgICIiIk1pZ3JhdGUgY29uZmlnIGVudHJpZXMgdG8gbGF0ZXN0IHNjaGVtYS4iIiINCiAgICBfTE9HR0VSLmRlYnVnKA0KICAgICAgICAiTWlncmF0aW5nIEJZRCBjb25maWcgZW50cnkgJXMgZnJvbSB2ZXJzaW9uICVzIiwNCiAgICAgICAgZW50cnkuZW50cnlfaWQsDQogICAgICAgIGVudHJ5LnZlcnNpb24sDQogICAgKQ0KDQogICAgaWYgZW50cnkudmVyc2lvbiA+IDU6DQogICAgICAgIF9MT0dHRVIuZXJyb3IoDQogICAgICAgICAgICAiQ2Fubm90IG1pZ3JhdGUgQllEIGNvbmZpZyBlbnRyeSAlcyBmcm9tIHZlcnNpb24gJXMiLA0KICAgICAgICAgICAgZW50cnkuZW50cnlfaWQsDQogICAgICAgICAgICBlbnRyeS52ZXJzaW9uLA0KICAgICAgICApDQogICAgICAgIHJldHVybiBGYWxzZQ0KDQogICAgIyBNaWdyYXRlIHRvIENoaW5hIGRlZmF1bHRzDQogICAgZGF0YSA9IGRpY3QoZW50cnkuZGF0YSkNCiAgICAjIE9ubHkgZmlsbCBpbiBtaXNzaW5nIHZhbHVlczsga2VlcCBhbnkgdXNlci1wcm92aWRlZCBvdmVycmlkZXMuDQogICAgZGF0YS5zZXRkZWZhdWx0KENPTkZfQ09VTlRSWV9DT0RFLCBERUZBVUxUX0NPVU5UUllfQ09ERSkNCiAgICBkYXRhLnNldGRlZmF1bHQoQ09ORl9MQU5HVUFHRSwgREVGQVVMVF9MQU5HVUFHRSkNCiAgICBkYXRhLnNldGRlZmF1bHQoQ09ORl9CQVNFX1VSTCwgREVGQVVMVF9CQVNFX1VSTCkNCiAgICBkYXRhLnNldGRlZmF1bHQoQ09ORl9UQVJHRVRfQlJBTkQsIERFRkFVTFRfVEFSR0VUX0JSQU5EKQ0KICAgIGRhdGEuc2V0ZGVmYXVsdChDT05GX0NPTlRST0xfUElOLCAiIikNCg0KICAgIG5ld191bmlxdWVfaWQgPSBlbnRyeS51bmlxdWVfaWQNCiAgICB1c2VybmFtZSA9IGRhdGEuZ2V0KCJ1c2VybmFtZSIpDQogICAgaWYgaXNpbnN0YW5jZSh1c2VybmFtZSwgc3RyKSBhbmQgdXNlcm5hbWU6DQogICAgICAgIG5ld191bmlxdWVfaWQgPSBmInt1c2VybmFtZX1Ae0RFRkFVTFRfQkFTRV9VUkx9Ig0KDQogICAgdmVyc2lvbiA9IDUNCiAgICBoYXNzLmNvbmZpZ19lbnRyaWVzLmFzeW5jX3VwZGF0ZV9lbnRyeSgNCiAgICAgICAgZW50cnksDQogICAgICAgIGRhdGE9ZGF0YSwNCiAgICAgICAgdW5pcXVlX2lkPW5ld191bmlxdWVfaWQsDQogICAgICAgIHZlcnNpb249dmVyc2lvbiwNCiAgICApDQoNCiAgICBfTE9HR0VSLmRlYnVnKCJNaWdyYXRpb24gb2YgQllEIGNvbmZpZyBlbnRyeSAlcyBjb21wbGV0ZSIsIGVudHJ5LmVudHJ5X2lkKQ0KICAgIHJldHVybiBUcnVlDQoNCg0KZGVmIF9hcHBseV9wb2xsX2ludGVydmFsc19mcm9tX29wdGlvbnMoDQogICAgZW50cnk6IENvbmZpZ0VudHJ5LA0KICAgIGVudHJ5X2RhdGE6IGRpY3Rbc3RyLCBBbnldLA0KKSAtPiBOb25lOg0KICAgIHBvbGxfaW50ZXJ2YWwgPSBfc2FuaXRpemVfaW50ZXJ2YWwoDQogICAgICAgIGVudHJ5Lm9wdGlvbnMuZ2V0KENPTkZfUE9MTF9JTlRFUlZBTCwgREVGQVVMVF9QT0xMX0lOVEVSVkFMKSwNCiAgICAgICAgREVGQVVMVF9QT0xMX0lOVEVSVkFMLA0KICAgICAgICBNSU5fUE9MTF9JTlRFUlZBTCwNCiAgICAgICAgTUFYX1BPTExfSU5URVJWQUwsDQogICAgKQ0KICAgIGdwc19pbnRlcnZhbCA9IF9zYW5pdGl6ZV9pbnRlcnZhbCgNCiAgICAgICAgZW50cnkub3B0aW9ucy5nZXQoQ09ORl9HUFNfUE9MTF9JTlRFUlZBTCwgREVGQVVMVF9HUFNfUE9MTF9JTlRFUlZBTCksDQogICAgICAgIERFRkFVTFRfR1BTX1BPTExfSU5URVJWQUwsDQogICAgICAgIE1JTl9HUFNfUE9MTF9JTlRFUlZBTCwNCiAgICAgICAgTUFYX0dQU19QT0xMX0lOVEVSVkFMLA0KICAgICkNCg0KICAgIGZvciBjb29yZGluYXRvciBpbiBlbnRyeV9kYXRhLmdldCgiY29vcmRpbmF0b3JzIiwge30pLnZhbHVlcygpOg0KICAgICAgICBjb29yZGluYXRvci5zZXRfcG9sbF9pbnRlcnZhbChwb2xsX2ludGVydmFsKQ0KICAgIGZvciBncHNfY29vcmRpbmF0b3IgaW4gZW50cnlfZGF0YS5nZXQoImdwc19jb29yZGluYXRvcnMiLCB7fSkudmFsdWVzKCk6DQogICAgICAgIGdwc19jb29yZGluYXRvci5zZXRfcG9sbF9pbnRlcnZhbChncHNfaW50ZXJ2YWwpDQoNCg0KYXN5bmMgZGVmIF9hc3luY19oYW5kbGVfZW50cnlfdXBkYXRlKGhhc3M6IEhvbWVBc3Npc3RhbnQsIGVudHJ5OiBDb25maWdFbnRyeSkgLT4gTm9uZToNCiAgICBlbnRyeV9kYXRhID0gaGFzcy5kYXRhLmdldChET01BSU4sIHt9KS5nZXQoZW50cnkuZW50cnlfaWQpDQogICAgaWYgZW50cnlfZGF0YSBpcyBOb25lOg0KICAgICAgICByZXR1cm4NCg0KICAgIHByZXZpb3VzX29wdGlvbnMgPSBlbnRyeV9kYXRhLmdldCgib3B0aW9uc19zbmFwc2hvdCIsIHt9KQ0KICAgIGN1cnJlbnRfb3B0aW9ucyA9IGRpY3QoZW50cnkub3B0aW9ucykNCiAgICBlbnRyeV9kYXRhWyJvcHRpb25zX3NuYXBzaG90Il0gPSBjdXJyZW50X29wdGlvbnMNCg0KICAgIGNoYW5nZWRfa2V5cyA9IHsNCiAgICAgICAga2V5DQogICAgICAgIGZvciBrZXkgaW4gc2V0KHByZXZpb3VzX29wdGlvbnMpIHwgc2V0KGN1cnJlbnRfb3B0aW9ucykNCiAgICAgICAgaWYgcHJldmlvdXNfb3B0aW9ucy5nZXQoa2V5KSAhPSBjdXJyZW50X29wdGlvbnMuZ2V0KGtleSkNCiAgICB9DQogICAgcG9sbF9rZXlzID0ge0NPTkZfUE9MTF9JTlRFUlZBTCwgQ09ORl9HUFNfUE9MTF9JTlRFUlZBTCwgQ09ORl9BQ19URU1QRVJBVFVSRX0NCg0KICAgIGlmIGNoYW5nZWRfa2V5cyBhbmQgY2hhbmdlZF9rZXlzLmlzc3Vic2V0KHBvbGxfa2V5cyk6DQogICAgICAgIF9hcHBseV9wb2xsX2ludGVydmFsc19mcm9tX29wdGlvbnMoZW50cnksIGVudHJ5X2RhdGEpDQogICAgICAgIHJldHVybg0KDQogICAgYXdhaXQgaGFzcy5jb25maWdfZW50cmllcy5hc3luY19yZWxvYWQoZW50cnkuZW50cnlfaWQpDQoNCg0KYXN5bmMgZGVmIF9hc3luY19yZWdpc3Rlcl9sb3ZlbGFjZV9jYXJkKGhhc3M6IEhvbWVBc3Npc3RhbnQpIC0+IE5vbmU6DQogICAgIiIiU2VydmUgYW5kIGF1dG8tcmVnaXN0ZXIgdGhlIEJZRCBDaGluYSBkYXNoYm9hcmQgY2FyZCBhcyBhIExvdmVsYWNlIG1vZHVsZS4iIiINCiAgICB3d3dfZGlyID0gUGF0aChfX2ZpbGVfXykucGFyZW50IC8gInd3dyINCiAgICBjYXJkX2ZpbGUgPSB3d3dfZGlyIC8gImJ5ZC1jaGluYS1jYXJkLmpzIg0KICAgIGlmIG5vdCBjYXJkX2ZpbGUuaXNfZmlsZSgpOg0KICAgICAgICByZXR1cm4NCg0KICAgIGlmIG5vdCBoYXNzLmRhdGEuZ2V0KGYie0RPTUFJTn1fY2FyZF9zdGF0aWNfcmVnaXN0ZXJlZCIpOg0KICAgICAgICBhd2FpdCBoYXNzLmh0dHAuYXN5bmNfcmVnaXN0ZXJfc3RhdGljX3BhdGhzKA0KICAgICAgICAgICAgW1N0YXRpY1BhdGhDb25maWcoZiIve0RPTUFJTn0iLCBzdHIod3d3X2RpciksIFRydWUpXQ0KICAgICAgICApDQogICAgICAgIGhhc3MuZGF0YVtmIntET01BSU59X2NhcmRfc3RhdGljX3JlZ2lzdGVyZWQiXSA9IFRydWUNCg0KICAgIGxvdmVsYWNlX2RhdGEgPSBoYXNzLmRhdGEuZ2V0KExPVkVMQUNFX0RBVEEpDQogICAgaWYgbG92ZWxhY2VfZGF0YSBpcyBOb25lOg0KICAgICAgICByZXR1cm4NCiAgICByZXNvdXJjZXMgPSBnZXRhdHRyKGxvdmVsYWNlX2RhdGEsICJyZXNvdXJjZXMiLCBOb25lKQ0KICAgIGlmIG5vdCBpc2luc3RhbmNlKHJlc291cmNlcywgUmVzb3VyY2VTdG9yYWdlQ29sbGVjdGlvbik6DQogICAgICAgIF9MT0dHRVIuZGVidWcoDQogICAgICAgICAgICAiTG92ZWxhY2UgcmVzb3VyY2VzIGFyZSBpbiBZQU1MIG1vZGU7IGFkZCAvJXMvYnlkLWNoaW5hLWNhcmQuanMgbWFudWFsbHkiLA0KICAgICAgICAgICAgRE9NQUlOLA0KICAgICAgICApDQogICAgICAgIHJldHVybg0KDQogICAgZGVmIF9yZWFkX2NhcmRfdmVyc2lvbigpIC0+IHN0cjoNCiAgICAgICAgdHJ5Og0KICAgICAgICAgICAgcmV0dXJuIGpzb24ubG9hZHMoDQogICAgICAgICAgICAgICAgKFBhdGgoX19maWxlX18pLnBhcmVudCAvICJtYW5pZmVzdC5qc29uIikucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpDQogICAgICAgICAgICApLmdldCgidmVyc2lvbiIsICJsYXRlc3QiKQ0KICAgICAgICBleGNlcHQgKE9TRXJyb3IsIFZhbHVlRXJyb3IpOg0KICAgICAgICAgICAgcmV0dXJuICJsYXRlc3QiDQoNCiAgICB2ZXJzaW9uID0gYXdhaXQgaGFzcy5hc3luY19hZGRfZXhlY3V0b3Jfam9iKF9yZWFkX2NhcmRfdmVyc2lvbikNCiAgICB1cmwgPSBmIi97RE9NQUlOfS9ieWQtY2hpbmEtY2FyZC5qcz92PXt2ZXJzaW9ufSINCiAgICB0YXJnZXQgPSBmIi97RE9NQUlOfS9ieWQtY2hpbmEtY2FyZC5qcyINCg0KICAgICMgRW5zdXJlIHRoZSBzdG9yYWdlIGNvbGxlY3Rpb24gaXMgbG9hZGVkIGJlZm9yZSBpbnNwZWN0aW5nIGFzeW5jX2l0ZW1zKCkuDQogICAgYXdhaXQgcmVzb3VyY2VzLmFzeW5jX2dldF9pbmZvKCkNCg0KICAgIGFzeW5jIGRlZiBfd3JpdGUoa2V5OiBzdHIpIC0+IE5vbmU6DQogICAgICAgIGZvciBpdGVtIGluIHJlc291cmNlcy5hc3luY19pdGVtcygpOg0KICAgICAgICAgICAgaWYgc3RyKGl0ZW0uZ2V0KCJ1cmwiLCAiIikpLnNwbGl0KCI/IilbMF0gPT0gdGFyZ2V0Og0KICAgICAgICAgICAgICAgIGlmIGl0ZW0uZ2V0KCJ1cmwiKSAhPSB1cmwgb3IgaXRlbS5nZXQoInR5cGUiKSAhPSAibW9kdWxlIjoNCiAgICAgICAgICAgICAgICAgICAgYXdhaXQgcmVzb3VyY2VzLmFzeW5jX3VwZGF0ZV9pdGVtKA0KICAgICAgICAgICAgICAgICAgICAgICAgaXRlbVsiaWQiXSwgeyJ1cmwiOiB1cmwsIGtleTogIm1vZHVsZSJ9DQogICAgICAgICAgICAgICAgICAgICkNCiAgICAgICAgICAgICAgICByZXR1cm4NCiAgICAgICAgYXdhaXQgcmVzb3VyY2VzLmFzeW5jX2NyZWF0ZV9pdGVtKHsidXJsIjogdXJsLCBrZXk6ICJtb2R1bGUifSkNCiAgICAgICAgX0xPR0dFUi5pbmZvKCJSZWdpc3RlcmVkIEJZRCBDaGluYSBMb3ZlbGFjZSBjYXJkIHJlc291cmNlOiAlcyIsIHVybCkNCg0KICAgICMgSEEgMjAyNS4xMisgZXhwZWN0cyAicmVzX3R5cGUiIGZvciB3cml0ZXM7IG9sZGVyIHJlbGVhc2VzIHVzZWQgInR5cGUiLg0KICAgIHRyeToNCiAgICAgICAgYXdhaXQgX3dyaXRlKCJyZXNfdHlwZSIpDQogICAgZXhjZXB0IEV4Y2VwdGlvbjogICMgbm9xYTogQkxFMDAxDQogICAgICAgIHRyeToNCiAgICAgICAgICAgIGF3YWl0IF93cml0ZSgidHlwZSIpDQogICAgICAgIGV4Y2VwdCBFeGNlcHRpb24gYXMgZXJyOiAgIyBub3FhOiBCTEUwMDENCiAgICAgICAgICAgIF9MT0dHRVIud2FybmluZygNCiAgICAgICAgICAgICAgICAiVW5hYmxlIHRvIHJlZ2lzdGVyIEJZRCBDaGluYSBMb3ZlbGFjZSBjYXJkIHJlc291cmNlOiAlcyIsIGVycg0KICAgICAgICAgICAgKQ0KDQoNCmFzeW5jIGRlZiBhc3luY19zZXR1cF9lbnRyeShoYXNzOiBIb21lQXNzaXN0YW50LCBlbnRyeTogQ29uZmlnRW50cnkpIC0+IGJvb2w6DQogICAgIiIiU2V0IHVwIEJZRCBWZWhpY2xlIChDaGluYSkgZnJvbSBhIGNvbmZpZyBlbnRyeS4iIiINCiAgICBfTE9HR0VSLmRlYnVnKCJTZXR0aW5nIHVwIEJZRCBjb25maWcgZW50cnkgJXMiLCBlbnRyeS5lbnRyeV9pZCkNCiAgICBoYXNzLmRhdGEuc2V0ZGVmYXVsdChET01BSU4sIHt9KQ0KICAgIGF3YWl0IF9hc3luY19yZWdpc3Rlcl9sb3ZlbGFjZV9jYXJkKGhhc3MpDQogICAgaWYgbm90IGhhc3MuZGF0YS5nZXQoZiJ7RE9NQUlOfV9zaXRlX2NvbmZpZ19yZWdpc3RlcmVkIik6DQogICAgICAgIGhhc3MuaHR0cC5yZWdpc3Rlcl92aWV3KEJ5ZENoaW5hU2l0ZUNvbmZpZ1ZpZXcoKSkNCiAgICAgICAgaGFzcy5kYXRhW2Yie0RPTUFJTn1fc2l0ZV9jb25maWdfcmVnaXN0ZXJlZCJdID0gVHJ1ZQ0KDQogICAgIyBFbnN1cmUgYSBkZXZpY2UgZmluZ2VycHJpbnQgZXhpc3RzDQogICAgaWYgQ09ORl9ERVZJQ0VfUFJPRklMRSBub3QgaW4gZW50cnkuZGF0YToNCiAgICAgICAgaGFzcy5jb25maWdfZW50cmllcy5hc3luY191cGRhdGVfZW50cnkoDQogICAgICAgICAgICBlbnRyeSwNCiAgICAgICAgICAgIGRhdGE9ew0KICAgICAgICAgICAgICAgICoqZW50cnkuZGF0YSwNCiAgICAgICAgICAgICAgICBDT05GX0RFVklDRV9QUk9GSUxFOiBhd2FpdCBhc3luY19nZW5lcmF0ZV9kZXZpY2VfcHJvZmlsZShoYXNzKSwNCiAgICAgICAgICAgIH0sDQogICAgICAgICkNCg0KICAgIHNlc3Npb24gPSBhc3luY19nZXRfY2xpZW50c2Vzc2lvbihoYXNzKQ0KICAgIGFwaSA9IEJ5ZEFwaShoYXNzLCBlbnRyeSwgc2Vzc2lvbikNCg0KICAgIHBvbGxfaW50ZXJ2YWwgPSBfc2FuaXRpemVfaW50ZXJ2YWwoDQogICAgICAgIGVudHJ5Lm9wdGlvbnMuZ2V0KENPTkZfUE9MTF9JTlRFUlZBTCwgREVGQVVMVF9QT0xMX0lOVEVSVkFMKSwNCiAgICAgICAgREVGQVVMVF9QT0xMX0lOVEVSVkFMLA0KICAgICAgICBNSU5fUE9MTF9JTlRFUlZBTCwNCiAgICAgICAgTUFYX1BPTExfSU5URVJWQUwsDQogICAgKQ0KICAgIGdwc19pbnRlcnZhbCA9IF9zYW5pdGl6ZV9pbnRlcnZhbCgNCiAgICAgICAgZW50cnkub3B0aW9ucy5nZXQoQ09ORl9HUFNfUE9MTF9JTlRFUlZBTCwgREVGQVVMVF9HUFNfUE9MTF9JTlRFUlZBTCksDQogICAgICAgIERFRkFVTFRfR1BTX1BPTExfSU5URVJWQUwsDQogICAgICAgIE1JTl9HUFNfUE9MTF9JTlRFUlZBTCwNCiAgICAgICAgTUFYX0dQU19QT0xMX0lOVEVSVkFMLA0KICAgICkNCg0KICAgIGFzeW5jIGRlZiBfZmV0Y2hfdmVoaWNsZXMoY2xpZW50OiBCeWRDbGllbnQpIC0+IGxpc3Q6DQogICAgICAgIHJldHVybiBhd2FpdCBjbGllbnQuZ2V0X3ZlaGljbGVzKCkNCg0KICAgIHRyeToNCiAgICAgICAgdmVoaWNsZXMgPSBhd2FpdCBhcGkuYXN5bmNfY2FsbChfZmV0Y2hfdmVoaWNsZXMpDQogICAgZXhjZXB0IENvbmZpZ0VudHJ5QXV0aEZhaWxlZDoNCiAgICAgICAgcmFpc2UNCiAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGV4YzogICMgbm9xYTogQkxFMDAxDQogICAgICAgIHJhaXNlIENvbmZpZ0VudHJ5Tm90UmVhZHkoZiJVbmFibGUgdG8gZmV0Y2ggdmVoaWNsZXM6IHtleGN9IikgZnJvbSBleGMNCiAgICBpZiBub3QgdmVoaWNsZXM6DQogICAgICAgIHJhaXNlIENvbmZpZ0VudHJ5Tm90UmVhZHkoIk5vIHZlaGljbGVzIGF2YWlsYWJsZSBmb3IgdGhpcyBhY2NvdW50IikNCg0KICAgIF9MT0dHRVIuZGVidWcoDQogICAgICAgICJEaXNjb3ZlcmVkICVzIEJZRCB2ZWhpY2xlKHMpIGZvciBlbnRyeSAlcyIsDQogICAgICAgIGxlbih2ZWhpY2xlcyksDQogICAgICAgIGVudHJ5LmVudHJ5X2lkLA0KICAgICkNCg0KICAgIGNvb3JkaW5hdG9yczogZGljdFtzdHIsIEJ5ZERhdGFVcGRhdGVDb29yZGluYXRvcl0gPSB7fQ0KICAgIGdwc19jb29yZGluYXRvcnM6IGRpY3Rbc3RyLCBCeWRHcHNVcGRhdGVDb29yZGluYXRvcl0gPSB7fQ0KDQogICAgZm9yIHZlaGljbGUgaW4gdmVoaWNsZXM6DQogICAgICAgIHZpbiA9IHZlaGljbGUuZ2V0KCJ2aW4iLCAiIikgaWYgaXNpbnN0YW5jZSh2ZWhpY2xlLCBkaWN0KSBlbHNlIHZlaGljbGUudmluDQogICAgICAgIHZlaGljbGVfaW5mbyA9IHZlaGljbGUgaWYgaXNpbnN0YW5jZSh2ZWhpY2xlLCBkaWN0KSBlbHNlIHt9DQoNCiAgICAgICAgdGVsZW1ldHJ5X2Nvb3JkaW5hdG9yID0gQnlkRGF0YVVwZGF0ZUNvb3JkaW5hdG9yKA0KICAgICAgICAgICAgaGFzcywNCiAgICAgICAgICAgIGFwaSwNCiAgICAgICAgICAgIHZpbiwNCiAgICAgICAgICAgIHZlaGljbGVfaW5mbywNCiAgICAgICAgICAgIHBvbGxfaW50ZXJ2YWwsDQogICAgICAgICkNCiAgICAgICAgZ3BzX2Nvb3JkaW5hdG9yID0gQnlkR3BzVXBkYXRlQ29vcmRpbmF0b3IoDQogICAgICAgICAgICBoYXNzLA0KICAgICAgICAgICAgYXBpLA0KICAgICAgICAgICAgdmluLA0KICAgICAgICAgICAgZ3BzX2ludGVydmFsLA0KICAgICAgICAgICAgdmVoaWNsZV9pbmZvPXZlaGljbGVfaW5mbywNCiAgICAgICAgKQ0KICAgICAgICBjb29yZGluYXRvcnNbdmluXSA9IHRlbGVtZXRyeV9jb29yZGluYXRvcg0KICAgICAgICBncHNfY29vcmRpbmF0b3JzW3Zpbl0gPSBncHNfY29vcmRpbmF0b3INCg0KICAgIHRyeToNCiAgICAgICAgIyBSZWZyZXNoIGFsbCB2ZWhpY2xlcyBjb25jdXJyZW50bHkgc28gbXVsdGktdmVoaWNsZSBzZXR1cHMgZG9uJ3QNCiAgICAgICAgIyBzZXJpYWxpemUgdGhlICh1cCB0byB+MTVzIGVhY2gpIHJlYWx0aW1lIHBvbGxpbmcgb24gc3RhcnR1cC4NCiAgICAgICAgX0xPR0dFUi5kZWJ1ZygiUnVubmluZyBmaXJzdCByZWZyZXNoIGZvciBCWUQgdGVsZW1ldHJ5IGNvb3JkaW5hdG9ycyIpDQogICAgICAgIHJlc3VsdHMgPSBhd2FpdCBhc3luY2lvLmdhdGhlcigNCiAgICAgICAgICAgICooDQogICAgICAgICAgICAgICAgY29vcmRpbmF0b3IuYXN5bmNfY29uZmlnX2VudHJ5X2ZpcnN0X3JlZnJlc2goKQ0KICAgICAgICAgICAgICAgIGZvciBjb29yZGluYXRvciBpbiBjb29yZGluYXRvcnMudmFsdWVzKCkNCiAgICAgICAgICAgICksDQogICAgICAgICAgICByZXR1cm5fZXhjZXB0aW9ucz1UcnVlLA0KICAgICAgICApDQogICAgICAgIF9MT0dHRVIuZGVidWcoIlJ1bm5pbmcgZmlyc3QgcmVmcmVzaCBmb3IgQllEIEdQUyBjb29yZGluYXRvcnMiKQ0KICAgICAgICByZXN1bHRzICs9IGF3YWl0IGFzeW5jaW8uZ2F0aGVyKA0KICAgICAgICAgICAgKigNCiAgICAgICAgICAgICAgICBncHNfY29vcmRpbmF0b3IuYXN5bmNfY29uZmlnX2VudHJ5X2ZpcnN0X3JlZnJlc2goKQ0KICAgICAgICAgICAgICAgIGZvciBncHNfY29vcmRpbmF0b3IgaW4gZ3BzX2Nvb3JkaW5hdG9ycy52YWx1ZXMoKQ0KICAgICAgICAgICAgKSwNCiAgICAgICAgICAgIHJldHVybl9leGNlcHRpb25zPVRydWUsDQogICAgICAgICkNCiAgICAgICAgZm9yIHJlc3VsdCBpbiByZXN1bHRzOg0KICAgICAgICAgICAgaWYgaXNpbnN0YW5jZShyZXN1bHQsIEJhc2VFeGNlcHRpb24pOg0KICAgICAgICAgICAgICAgIHJhaXNlIHJlc3VsdA0KICAgIGV4Y2VwdCBFeGNlcHRpb24gYXMgZXhjOiAgIyBub3FhOiBCTEUwMDENCiAgICAgICAgcmFpc2UgQ29uZmlnRW50cnlOb3RSZWFkeSBmcm9tIGV4Yw0KDQogICAgaGFzcy5kYXRhW0RPTUFJTl1bZW50cnkuZW50cnlfaWRdID0gew0KICAgICAgICAiYXBpIjogYXBpLA0KICAgICAgICAiY29vcmRpbmF0b3JzIjogY29vcmRpbmF0b3JzLA0KICAgICAgICAiZ3BzX2Nvb3JkaW5hdG9ycyI6IGdwc19jb29yZGluYXRvcnMsDQogICAgICAgICJvcHRpb25zX3NuYXBzaG90IjogZGljdChlbnRyeS5vcHRpb25zKSwNCiAgICB9DQoNCiAgICBhd2FpdCBoYXNzLmNvbmZpZ19lbnRyaWVzLmFzeW5jX2ZvcndhcmRfZW50cnlfc2V0dXBzKGVudHJ5LCBQTEFURk9STVMpDQoNCiAgICBfYXN5bmNfcmVnaXN0ZXJfc2VydmljZXMoaGFzcykNCg0KICAgIGVudHJ5LmFzeW5jX29uX3VubG9hZChlbnRyeS5hZGRfdXBkYXRlX2xpc3RlbmVyKF9hc3luY19oYW5kbGVfZW50cnlfdXBkYXRlKSkNCiAgICBfTE9HR0VSLmRlYnVnKCJCWUQgY29uZmlnIGVudHJ5ICVzIHNldHVwIGNvbXBsZXRlIiwgZW50cnkuZW50cnlfaWQpDQogICAgcmV0dXJuIFRydWUNCg0KDQphc3luYyBkZWYgYXN5bmNfdW5sb2FkX2VudHJ5KGhhc3M6IEhvbWVBc3Npc3RhbnQsIGVudHJ5OiBDb25maWdFbnRyeSkgLT4gYm9vbDoNCiAgICAiIiJVbmxvYWQgYSBjb25maWcgZW50cnkuIiIiDQogICAgX0xPR0dFUi5kZWJ1ZygiVW5sb2FkaW5nIEJZRCBjb25maWcgZW50cnkgJXMiLCBlbnRyeS5lbnRyeV9pZCkNCiAgICB1bmxvYWRfb2sgPSBhd2FpdCBoYXNzLmNvbmZpZ19lbnRyaWVzLmFzeW5jX3VubG9hZF9wbGF0Zm9ybXMoZW50cnksIFBMQVRGT1JNUykNCiAgICBpZiB1bmxvYWRfb2s6DQogICAgICAgIGVudHJ5X2RhdGEgPSBoYXNzLmRhdGFbRE9NQUlOXS5wb3AoZW50cnkuZW50cnlfaWQsIE5vbmUpDQogICAgICAgIGlmIGVudHJ5X2RhdGEgYW5kICJhcGkiIGluIGVudHJ5X2RhdGE6DQogICAgICAgICAgICBhd2FpdCBlbnRyeV9kYXRhWyJhcGkiXS5hc3luY19zaHV0ZG93bigpDQogICAgICAgIF9MT0dHRVIuZGVidWcoIlVubG9hZGVkIEJZRCBjb25maWcgZW50cnkgJXMiLCBlbnRyeS5lbnRyeV9pZCkNCiAgICAgICAgaWYgbm90IGhhc3MuZGF0YS5nZXQoRE9NQUlOKToNCiAgICAgICAgICAgIF9hc3luY191bnJlZ2lzdGVyX3NlcnZpY2VzKGhhc3MpDQogICAgZWxzZToNCiAgICAgICAgX0xPR0dFUi5kZWJ1ZygiQllEIGNvbmZpZyBlbnRyeSAlcyB1bmxvYWQgcmV0dXJuZWQgRmFsc2UiLCBlbnRyeS5lbnRyeV9pZCkNCiAgICByZXR1cm4gdW5sb2FkX29rDQoNCg0KYXN5bmMgZGVmIGFzeW5jX3JlbG9hZF9lbnRyeShoYXNzOiBIb21lQXNzaXN0YW50LCBlbnRyeTogQ29uZmlnRW50cnkpIC0+IE5vbmU6DQogICAgIiIiUmVsb2FkIGNvbmZpZyBlbnRyeS4iIiINCiAgICBfTE9HR0VSLmRlYnVnKCJSZWxvYWRpbmcgQllEIGNvbmZpZyBlbnRyeSAlcyIsIGVudHJ5LmVudHJ5X2lkKQ0KICAgIGF3YWl0IGhhc3MuY29uZmlnX2VudHJpZXMuYXN5bmNfcmVsb2FkKGVudHJ5LmVudHJ5X2lkKQ0KDQoNCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tDQojIFNlcnZpY2UgaGVscGVycw0KIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0NCg0KX1NFUlZJQ0VfRkVUQ0hfUkVBTFRJTUUgPSAiZmV0Y2hfcmVhbHRpbWUiDQpfU0VSVklDRV9GRVRDSF9HUFMgPSAiZmV0Y2hfZ3BzIg0KDQpfQUxMX1NFUlZJQ0VTID0gKA0KICAgIF9TRVJWSUNFX0ZFVENIX1JFQUxUSU1FLA0KICAgIF9TRVJWSUNFX0ZFVENIX0dQUywNCikNCg0KDQpkZWYgX3Jlc29sdmVfdmluc19mcm9tX2NhbGwoDQogICAgaGFzczogSG9tZUFzc2lzdGFudCwNCiAgICBjYWxsOiBTZXJ2aWNlQ2FsbCwNCikgLT4gbGlzdFt0dXBsZVtzdHIsIHN0cl1dOg0KICAgIGRldmljZV9pZHM6IGxpc3Rbc3RyXSA9IGNhbGwuZGF0YS5nZXQoImRldmljZV9pZCIsIFtdKQ0KICAgIGlmIGlzaW5zdGFuY2UoZGV2aWNlX2lkcywgc3RyKToNCiAgICAgICAgZGV2aWNlX2lkcyA9IFtkZXZpY2VfaWRzXQ0KDQogICAgZGV2X3JlZyA9IGRyLmFzeW5jX2dldChoYXNzKQ0KICAgIHJlc3VsdHM6IGxpc3RbdHVwbGVbc3RyLCBzdHJdXSA9IFtdDQoNCiAgICBmb3IgZGV2aWNlX2lkIGluIGRldmljZV9pZHM6DQogICAgICAgIGRldmljZSA9IGRldl9yZWcuYXN5bmNfZ2V0KGRldmljZV9pZCkNCiAgICAgICAgaWYgZGV2aWNlIGlzIE5vbmU6DQogICAgICAgICAgICBjb250aW51ZQ0KICAgICAgICBmb3IgaWRlbnRpZmllciBpbiBkZXZpY2UuaWRlbnRpZmllcnM6DQogICAgICAgICAgICBpZiBpZGVudGlmaWVyWzBdID09IERPTUFJTjoNCiAgICAgICAgICAgICAgICB2aW4gPSBpZGVudGlmaWVyWzFdDQogICAgICAgICAgICAgICAgZm9yIGVudHJ5X2lkLCBlbnRyeV9kYXRhIGluIGhhc3MuZGF0YS5nZXQoRE9NQUlOLCB7fSkuaXRlbXMoKToNCiAgICAgICAgICAgICAgICAgICAgY29vcmRpbmF0b3JzID0gZW50cnlfZGF0YS5nZXQoImNvb3JkaW5hdG9ycyIsIHt9KQ0KICAgICAgICAgICAgICAgICAgICBpZiB2aW4gaW4gY29vcmRpbmF0b3JzOg0KICAgICAgICAgICAgICAgICAgICAgICAgcmVzdWx0cy5hcHBlbmQoKGVudHJ5X2lkLCB2aW4pKQ0KICAgICAgICAgICAgICAgICAgICAgICAgYnJlYWsNCg0KICAgIGlmIG5vdCByZXN1bHRzOg0KICAgICAgICByYWlzZSBIb21lQXNzaXN0YW50RXJyb3IoIk5vIEJZRCB2ZWhpY2xlIGRldmljZXMgZm91bmQgZm9yIHRoZSBnaXZlbiB0YXJnZXRzIikNCiAgICByZXR1cm4gcmVzdWx0cw0KDQoNCmRlZiBfZ2V0X2Nvb3JkaW5hdG9ycygNCiAgICBoYXNzOiBIb21lQXNzaXN0YW50LA0KICAgIGVudHJ5X2lkOiBzdHIsDQogICAgdmluOiBzdHIsDQopIC0+IHR1cGxlW0J5ZERhdGFVcGRhdGVDb29yZGluYXRvciwgQnlkR3BzVXBkYXRlQ29vcmRpbmF0b3IgfCBOb25lXToNCiAgICBlbnRyeV9kYXRhOiBkaWN0W3N0ciwgQW55XSA9IGhhc3MuZGF0YVtET01BSU5dW2VudHJ5X2lkXQ0KICAgIHRlbGVtZXRyeTogQnlkRGF0YVVwZGF0ZUNvb3JkaW5hdG9yID0gZW50cnlfZGF0YVsiY29vcmRpbmF0b3JzIl1bdmluXQ0KICAgIGdwczogQnlkR3BzVXBkYXRlQ29vcmRpbmF0b3IgfCBOb25lID0gZW50cnlfZGF0YS5nZXQoImdwc19jb29yZGluYXRvcnMiLCB7fSkuZ2V0KA0KICAgICAgICB2aW4NCiAgICApDQogICAgcmV0dXJuIHRlbGVtZXRyeSwgZ3BzDQoNCg0KZGVmIF9hc3luY19yZWdpc3Rlcl9zZXJ2aWNlcyhoYXNzOiBIb21lQXNzaXN0YW50KSAtPiBOb25lOg0KICAgIGlmIGhhc3Muc2VydmljZXMuaGFzX3NlcnZpY2UoRE9NQUlOLCBfU0VSVklDRV9GRVRDSF9SRUFMVElNRSk6DQogICAgICAgIHJldHVybg0KDQogICAgYXN5bmMgZGVmIF9oYW5kbGVfZmV0Y2hfcmVhbHRpbWUoY2FsbDogU2VydmljZUNhbGwpIC0+IE5vbmU6DQogICAgICAgIGZvciBlbnRyeV9pZCwgdmluIGluIF9yZXNvbHZlX3ZpbnNfZnJvbV9jYWxsKGhhc3MsIGNhbGwpOg0KICAgICAgICAgICAgY29vcmRpbmF0b3IsIF8gPSBfZ2V0X2Nvb3JkaW5hdG9ycyhoYXNzLCBlbnRyeV9pZCwgdmluKQ0KICAgICAgICAgICAgYXdhaXQgY29vcmRpbmF0b3IuYXN5bmNfZm9yY2VfcmVmcmVzaCgpDQoNCiAgICBhc3luYyBkZWYgX2hhbmRsZV9mZXRjaF9ncHMoY2FsbDogU2VydmljZUNhbGwpIC0+IE5vbmU6DQogICAgICAgIGZvciBlbnRyeV9pZCwgdmluIGluIF9yZXNvbHZlX3ZpbnNfZnJvbV9jYWxsKGhhc3MsIGNhbGwpOg0KICAgICAgICAgICAgXywgZ3BzID0gX2dldF9jb29yZGluYXRvcnMoaGFzcywgZW50cnlfaWQsIHZpbikNCiAgICAgICAgICAgIGlmIGdwcyBpcyBub3QgTm9uZToNCiAgICAgICAgICAgICAgICBhd2FpdCBncHMuYXN5bmNfZm9yY2VfcmVmcmVzaCgpDQoNCiAgICBoYXNzLnNlcnZpY2VzLmFzeW5jX3JlZ2lzdGVyKA0KICAgICAgICBET01BSU4sIF9TRVJWSUNFX0ZFVENIX1JFQUxUSU1FLCBfaGFuZGxlX2ZldGNoX3JlYWx0aW1lDQogICAgKQ0KICAgIGhhc3Muc2VydmljZXMuYXN5bmNfcmVnaXN0ZXIoRE9NQUlOLCBfU0VSVklDRV9GRVRDSF9HUFMsIF9oYW5kbGVfZmV0Y2hfZ3BzKQ0KDQogICAgX0xPR0dFUi5kZWJ1ZygiUmVnaXN0ZXJlZCAlcyBkb21haW4gc2VydmljZXMiLCBsZW4oX0FMTF9TRVJWSUNFUykpDQoNCg0KZGVmIF9hc3luY191bnJlZ2lzdGVyX3NlcnZpY2VzKGhhc3M6IEhvbWVBc3Npc3RhbnQpIC0+IE5vbmU6DQogICAgZm9yIHNlcnZpY2UgaW4gX0FMTF9TRVJWSUNFUzoNCiAgICAgICAgaGFzcy5zZXJ2aWNlcy5hc3luY19yZW1vdmUoRE9NQUlOLCBzZXJ2aWNlKQ0KICAgIF9MT0dHRVIuZGVidWcoIlVucmVnaXN0ZXJlZCAlcyBkb21haW4gc2VydmljZXMiLCBsZW4oX0FMTF9TRVJWSUNFUykpDQo=
+"""BYD China integration."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+from pathlib import Path
+from typing import Any
+
+from homeassistant.components.http import HomeAssistantView, StaticPathConfig
+from homeassistant.components.lovelace.const import LOVELACE_DATA
+from homeassistant.components.lovelace.resources import ResourceStorageCollection
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.exceptions import (
+    ConfigEntryAuthFailed,
+    ConfigEntryNotReady,
+    HomeAssistantError,
+)
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .pybyd_china.client import BydClient
+
+from .const import (
+    CONF_AC_TEMPERATURE,
+    CONF_BASE_URL,
+    CONF_CONTROL_PIN,
+    CONF_COUNTRY_CODE,
+    CONF_DEVICE_PROFILE,
+    CONF_GPS_POLL_INTERVAL,
+    CONF_LANGUAGE,
+    CONF_POLL_INTERVAL,
+    CONF_TARGET_BRAND,
+    DEFAULT_BASE_URL,
+    DEFAULT_COUNTRY_CODE,
+    DEFAULT_GPS_POLL_INTERVAL,
+    DEFAULT_LANGUAGE,
+    DEFAULT_POLL_INTERVAL,
+    DEFAULT_TARGET_BRAND,
+    DOMAIN,
+    MAX_GPS_POLL_INTERVAL,
+    MAX_POLL_INTERVAL,
+    MIN_GPS_POLL_INTERVAL,
+    MIN_POLL_INTERVAL,
+    PLATFORMS,
+)
+from .coordinator import BydApi, BydDataUpdateCoordinator, BydGpsUpdateCoordinator
+from .device_fingerprint import async_generate_device_profile
+
+_LOGGER = logging.getLogger(__name__)
+
+SITE_CONFIG_FILE = "byd_china_site.json"
+
+
+class BydChinaSiteConfigView(HomeAssistantView):
+    """Expose gitignored, non-credential site defaults for the Lovelace card."""
+
+    url = "/api/byd_china/site_config"
+    name = "api:byd_china:site_config"
+    requires_auth = True
+
+    async def get(self, request):
+        hass = request.app["hass"]
+        path = Path(hass.config.path(SITE_CONFIG_FILE))
+
+        def _read():
+            if not path.is_file():
+                return {}
+            return json.loads(path.read_text(encoding="utf-8"))
+
+        try:
+            data = await hass.async_add_executor_job(_read)
+        except (OSError, ValueError) as err:
+            _LOGGER.warning("Unable to read %s: %s", SITE_CONFIG_FILE, err)
+            data = {}
+        return self.json(data if isinstance(data, dict) else {})
+
+
+def _sanitize_interval(value: int, default: int, min_value: int, max_value: int) -> int:
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return default
+    return max(min_value, min(max_value, parsed))
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Migrate config entries to latest schema."""
+    _LOGGER.debug(
+        "Migrating BYD config entry %s from version %s",
+        entry.entry_id,
+        entry.version,
+    )
+
+    if entry.version > 5:
+        _LOGGER.error(
+            "Cannot migrate BYD config entry %s from version %s",
+            entry.entry_id,
+            entry.version,
+        )
+        return False
+
+    # Migrate to China defaults
+    data = dict(entry.data)
+    # Only fill in missing values; keep any user-provided overrides.
+    data.setdefault(CONF_COUNTRY_CODE, DEFAULT_COUNTRY_CODE)
+    data.setdefault(CONF_LANGUAGE, DEFAULT_LANGUAGE)
+    data.setdefault(CONF_BASE_URL, DEFAULT_BASE_URL)
+    data.setdefault(CONF_TARGET_BRAND, DEFAULT_TARGET_BRAND)
+    data.setdefault(CONF_CONTROL_PIN, "")
+
+    new_unique_id = entry.unique_id
+    username = data.get("username")
+    if isinstance(username, str) and username:
+        new_unique_id = f"{username}@{DEFAULT_BASE_URL}"
+
+    version = 5
+    hass.config_entries.async_update_entry(
+        entry,
+        data=data,
+        unique_id=new_unique_id,
+        version=version,
+    )
+
+    _LOGGER.debug("Migration of BYD config entry %s complete", entry.entry_id)
+    return True
+
+
+def _apply_poll_intervals_from_options(
+    entry: ConfigEntry,
+    entry_data: dict[str, Any],
+) -> None:
+    poll_interval = _sanitize_interval(
+        entry.options.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL),
+        DEFAULT_POLL_INTERVAL,
+        MIN_POLL_INTERVAL,
+        MAX_POLL_INTERVAL,
+    )
+    gps_interval = _sanitize_interval(
+        entry.options.get(CONF_GPS_POLL_INTERVAL, DEFAULT_GPS_POLL_INTERVAL),
+        DEFAULT_GPS_POLL_INTERVAL,
+        MIN_GPS_POLL_INTERVAL,
+        MAX_GPS_POLL_INTERVAL,
+    )
+
+    for coordinator in entry_data.get("coordinators", {}).values():
+        coordinator.set_poll_interval(poll_interval)
+    for gps_coordinator in entry_data.get("gps_coordinators", {}).values():
+        gps_coordinator.set_poll_interval(gps_interval)
+
+
+async def _async_handle_entry_update(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    entry_data = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    if entry_data is None:
+        return
+
+    previous_options = entry_data.get("options_snapshot", {})
+    current_options = dict(entry.options)
+    entry_data["options_snapshot"] = current_options
+
+    changed_keys = {
+        key
+        for key in set(previous_options) | set(current_options)
+        if previous_options.get(key) != current_options.get(key)
+    }
+    poll_keys = {CONF_POLL_INTERVAL, CONF_GPS_POLL_INTERVAL, CONF_AC_TEMPERATURE}
+
+    if changed_keys and changed_keys.issubset(poll_keys):
+        _apply_poll_intervals_from_options(entry, entry_data)
+        return
+
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def _async_register_lovelace_card(hass: HomeAssistant) -> None:
+    """Serve and auto-register the BYD China dashboard card as a Lovelace module."""
+    www_dir = Path(__file__).parent / "www"
+    card_file = www_dir / "byd-china-card.js"
+    if not card_file.is_file():
+        return
+
+    if not hass.data.get(f"{DOMAIN}_card_static_registered"):
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(f"/{DOMAIN}", str(www_dir), True)]
+        )
+        hass.data[f"{DOMAIN}_card_static_registered"] = True
+
+    lovelace_data = hass.data.get(LOVELACE_DATA)
+    if lovelace_data is None:
+        return
+    resources = getattr(lovelace_data, "resources", None)
+    if not isinstance(resources, ResourceStorageCollection):
+        _LOGGER.debug(
+            "Lovelace resources are in YAML mode; add /%s/byd-china-card.js manually",
+            DOMAIN,
+        )
+        return
+
+    def _read_card_version() -> str:
+        try:
+            return json.loads(
+                (Path(__file__).parent / "manifest.json").read_text(encoding="utf-8")
+            ).get("version", "latest")
+        except (OSError, ValueError):
+            return "latest"
+
+    version = await hass.async_add_executor_job(_read_card_version)
+    url = f"/{DOMAIN}/byd-china-card.js?v={version}"
+    target = f"/{DOMAIN}/byd-china-card.js"
+
+    # Ensure the storage collection is loaded before inspecting async_items().
+    await resources.async_get_info()
+
+    async def _write(key: str) -> None:
+        for item in resources.async_items():
+            if str(item.get("url", "")).split("?")[0] == target:
+                if item.get("url") != url or item.get("type") != "module":
+                    await resources.async_update_item(
+                        item["id"], {"url": url, key: "module"}
+                    )
+                return
+        await resources.async_create_item({"url": url, key: "module"})
+        _LOGGER.info("Registered BYD China Lovelace card resource: %s", url)
+
+    # HA 2025.12+ expects "res_type" for writes; older releases used "type".
+    try:
+        await _write("res_type")
+    except Exception:  # noqa: BLE001
+        try:
+            await _write("type")
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning(
+                "Unable to register BYD China Lovelace card resource: %s", err
+            )
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Set up BYD Vehicle (China) from a config entry."""
+    _LOGGER.debug("Setting up BYD config entry %s", entry.entry_id)
+    hass.data.setdefault(DOMAIN, {})
+    await _async_register_lovelace_card(hass)
+    if not hass.data.get(f"{DOMAIN}_site_config_registered"):
+        hass.http.register_view(BydChinaSiteConfigView())
+        hass.data[f"{DOMAIN}_site_config_registered"] = True
+
+    # Ensure a device fingerprint exists
+    if CONF_DEVICE_PROFILE not in entry.data:
+        hass.config_entries.async_update_entry(
+            entry,
+            data={
+                **entry.data,
+                CONF_DEVICE_PROFILE: await async_generate_device_profile(hass),
+            },
+        )
+
+    session = async_get_clientsession(hass)
+    api = BydApi(hass, entry, session)
+
+    poll_interval = _sanitize_interval(
+        entry.options.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL),
+        DEFAULT_POLL_INTERVAL,
+        MIN_POLL_INTERVAL,
+        MAX_POLL_INTERVAL,
+    )
+    gps_interval = _sanitize_interval(
+        entry.options.get(CONF_GPS_POLL_INTERVAL, DEFAULT_GPS_POLL_INTERVAL),
+        DEFAULT_GPS_POLL_INTERVAL,
+        MIN_GPS_POLL_INTERVAL,
+        MAX_GPS_POLL_INTERVAL,
+    )
+
+    async def _fetch_vehicles(client: BydClient) -> list:
+        return await client.get_vehicles()
+
+    try:
+        vehicles = await api.async_call(_fetch_vehicles)
+    except ConfigEntryAuthFailed:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise ConfigEntryNotReady(f"Unable to fetch vehicles: {exc}") from exc
+    if not vehicles:
+        raise ConfigEntryNotReady("No vehicles available for this account")
+
+    _LOGGER.debug(
+        "Discovered %s BYD vehicle(s) for entry %s",
+        len(vehicles),
+        entry.entry_id,
+    )
+
+    coordinators: dict[str, BydDataUpdateCoordinator] = {}
+    gps_coordinators: dict[str, BydGpsUpdateCoordinator] = {}
+
+    for vehicle in vehicles:
+        vin = vehicle.get("vin", "") if isinstance(vehicle, dict) else vehicle.vin
+        vehicle_info = vehicle if isinstance(vehicle, dict) else {}
+
+        telemetry_coordinator = BydDataUpdateCoordinator(
+            hass,
+            api,
+            vin,
+            vehicle_info,
+            poll_interval,
+        )
+        gps_coordinator = BydGpsUpdateCoordinator(
+            hass,
+            api,
+            vin,
+            gps_interval,
+            vehicle_info=vehicle_info,
+        )
+        coordinators[vin] = telemetry_coordinator
+        gps_coordinators[vin] = gps_coordinator
+
+    try:
+        # Refresh all vehicles concurrently so multi-vehicle setups don't
+        # serialize the (up to ~15s each) realtime polling on startup.
+        _LOGGER.debug("Running first refresh for BYD telemetry coordinators")
+        results = await asyncio.gather(
+            *(
+                coordinator.async_config_entry_first_refresh()
+                for coordinator in coordinators.values()
+            ),
+            return_exceptions=True,
+        )
+        _LOGGER.debug("Running first refresh for BYD GPS coordinators")
+        results += await asyncio.gather(
+            *(
+                gps_coordinator.async_config_entry_first_refresh()
+                for gps_coordinator in gps_coordinators.values()
+            ),
+            return_exceptions=True,
+        )
+        for result in results:
+            if isinstance(result, BaseException):
+                raise result
+    except Exception as exc:  # noqa: BLE001
+        raise ConfigEntryNotReady from exc
+
+    hass.data[DOMAIN][entry.entry_id] = {
+        "api": api,
+        "coordinators": coordinators,
+        "gps_coordinators": gps_coordinators,
+        "options_snapshot": dict(entry.options),
+    }
+
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    _async_register_services(hass)
+
+    entry.async_on_unload(entry.add_update_listener(_async_handle_entry_update))
+    _LOGGER.debug("BYD config entry %s setup complete", entry.entry_id)
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Unload a config entry."""
+    _LOGGER.debug("Unloading BYD config entry %s", entry.entry_id)
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unload_ok:
+        entry_data = hass.data[DOMAIN].pop(entry.entry_id, None)
+        if entry_data and "api" in entry_data:
+            await entry_data["api"].async_shutdown()
+        _LOGGER.debug("Unloaded BYD config entry %s", entry.entry_id)
+        if not hass.data.get(DOMAIN):
+            _async_unregister_services(hass)
+    else:
+        _LOGGER.debug("BYD config entry %s unload returned False", entry.entry_id)
+    return unload_ok
+
+
+async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload config entry."""
+    _LOGGER.debug("Reloading BYD config entry %s", entry.entry_id)
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+# ------------------------------------------------------------------
+# Service helpers
+# ------------------------------------------------------------------
+
+_SERVICE_FETCH_REALTIME = "fetch_realtime"
+_SERVICE_FETCH_GPS = "fetch_gps"
+
+_ALL_SERVICES = (
+    _SERVICE_FETCH_REALTIME,
+    _SERVICE_FETCH_GPS,
+)
+
+
+def _resolve_vins_from_call(
+    hass: HomeAssistant,
+    call: ServiceCall,
+) -> list[tuple[str, str]]:
+    device_ids: list[str] = call.data.get("device_id", [])
+    if isinstance(device_ids, str):
+        device_ids = [device_ids]
+
+    dev_reg = dr.async_get(hass)
+    results: list[tuple[str, str]] = []
+
+    for device_id in device_ids:
+        device = dev_reg.async_get(device_id)
+        if device is None:
+            continue
+        for identifier in device.identifiers:
+            if identifier[0] == DOMAIN:
+                vin = identifier[1]
+                for entry_id, entry_data in hass.data.get(DOMAIN, {}).items():
+                    coordinators = entry_data.get("coordinators", {})
+                    if vin in coordinators:
+                        results.append((entry_id, vin))
+                        break
+
+    if not results:
+        raise HomeAssistantError("No BYD vehicle devices found for the given targets")
+    return results
+
+
+def _get_coordinators(
+    hass: HomeAssistant,
+    entry_id: str,
+    vin: str,
+) -> tuple[BydDataUpdateCoordinator, BydGpsUpdateCoordinator | None]:
+    entry_data: dict[str, Any] = hass.data[DOMAIN][entry_id]
+    telemetry: BydDataUpdateCoordinator = entry_data["coordinators"][vin]
+    gps: BydGpsUpdateCoordinator | None = entry_data.get("gps_coordinators", {}).get(
+        vin
+    )
+    return telemetry, gps
+
+
+def _async_register_services(hass: HomeAssistant) -> None:
+    if hass.services.has_service(DOMAIN, _SERVICE_FETCH_REALTIME):
+        return
+
+    async def _handle_fetch_realtime(call: ServiceCall) -> None:
+        for entry_id, vin in _resolve_vins_from_call(hass, call):
+            coordinator, _ = _get_coordinators(hass, entry_id, vin)
+            await coordinator.async_force_refresh()
+
+    async def _handle_fetch_gps(call: ServiceCall) -> None:
+        for entry_id, vin in _resolve_vins_from_call(hass, call):
+            _, gps = _get_coordinators(hass, entry_id, vin)
+            if gps is not None:
+                await gps.async_force_refresh()
+
+    hass.services.async_register(
+        DOMAIN, _SERVICE_FETCH_REALTIME, _handle_fetch_realtime
+    )
+    hass.services.async_register(DOMAIN, _SERVICE_FETCH_GPS, _handle_fetch_gps)
+
+    _LOGGER.debug("Registered %s domain services", len(_ALL_SERVICES))
+
+
+def _async_unregister_services(hass: HomeAssistant) -> None:
+    for service in _ALL_SERVICES:
+        hass.services.async_remove(DOMAIN, service)
+    _LOGGER.debug("Unregistered %s domain services", len(_ALL_SERVICES))

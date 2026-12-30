@@ -1,1 +1,99 @@
-IiIiR2VuZXJhdGUgYSByYW5kb21pemVkIGJ1dCByZWFsaXN0aWMgQW5kcm9pZCBkZXZpY2UgZmluZ2VycHJpbnQuIiIiCgpmcm9tIF9fZnV0dXJlX18gaW1wb3J0IGFubm90YXRpb25zCgppbXBvcnQgaGFzaGxpYgppbXBvcnQganNvbgppbXBvcnQgcmFuZG9tCmZyb20gZnVuY3Rvb2xzIGltcG9ydCBscnVfY2FjaGUKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCgpmcm9tIGhvbWVhc3Npc3RhbnQuY29yZSBpbXBvcnQgSG9tZUFzc2lzdGFudAoKX1BPT0xfRklMRSA9IFBhdGgoX19maWxlX18pLnBhcmVudCAvICJkZXZpY2VfcG9vbC5qc29uIgoKCmRlZiBfbHVobl9jaGVja19kaWdpdChwYXJ0aWFsOiBzdHIpIC0+IHN0cjoKICAgICIiIkNhbGN1bGF0ZSB0aGUgTHVobiBjaGVjayBkaWdpdCBmb3IgYSBwYXJ0aWFsIElNRUkgKGZpcnN0IDE0IGRpZ2l0cykuIiIiCiAgICBkaWdpdHMgPSBbaW50KGQpIGZvciBkIGluIHBhcnRpYWxdCiAgICB0b3RhbCA9IDAKICAgIGZvciBpLCBkIGluIGVudW1lcmF0ZShkaWdpdHMpOgogICAgICAgIGlmIGkgJSAyID09IDE6CiAgICAgICAgICAgIGQgKj0gMgogICAgICAgICAgICBpZiBkID4gOToKICAgICAgICAgICAgICAgIGQgLT0gOQogICAgICAgIHRvdGFsICs9IGQKICAgIHJldHVybiBzdHIoKDEwIC0gKHRvdGFsICUgMTApKSAlIDEwKQoKCmRlZiBfZ2VuZXJhdGVfaW1laSh0YWNfcHJlZml4OiBzdHIpIC0+IHN0cjoKICAgICIiIkdlbmVyYXRlIGEgdmFsaWQgMTUtZGlnaXQgSU1FSSB1c2luZyBhIHJlYWwgVEFDIHByZWZpeC4KCiAgICBUaGUgVEFDIHByZWZpeCAoZmlyc3QgOCBkaWdpdHMpIGlkZW50aWZpZXMgdGhlIGRldmljZSBtYW51ZmFjdHVyZXIvbW9kZWwuCiAgICBUaGUgcmVtYWluaW5nIDYgZGlnaXRzIGFyZSBhIHJhbmRvbSBzZXJpYWwsIHBsdXMgYSBMdWhuIGNoZWNrIGRpZ2l0LgogICAgIiIiCiAgICBzZXJpYWwgPSAiIi5qb2luKHN0cihyYW5kb20ucmFuZGludCgwLCA5KSkgZm9yIF8gaW4gcmFuZ2UoNikpCiAgICBwYXJ0aWFsID0gdGFjX3ByZWZpeCArIHNlcmlhbAogICAgcmV0dXJuIHBhcnRpYWwgKyBfbHVobl9jaGVja19kaWdpdChwYXJ0aWFsKQoKCmRlZiBfZ2VuZXJhdGVfbWFjKCkgLT4gc3RyOgogICAgIiIiR2VuZXJhdGUgYSByYW5kb20gbG9jYWxseS1hZG1pbmlzdGVyZWQgdW5pY2FzdCBNQUMgYWRkcmVzcy4KCiAgICBUaGUgc2Vjb25kIG5pYmJsZSBpcyBzZXQgdG8gMi82L0EvRSAobG9jYWxseSBhZG1pbmlzdGVyZWQsIHVuaWNhc3QpLgogICAgRm9ybWF0OiBYWDpYWDpYWDpYWDpYWDpYWAogICAgIiIiCiAgICBmaXJzdF9ieXRlID0gcmFuZG9tLnJhbmRpbnQoMCwgMjU1KSB8IDB4MDIgICMgc2V0IGxvY2FsbHktYWRtaW5pc3RlcmVkIGJpdAogICAgZmlyc3RfYnl0ZSAmPSAweEZFICAjIGNsZWFyIG11bHRpY2FzdCBiaXQKICAgIG9jdGV0cyA9IFtmaXJzdF9ieXRlXSArIFtyYW5kb20ucmFuZGludCgwLCAyNTUpIGZvciBfIGluIHJhbmdlKDUpXQogICAgcmV0dXJuICI6Ii5qb2luKGYie2I6MDJ4fSIgZm9yIGIgaW4gb2N0ZXRzKQoKCkBscnVfY2FjaGUobWF4c2l6ZT0xKQpkZWYgX2xvYWRfZGV2aWNlX3Bvb2woKSAtPiBsaXN0W2RpY3RdOgogICAgIiIiTG9hZCB0aGUgY3VyYXRlZCBkZXZpY2UgcG9vbCBmcm9tIHRoZSBKU09OIGZpbGUuIiIiCiAgICB3aXRoIF9QT09MX0ZJTEUub3BlbihlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgIHJldHVybiBqc29uLmxvYWQoZikKCgpkZWYgZ2VuZXJhdGVfZGV2aWNlX3Byb2ZpbGUoKSAtPiBkaWN0W3N0ciwgc3RyXToKICAgICIiIkdlbmVyYXRlIGEgY29tcGxldGUsIHJhbmRvbWlzZWQgRGV2aWNlUHJvZmlsZSBkaWN0LgoKICAgIFBpY2tzIGEgcmFuZG9tIGRldmljZSBmcm9tIHRoZSBwb29sLCBnZW5lcmF0ZXMgYSB2YWxpZCBJTUVJIHdpdGggdGhlCiAgICBkZXZpY2UncyBUQUMgcHJlZml4LCBkZXJpdmVzIGltZWlfbWQ1LCBhbmQgZ2VuZXJhdGVzIGEgcmFuZG9tIE1BQy4KICAgIEFsbCB2YWx1ZXMgYXJlIHJlYWxpc3RpYyBmb3IgYW4gQW5kcm9pZCAxMi0xNSBwaG9uZS4KCiAgICBSZXR1cm5zIGEgZGljdCB3aG9zZSBrZXlzIG1hdGNoIGBgcHlieWQuY29uZmlnLkRldmljZVByb2ZpbGVgYCBmaWVsZHMuCiAgICAiIiIKICAgIHBvb2wgPSBfbG9hZF9kZXZpY2VfcG9vbCgpCiAgICBkZXZpY2UgPSByYW5kb20uY2hvaWNlKHBvb2wpCgogICAgIyBQaWNrIGEgY29uc2lzdGVudCBzZGsvb3MgcGFpciBmcm9tIHRoZSBkZXZpY2UncyBvcHRpb25zCiAgICBpZHggPSByYW5kb20ucmFuZHJhbmdlKGxlbihkZXZpY2VbInNka19vcHRpb25zIl0pKQogICAgc2RrID0gZGV2aWNlWyJzZGtfb3B0aW9ucyJdW2lkeF0KICAgIG9zX3R5cGUgPSBkZXZpY2VbIm9zX29wdGlvbnMiXVtpZHhdCgogICAgaW1laSA9IF9nZW5lcmF0ZV9pbWVpKGRldmljZVsidGFjX3ByZWZpeCJdKQogICAgaW1laV9tZDUgPSBoYXNobGliLm1kNShpbWVpLmVuY29kZSgpKS5oZXhkaWdlc3QoKSAgIyBub3FhOiBTMzI0CiAgICBtYWMgPSBfZ2VuZXJhdGVfbWFjKCkKCiAgICByZXR1cm4gewogICAgICAgICJvc3R5cGUiOiAiYW5kIiwKICAgICAgICAiaW1laSI6IGltZWksCiAgICAgICAgIm1hYyI6IG1hYywKICAgICAgICAibW9kZWwiOiBkZXZpY2VbIm1vZGVsIl0sCiAgICAgICAgInNkayI6IHNkaywKICAgICAgICAibW9kIjogZGV2aWNlWyJtb2QiXSwKICAgICAgICAiaW1laV9tZDUiOiBpbWVpX21kNSwKICAgICAgICAibW9iaWxlX2JyYW5kIjogZGV2aWNlWyJtb2JpbGVfYnJhbmQiXSwKICAgICAgICAibW9iaWxlX21vZGVsIjogZGV2aWNlWyJtb2JpbGVfbW9kZWwiXSwKICAgICAgICAiZGV2aWNlX3R5cGUiOiAiMCIsCiAgICAgICAgIm5ldHdvcmtfdHlwZSI6ICJ3aWZpIiwKICAgICAgICAib3NfdHlwZSI6IG9zX3R5cGUsCiAgICAgICAgIm9zX3ZlcnNpb24iOiBzZGssCiAgICB9CgoKYXN5bmMgZGVmIGFzeW5jX2dlbmVyYXRlX2RldmljZV9wcm9maWxlKGhhc3M6IEhvbWVBc3Npc3RhbnQpIC0+IGRpY3Rbc3RyLCBzdHJdOgogICAgIiIiR2VuZXJhdGUgYSBkZXZpY2UgcHJvZmlsZSB3aXRob3V0IGJsb2NraW5nIHRoZSBldmVudCBsb29wLiIiIgogICAgcmV0dXJuIGF3YWl0IGhhc3MuYXN5bmNfYWRkX2V4ZWN1dG9yX2pvYihnZW5lcmF0ZV9kZXZpY2VfcHJvZmlsZSkK
+"""Generate a randomized but realistic Android device fingerprint."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import random
+from functools import lru_cache
+from pathlib import Path
+
+from homeassistant.core import HomeAssistant
+
+_POOL_FILE = Path(__file__).parent / "device_pool.json"
+
+
+def _luhn_check_digit(partial: str) -> str:
+    """Calculate the Luhn check digit for a partial IMEI (first 14 digits)."""
+    digits = [int(d) for d in partial]
+    total = 0
+    for i, d in enumerate(digits):
+        if i % 2 == 1:
+            d *= 2
+            if d > 9:
+                d -= 9
+        total += d
+    return str((10 - (total % 10)) % 10)
+
+
+def _generate_imei(tac_prefix: str) -> str:
+    """Generate a valid 15-digit IMEI using a real TAC prefix.
+
+    The TAC prefix (first 8 digits) identifies the device manufacturer/model.
+    The remaining 6 digits are a random serial, plus a Luhn check digit.
+    """
+    serial = "".join(str(random.randint(0, 9)) for _ in range(6))
+    partial = tac_prefix + serial
+    return partial + _luhn_check_digit(partial)
+
+
+def _generate_mac() -> str:
+    """Generate a random locally-administered unicast MAC address.
+
+    The second nibble is set to 2/6/A/E (locally administered, unicast).
+    Format: XX:XX:XX:XX:XX:XX
+    """
+    first_byte = random.randint(0, 255) | 0x02  # set locally-administered bit
+    first_byte &= 0xFE  # clear multicast bit
+    octets = [first_byte] + [random.randint(0, 255) for _ in range(5)]
+    return ":".join(f"{b:02x}" for b in octets)
+
+
+@lru_cache(maxsize=1)
+def _load_device_pool() -> list[dict]:
+    """Load the curated device pool from the JSON file."""
+    with _POOL_FILE.open(encoding="utf-8") as f:
+        return json.load(f)
+
+
+def generate_device_profile() -> dict[str, str]:
+    """Generate a complete, randomised DeviceProfile dict.
+
+    Picks a random device from the pool, generates a valid IMEI with the
+    device's TAC prefix, derives imei_md5, and generates a random MAC.
+    All values are realistic for an Android 12-15 phone.
+
+    Returns a dict whose keys match ``pybyd.config.DeviceProfile`` fields.
+    """
+    pool = _load_device_pool()
+    device = random.choice(pool)
+
+    # Pick a consistent sdk/os pair from the device's options
+    idx = random.randrange(len(device["sdk_options"]))
+    sdk = device["sdk_options"][idx]
+    os_type = device["os_options"][idx]
+
+    imei = _generate_imei(device["tac_prefix"])
+    imei_md5 = hashlib.md5(imei.encode()).hexdigest()  # noqa: S324
+    mac = _generate_mac()
+
+    return {
+        "ostype": "and",
+        "imei": imei,
+        "mac": mac,
+        "model": device["model"],
+        "sdk": sdk,
+        "mod": device["mod"],
+        "imei_md5": imei_md5,
+        "mobile_brand": device["mobile_brand"],
+        "mobile_model": device["mobile_model"],
+        "device_type": "0",
+        "network_type": "wifi",
+        "os_type": os_type,
+        "os_version": sdk,
+    }
+
+
+async def async_generate_device_profile(hass: HomeAssistant) -> dict[str, str]:
+    """Generate a device profile without blocking the event loop."""
+    return await hass.async_add_executor_job(generate_device_profile)

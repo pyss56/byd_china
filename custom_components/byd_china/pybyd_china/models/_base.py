@@ -1,1 +1,247 @@
-IiIiQmFzZSBtb2RlbCBhbmQgZW51bSBmb3IgQllEIEFQSSByZXNwb25zZXMuCgpFdmVyeSBCWUQgcmVzcG9uc2UgbW9kZWwgaW5oZXJpdHMgZnJvbSA6Y2xhc3M6YEJ5ZEJhc2VNb2RlbGAgd2hpY2gKcHJvdmlkZXM6CgoqIGBgYWxpYXNfZ2VuZXJhdG9yPXRvX2NhbWVsYGAgc28gY2FtZWxDYXNlIEFQSSBrZXlzIG1hcAogIGF1dG9tYXRpY2FsbHkgdG8gc25ha2VfY2FzZSBmaWVsZHMuCiogQSBgYG1vZGVsX3ZhbGlkYXRvcihtb2RlPSJiZWZvcmUiKWBgIHRoYXQgc3RyaXBzIEJZRCBzZW50aW5lbAogIHZhbHVlcyAoYGAiImBgLCBgYCItLSJgYCwgTmFOKSBzbyB0aGUgZmllbGQgZGVmYXVsdCBpcyB1c2VkLgoqIEEgYGByYXdgYCBkaWN0IHRoYXQgY2FwdHVyZXMgdGhlIG9yaWdpbmFsIHBheWxvYWQuCgpTdGF0ZSBlbnVtcyBpbmhlcml0IGZyb20gOmNsYXNzOmBCeWRFbnVtYCB3aGljaCBhZGRzIGFuIGBgVU5LTk9XTmBgCm1lbWJlciBhdCBgYC0xYGAgYW5kIGEgYGBfbWlzc2luZ19gYCBob29rIHRoYXQgcmV0dXJucyBgYFVOS05PV05gYApmb3IgYW55IHZhbHVlIHdpdGhvdXQgYSBtYXBwZWQgbWVtYmVyLgoiIiIKCmZyb20gX19mdXR1cmVfXyBpbXBvcnQgYW5ub3RhdGlvbnMKCmltcG9ydCBlbnVtCmltcG9ydCBtYXRoCmltcG9ydCByZQpmcm9tIGNvbGxlY3Rpb25zLmFiYyBpbXBvcnQgQ2FsbGFibGUKZnJvbSBkYXRldGltZSBpbXBvcnQgVVRDLCBkYXRldGltZSwgdGltZWRlbHRhCmZyb20gdHlwaW5nIGltcG9ydCBBbm5vdGF0ZWQsIEFueSwgQ2xhc3NWYXIKCmZyb20gcHlkYW50aWMgaW1wb3J0IEJhc2VNb2RlbCwgQmVmb3JlVmFsaWRhdG9yLCBDb25maWdEaWN0LCBGaWVsZCwgbW9kZWxfdmFsaWRhdG9yCmZyb20gcHlkYW50aWMuYWxpYXNfZ2VuZXJhdG9ycyBpbXBvcnQgdG9fY2FtZWwKCiMgU2VudGluZWwgc3RyaW5ncyB0aGUgQllEIEFQSSB1c2VzIGZvciAibm90IGF2YWlsYWJsZSIuCl9TRU5USU5FTFMgPSBmcm96ZW5zZXQoeyIiLCAiLS0iLCAiTmFOIiwgIm5hbiJ9KQoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBTaGFyZWQgc2VudGluZWwgcHJlZGljYXRlcwojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQoKCmRlZiBpc19uZWdhdGl2ZSh2YWx1ZTogaW50IHwgZmxvYXQpIC0+IGJvb2w6CiAgICAiIiJSZXR1cm4gYGBUcnVlYGAgd2hlbiAqdmFsdWUqIGlzIG5lZ2F0aXZlIChlLmcuIGBgLTFgYCBzZW50aW5lbCkuIiIiCiAgICByZXR1cm4gdmFsdWUgPCAwCgoKZGVmIGlzX3RlbXBfc2VudGluZWwodmFsdWU6IGludCB8IGZsb2F0KSAtPiBib29sOgogICAgIiIiUmV0dXJuIGBgVHJ1ZWBgIHdoZW4gKnZhbHVlKiBpcyB0aGUgQllEIHRlbXBlcmF0dXJlIHNlbnRpbmVsIGBgLTEyOWBgLiIiIgogICAgcmV0dXJuIHZhbHVlIGluICgtMTI5LjAsIC0xMjkpCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBDb21tb24ga2V5IGFsaWFzZXMgc2hhcmVkIGFjcm9zcyBtdWx0aXBsZSBCWUQgcmVzcG9uc2UgbW9kZWxzLgojIEJZRCBBUEkgc2VuZHMgInN0ZWFyaW5nIiAodHlwbykgaW5zdGVhZCBvZiAic3RlZXJpbmciLgojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQpDT01NT05fS0VZX0FMSUFTRVM6IGRpY3Rbc3RyLCBzdHJdID0gewogICAgInN0ZWFyaW5nV2hlZWxIZWF0U3RhdGUiOiAic3RlZXJpbmdXaGVlbEhlYXRTdGF0ZSIsCn0KCiMgVGhyZXNob2xkIHRvIGRpc3Rpbmd1aXNoIHNlY29uZHMgZnJvbSBtaWxsaXNlY29uZHMuCl9NU19USFJFU0hPTEQgPSAxXzAwMF8wMDBfMDAwXzAwMAoKCl9KQVZBX01PTlRIUyA9IHtuYW1lOiBpZHggZm9yIGlkeCwgbmFtZSBpbiBlbnVtZXJhdGUoCiAgICAoIkphbiIsICJGZWIiLCAiTWFyIiwgIkFwciIsICJNYXkiLCAiSnVuIiwKICAgICAiSnVsIiwgIkF1ZyIsICJTZXAiLCAiT2N0IiwgIk5vdiIsICJEZWMiKQopfQoKX0pBVkFfREFURV9SRSA9IHJlLmNvbXBpbGUoCiAgICByIl5ccyooPzpcd3szfSw/XHMrKT8oXHd7M30pXHMrKFxkezEsMn0pXHMrKFxkezEsMn0pOihcZHsyfSk6KFxkezJ9KVxzKyhbQS1aYS16XXsyLDR9KT9ccyooXGR7NH0pXHMqJCIKKQoKCmRlZiBfcGFyc2VfamF2YV9kYXRlKHZhbHVlOiBzdHIpIC0+IGRhdGV0aW1lIHwgTm9uZToKICAgICIiIlBhcnNlIGEgSmF2YS1zdHlsZSBkYXRlICgiTW9uIEF1ZyAxMiAwMDowMDowMCBDU1QgMjAyNCIpIHdpdGhvdXQgbG9jYWxlIGRlcGVuZGVuY2UuCgogICAgQ1NUL0NUUyBhcmUgdHJlYXRlZCBhcyBDaGluYSBTdGFuZGFyZCBUaW1lIChVVEMrOCk7IGFueSBvdGhlciBvciBtaXNzaW5nCiAgICB0aW1lem9uZSBhYmJyZXZpYXRpb24gaXMgYXNzdW1lZCBVVEMuCiAgICAiIiIKICAgIG1hdGNoID0gX0pBVkFfREFURV9SRS5tYXRjaCh2YWx1ZSkKICAgIGlmIG1hdGNoIGlzIE5vbmU6CiAgICAgICAgcmV0dXJuIE5vbmUKICAgIG1vbnRoX25hbWUsIGRheSwgaG91ciwgbWludXRlLCBzZWNvbmQsIHR6X25hbWUsIHllYXIgPSBtYXRjaC5ncm91cHMoKQogICAgbW9udGggPSBfSkFWQV9NT05USFMuZ2V0KG1vbnRoX25hbWUuY2FwaXRhbGl6ZSgpKQogICAgaWYgbW9udGggaXMgTm9uZToKICAgICAgICByZXR1cm4gTm9uZQogICAgdHJ5OgogICAgICAgIHBhcnNlZCA9IGRhdGV0aW1lKAogICAgICAgICAgICBpbnQoeWVhciksIG1vbnRoICsgMSwgaW50KGRheSksCiAgICAgICAgICAgIGludChob3VyKSwgaW50KG1pbnV0ZSksIGludChzZWNvbmQpLAogICAgICAgICkKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHJldHVybiBOb25lCiAgICB0el9vZmZzZXQgPSAoCiAgICAgICAgdGltZWRlbHRhKGhvdXJzPTgpCiAgICAgICAgaWYgdHpfbmFtZSBpcyBub3QgTm9uZSBhbmQgdHpfbmFtZS51cHBlcigpIGluICgiQ1NUIiwgIkNUUyIpCiAgICAgICAgZWxzZSB0aW1lZGVsdGEoMCkKICAgICkKICAgIHJldHVybiAocGFyc2VkIC0gdHpfb2Zmc2V0KS5yZXBsYWNlKHR6aW5mbz1VVEMpCgoKZGVmIHBhcnNlX2J5ZF90aW1lc3RhbXAodmFsdWU6IEFueSkgLT4gZGF0ZXRpbWUgfCBOb25lOgogICAgIiIiQ29udmVydCBhIEJZRCBlcG9jaCB0aW1lc3RhbXAgKHNlY29uZHMgKipvcioqIG1pbGxpc2Vjb25kcykgdG8gYSBVVEMgZGF0ZXRpbWUuCgogICAgQWxzbyBoYW5kbGVzIEphdmEtc3R5bGUgZGF0ZSBzdHJpbmdzIGxpa2UgIk1vbiBBdWcgMTIgMDA6MDA6MDAgQ1NUIDIwMjQiCiAgICByZXR1cm5lZCBieSB0aGUgQ04gQVBJLgoKICAgIFJldHVybnMgYGBOb25lYGAgd2hlbiB0aGUgdmFsdWUgaXMgYGBOb25lYGAgb3Igbm90IHBhcnNlYWJsZS4KICAgICIiIgogICAgaWYgdmFsdWUgaXMgTm9uZToKICAgICAgICByZXR1cm4gdmFsdWUKICAgIGlmIGlzaW5zdGFuY2UodmFsdWUsIGRhdGV0aW1lKToKICAgICAgICByZXR1cm4gdmFsdWUKICAgIGlmIGlzaW5zdGFuY2UodmFsdWUsIHN0cik6CiAgICAgICAgIyBUcnkgZXBvY2ggaW50IGZpcnN0CiAgICAgICAgdHJ5OgogICAgICAgICAgICB0cyA9IGludCh2YWx1ZSkKICAgICAgICAgICAgaWYgdHMgPj0gX01TX1RIUkVTSE9MRDoKICAgICAgICAgICAgICAgIHRzID0gdHMgLy8gMTAwMAogICAgICAgICAgICByZXR1cm4gZGF0ZXRpbWUuZnJvbXRpbWVzdGFtcCh0cywgdHo9VVRDKQogICAgICAgIGV4Y2VwdCAoVmFsdWVFcnJvciwgVHlwZUVycm9yKToKICAgICAgICAgICAgcGFzcwogICAgICAgICMgVHJ5IElTTy1zdHlsZSBudW1lcmljIGZvcm1hdHMgKGxvY2FsZS1pbmRlcGVuZGVudCkKICAgICAgICBmb3IgZm10IGluICgiJVktJW0tJWQgJUg6JU06JVMiLCAiJVktJW0tJWQiKToKICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgcmV0dXJuIGRhdGV0aW1lLnN0cnB0aW1lKHZhbHVlLnN0cmlwKCksIGZtdCkucmVwbGFjZSh0emluZm89VVRDKQogICAgICAgICAgICBleGNlcHQgVmFsdWVFcnJvcjoKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgIyBUcnkgSmF2YS1zdHlsZSBkYXRlIHN0cmluZ3MgbGlrZSAiTW9uIEF1ZyAxMiAwMDowMDowMCBDU1QgMjAyNCIuCiAgICAgICAgIyBNYW51YWwgcGFyc2U6ICVhLyViIHZpYSBzdHJwdGltZSBpcyBsb2NhbGUtZGVwZW5kZW50LgogICAgICAgIHJldHVybiBfcGFyc2VfamF2YV9kYXRlKHZhbHVlKQogICAgdHJ5OgogICAgICAgIHRzID0gaW50KHZhbHVlKQogICAgZXhjZXB0IChWYWx1ZUVycm9yLCBUeXBlRXJyb3IpOgogICAgICAgIHJldHVybiBOb25lCiAgICBpZiB0cyA+PSBfTVNfVEhSRVNIT0xEOgogICAgICAgIHRzID0gdHMgLy8gMTAwMAogICAgcmV0dXJuIGRhdGV0aW1lLmZyb210aW1lc3RhbXAodHMsIHR6PVVUQykKCgpCeWRUaW1lc3RhbXAgPSBBbm5vdGF0ZWRbZGF0ZXRpbWUgfCBOb25lLCBCZWZvcmVWYWxpZGF0b3IocGFyc2VfYnlkX3RpbWVzdGFtcCldCiIiIkFubm90YXRlZCB0eXBlIHRoYXQgY29lcmNlcyBCWUQgZXBvY2ggaW50cyAoc2Vjb25kcyBvciBtcykgdG8gVVRDIGRhdGV0aW1lcy4iIiIKCgpjbGFzcyBCeWRFbnVtKGVudW0uSW50RW51bSk6CiAgICAiIiJCYXNlIGZvciBCWUQgQVBJIHN0YXRlIGVudW1zLgoKICAgIEV2ZXJ5IHN1YmNsYXNzICoqbXVzdCoqIGRlZmluZSBgYFVOS05PV04gPSAtMWBgLgogICAgVmFsdWVzIHRoZSBBUEkgc2VuZHMgdGhhdCBoYXZlIG5vIG1hcHBlZCBtZW1iZXIgYXV0b21hdGljYWxseQogICAgcmVzb2x2ZSB0byBgYFVOS05PV05gYCBpbnN0ZWFkIG9mIHJhaXNpbmcgYGBWYWx1ZUVycm9yYGAuCiAgICAiIiIKCiAgICBAY2xhc3NtZXRob2QKICAgIGRlZiBfbWlzc2luZ18oY2xzLCB2YWx1ZTogb2JqZWN0KSAtPiBCeWRFbnVtOgogICAgICAgICMgbm9pbnNwZWN0aW9uIFB5VW5yZXNvbHZlZFJlZmVyZW5jZXMKICAgICAgICAjIHB5bGludDogZGlzYWJsZT1uby1tZW1iZXIKICAgICAgICBpZiBoYXNhdHRyKGNscywgIlVOS05PV04iKToKICAgICAgICAgICAgdW5rbm93bjogQnlkRW51bSA9IGNscy5VTktOT1dOCiAgICAgICAgICAgIHJldHVybiB1bmtub3duCiAgICAgICAgIyBGYWxsYmFjazogcmV0dXJuIGZpcnN0IG1lbWJlcgogICAgICAgIHJldHVybiBuZXh0KGl0ZXIoY2xzKSkKCgpjbGFzcyBCeWRCYXNlTW9kZWwoQmFzZU1vZGVsKToKICAgICIiIkJhc2UgZm9yIEJZRCBBUEkgcmVzcG9uc2UgbW9kZWxzLgoKICAgIEhhbmRsZXM6CiAgICAqIGNhbWVsQ2FzZSDihpIgc25ha2VfY2FzZSB2aWEgYGBhbGlhc19nZW5lcmF0b3I9dG9fY2FtZWxgYAogICAgKiBCWUQgc2VudGluZWwgdmFsdWVzIChgYCIiYGAsIGBgIi0tImBgLCBOYU4pIOKGkiBkcm9wcGVkIHNvCiAgICAgIHRoZSBmaWVsZCBkZWZhdWx0IGlzIHVzZWQgaW5zdGVhZAogICAgKiBTdGFzaGVzIHRoZSBvcmlnaW5hbCBBUEkgZGljdCBpbiBgYHJhd2BgCiAgICAqIFBvc3QtY29uc3RydWN0aW9uIHNlbnRpbmVsIG5vcm1hbGlzYXRpb24gdmlhIGBgX1NFTlRJTkVMX1JVTEVTYGAKICAgICIiIgoKICAgIF9TRU5USU5FTF9SVUxFUzogQ2xhc3NWYXJbZGljdFtzdHIsIENhbGxhYmxlWy4uLiwgYm9vbF1dXSA9IHt9CiAgICAiIiJQZXItZmllbGQgc2VudGluZWwgcHJlZGljYXRlcy4KCiAgICBTdWJjbGFzc2VzIG92ZXJyaWRlIHRoaXMgdG8gZGVjbGFyZSBgYHsiZmllbGRfbmFtZSI6IHByZWRpY2F0ZX1gYAogICAgcGFpcnMuICBBZnRlciBtb2RlbCBjb25zdHJ1Y3Rpb24gdGhlIGJhc2UgYGBfbm9ybWFsaXNlX3NlbnRpbmVsc2BgCiAgICB2YWxpZGF0b3Igc2V0cyB0aGUgZmllbGQgdG8gYGBOb25lYGAgd2hlbiAqcHJlZGljYXRlKHZhbHVlKSogaXMKICAgIGBgVHJ1ZWBgLgogICAgIiIiCgogICAgbW9kZWxfY29uZmlnID0gQ29uZmlnRGljdCgKICAgICAgICBmcm96ZW49VHJ1ZSwKICAgICAgICBleHRyYT0iaWdub3JlIiwKICAgICAgICBwb3B1bGF0ZV9ieV9uYW1lPVRydWUsCiAgICAgICAgYWxpYXNfZ2VuZXJhdG9yPXRvX2NhbWVsLAogICAgKQoKICAgIHJhdzogZGljdFtzdHIsIEFueV0gPSBGaWVsZChkZWZhdWx0X2ZhY3Rvcnk9ZGljdCkKICAgICIiIk9yaWdpbmFsIEFQSSByZXNwb25zZSBkaWN0LiIiIgoKICAgIEBzdGF0aWNtZXRob2QKICAgIGRlZiBfY2xlYW5fZGljdCh2YWx1ZXM6IGRpY3Rbc3RyLCBBbnldLCBhbGlhc2VzOiBkaWN0W3N0ciwgc3RyXSB8IE5vbmUgPSBOb25lKSAtPiBkaWN0W3N0ciwgQW55XToKICAgICAgICAiIiJTdHJpcCBCWUQgc2VudGluZWwgdmFsdWVzIGFuZCBhcHBseSBrZXkgYWxpYXNlcyBvbiAqdmFsdWVzKi4KCiAgICAgICAgVGhpcyBpcyB0aGUgY29yZSBjbGVhbmluZyBsb2dpYywgZXh0cmFjdGVkIHNvIHN1YmNsYXNzIHZhbGlkYXRvcnMKICAgICAgICAoZS5nLiBgYEh2YWNTdGF0dXMuX3Vud3JhcF9zdGF0dXNfbm93YGApIGNhbiByZS1jbGVhbiB1bndyYXBwZWQKICAgICAgICBpbm5lciBkaWN0cyB0aGF0IHdlcmVuJ3QgdmlzaWJsZSB0byB0aGUgZmlyc3QgYGBfY2xlYW5fYnlkX3ZhbHVlc2BgCiAgICAgICAgcGFzcy4KICAgICAgICAiIiIKICAgICAgICB3b3JraW5nID0gZGljdCh2YWx1ZXMpCiAgICAgICAgaWYgYWxpYXNlczoKICAgICAgICAgICAgZm9yIG9sZF9rZXksIG5ld19rZXkgaW4gYWxpYXNlcy5pdGVtcygpOgogICAgICAgICAgICAgICAgaWYgb2xkX2tleSBpbiB3b3JraW5nIGFuZCBuZXdfa2V5IG5vdCBpbiB3b3JraW5nOgogICAgICAgICAgICAgICAgICAgIHdvcmtpbmdbbmV3X2tleV0gPSB3b3JraW5nLnBvcChvbGRfa2V5KQoKICAgICAgICBjbGVhbmVkOiBkaWN0W3N0ciwgQW55XSA9IHt9CiAgICAgICAgZm9yIGtleSwgdmFsdWUgaW4gd29ya2luZy5pdGVtcygpOgogICAgICAgICAgICBpZiB2YWx1ZSBpcyBOb25lOgogICAgICAgICAgICAgICAgY29udGludWUKICAgICAgICAgICAgaWYgaXNpbnN0YW5jZSh2YWx1ZSwgc3RyKSBhbmQgdmFsdWUuc3RyaXAoKSBpbiBfU0VOVElORUxTOgogICAgICAgICAgICAgICAgY29udGludWUKICAgICAgICAgICAgaWYgaXNpbnN0YW5jZSh2YWx1ZSwgZmxvYXQpIGFuZCBtYXRoLmlzbmFuKHZhbHVlKToKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgICAgIGNsZWFuZWRba2V5XSA9IHZhbHVlCiAgICAgICAgcmV0dXJuIGNsZWFuZWQKCiAgICBAbW9kZWxfdmFsaWRhdG9yKG1vZGU9ImJlZm9yZSIpCiAgICBAY2xhc3NtZXRob2QKICAgIGRlZiBfY2xlYW5fYnlkX3ZhbHVlcyhjbHMsIHZhbHVlczogQW55KSAtPiBBbnk6CiAgICAgICAgIiIiU3RyaXAgQllEIHNlbnRpbmVsIHZhbHVlcywgYXBwbHkga2V5IGFsaWFzZXMsIGFuZCBzdGFzaCB0aGUgcmF3IHBheWxvYWQuIiIiCiAgICAgICAgaWYgbm90IGlzaW5zdGFuY2UodmFsdWVzLCBkaWN0KToKICAgICAgICAgICAgcmV0dXJuIHZhbHVlcwogICAgICAgIG9yaWdpbmFsID0gZGljdCh2YWx1ZXMpCgogICAgICAgIGFsaWFzZXM6IGRpY3Rbc3RyLCBzdHJdID0gZ2V0YXR0cihjbHMsICJfS0VZX0FMSUFTRVMiLCB7fSkKICAgICAgICBjbGVhbmVkID0gQnlkQmFzZU1vZGVsLl9jbGVhbl9kaWN0KG9yaWdpbmFsLCBhbGlhc2VzKQoKICAgICAgICAjIE9ubHkgYXV0by1zdGFzaCByYXcgd2hlbiBub3QgZXhwbGljaXRseSBwcm92aWRlZCAoaS5lLiBtb2RlbF92YWxpZGF0ZQogICAgICAgICMgZnJvbSBhbiBBUEkgZGljdCkuICBXaGVuIGNvbnN0cnVjdGluZyB3aXRoIGt3YXJncyB0aGF0IGluY2x1ZGUgcmF3PSwKICAgICAgICAjIGtlZXAgdGhlIGNhbGxlcidzIHZhbHVlLgogICAgICAgIGlmICJyYXciIG5vdCBpbiB2YWx1ZXM6CiAgICAgICAgICAgIGNsZWFuZWRbInJhdyJdID0gb3JpZ2luYWwKICAgICAgICByZXR1cm4gY2xlYW5lZAoKICAgIEBtb2RlbF92YWxpZGF0b3IobW9kZT0iYWZ0ZXIiKQogICAgZGVmIF9ub3JtYWxpc2Vfc2VudGluZWxzKHNlbGYpIC0+IEJ5ZEJhc2VNb2RlbDoKICAgICAgICAiIiJSZXBsYWNlIHBlci1maWVsZCBzZW50aW5lbCB2YWx1ZXMgd2l0aCBgYE5vbmVgYC4KCiAgICAgICAgVXNlcyB0aGUgYGBfU0VOVElORUxfUlVMRVNgYCBjbGFzcy12YXJpYWJsZSB3aGljaCBtYXBzIGZpZWxkCiAgICAgICAgbmFtZXMgdG8gcHJlZGljYXRlIGNhbGxhYmxlcy4gIElmIGEgZmllbGQncyBjdXJyZW50IHZhbHVlIGlzCiAgICAgICAgbm90IGBgTm9uZWBgIGFuZCB0aGUgcHJlZGljYXRlIHJldHVybnMgYGBUcnVlYGAsIHRoZSBmaWVsZCBpcwogICAgICAgIHNldCB0byBgYE5vbmVgYC4KICAgICAgICAiIiIKICAgICAgICBzZW50aW5lbF9ydWxlczogZGljdFtzdHIsIENhbGxhYmxlWy4uLiwgYm9vbF1dID0gZ2V0YXR0cih0eXBlKHNlbGYpLCAiX1NFTlRJTkVMX1JVTEVTIiwge30pCiAgICAgICAgZm9yIGZpZWxkX25hbWUsIHByZWRpY2F0ZSBpbiBzZW50aW5lbF9ydWxlcy5pdGVtcygpOgogICAgICAgICAgICB2YWwgPSBnZXRhdHRyKHNlbGYsIGZpZWxkX25hbWUsIE5vbmUpCiAgICAgICAgICAgIGlmIHZhbCBpcyBub3QgTm9uZSBhbmQgcHJlZGljYXRlKHZhbCk6CiAgICAgICAgICAgICAgICBvYmplY3QuX19zZXRhdHRyX18oc2VsZiwgZmllbGRfbmFtZSwgTm9uZSkKICAgICAgICByZXR1cm4gc2VsZgo=
+"""Base model and enum for BYD API responses.
+
+Every BYD response model inherits from :class:`BydBaseModel` which
+provides:
+
+* ``alias_generator=to_camel`` so camelCase API keys map
+  automatically to snake_case fields.
+* A ``model_validator(mode="before")`` that strips BYD sentinel
+  values (``""``, ``"--"``, NaN) so the field default is used.
+* A ``raw`` dict that captures the original payload.
+
+State enums inherit from :class:`BydEnum` which adds an ``UNKNOWN``
+member at ``-1`` and a ``_missing_`` hook that returns ``UNKNOWN``
+for any value without a mapped member.
+"""
+
+from __future__ import annotations
+
+import enum
+import math
+import re
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
+from typing import Annotated, Any, ClassVar
+
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+from pydantic.alias_generators import to_camel
+
+# Sentinel strings the BYD API uses for "not available".
+_SENTINELS = frozenset({"", "--", "NaN", "nan"})
+
+# ---------------------------------------------------------------------------
+# Shared sentinel predicates
+# ---------------------------------------------------------------------------
+
+
+def is_negative(value: int | float) -> bool:
+    """Return ``True`` when *value* is negative (e.g. ``-1`` sentinel)."""
+    return value < 0
+
+
+def is_temp_sentinel(value: int | float) -> bool:
+    """Return ``True`` when *value* is the BYD temperature sentinel ``-129``."""
+    return value in (-129.0, -129)
+
+
+# ---------------------------------------------------------------------------
+# Common key aliases shared across multiple BYD response models.
+# BYD API sends "stearing" (typo) instead of "steering".
+# ---------------------------------------------------------------------------
+COMMON_KEY_ALIASES: dict[str, str] = {
+    "stearingWheelHeatState": "steeringWheelHeatState",
+}
+
+# Threshold to distinguish seconds from milliseconds.
+_MS_THRESHOLD = 1_000_000_000_000
+
+
+_JAVA_MONTHS = {name: idx for idx, name in enumerate(
+    ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+)}
+
+_JAVA_DATE_RE = re.compile(
+    r"^\s*(?:\w{3},?\s+)?(\w{3})\s+(\d{1,2})\s+(\d{1,2}):(\d{2}):(\d{2})\s+([A-Za-z]{2,4})?\s*(\d{4})\s*$"
+)
+
+
+def _parse_java_date(value: str) -> datetime | None:
+    """Parse a Java-style date ("Mon Aug 12 00:00:00 CST 2024") without locale dependence.
+
+    CST/CTS are treated as China Standard Time (UTC+8); any other or missing
+    timezone abbreviation is assumed UTC.
+    """
+    match = _JAVA_DATE_RE.match(value)
+    if match is None:
+        return None
+    month_name, day, hour, minute, second, tz_name, year = match.groups()
+    month = _JAVA_MONTHS.get(month_name.capitalize())
+    if month is None:
+        return None
+    try:
+        parsed = datetime(
+            int(year), month + 1, int(day),
+            int(hour), int(minute), int(second),
+        )
+    except ValueError:
+        return None
+    tz_offset = (
+        timedelta(hours=8)
+        if tz_name is not None and tz_name.upper() in ("CST", "CTS")
+        else timedelta(0)
+    )
+    return (parsed - tz_offset).replace(tzinfo=UTC)
+
+
+def parse_byd_timestamp(value: Any) -> datetime | None:
+    """Convert a BYD epoch timestamp (seconds **or** milliseconds) to a UTC datetime.
+
+    Also handles Java-style date strings like "Mon Aug 12 00:00:00 CST 2024"
+    returned by the CN API.
+
+    Returns ``None`` when the value is ``None`` or not parseable.
+    """
+    if value is None:
+        return value
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, str):
+        # Try epoch int first
+        try:
+            ts = int(value)
+            if ts >= _MS_THRESHOLD:
+                ts = ts // 1000
+            return datetime.fromtimestamp(ts, tz=UTC)
+        except (ValueError, TypeError):
+            pass
+        # Try ISO-style numeric formats (locale-independent)
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+            try:
+                return datetime.strptime(value.strip(), fmt).replace(tzinfo=UTC)
+            except ValueError:
+                continue
+        # Try Java-style date strings like "Mon Aug 12 00:00:00 CST 2024".
+        # Manual parse: %a/%b via strptime is locale-dependent.
+        return _parse_java_date(value)
+    try:
+        ts = int(value)
+    except (ValueError, TypeError):
+        return None
+    if ts >= _MS_THRESHOLD:
+        ts = ts // 1000
+    return datetime.fromtimestamp(ts, tz=UTC)
+
+
+BydTimestamp = Annotated[datetime | None, BeforeValidator(parse_byd_timestamp)]
+"""Annotated type that coerces BYD epoch ints (seconds or ms) to UTC datetimes."""
+
+
+class BydEnum(enum.IntEnum):
+    """Base for BYD API state enums.
+
+    Every subclass **must** define ``UNKNOWN = -1``.
+    Values the API sends that have no mapped member automatically
+    resolve to ``UNKNOWN`` instead of raising ``ValueError``.
+    """
+
+    @classmethod
+    def _missing_(cls, value: object) -> BydEnum:
+        # noinspection PyUnresolvedReferences
+        # pylint: disable=no-member
+        if hasattr(cls, "UNKNOWN"):
+            unknown: BydEnum = cls.UNKNOWN
+            return unknown
+        # Fallback: return first member
+        return next(iter(cls))
+
+
+class BydBaseModel(BaseModel):
+    """Base for BYD API response models.
+
+    Handles:
+    * camelCase → snake_case via ``alias_generator=to_camel``
+    * BYD sentinel values (``""``, ``"--"``, NaN) → dropped so
+      the field default is used instead
+    * Stashes the original API dict in ``raw``
+    * Post-construction sentinel normalisation via ``_SENTINEL_RULES``
+    """
+
+    _SENTINEL_RULES: ClassVar[dict[str, Callable[..., bool]]] = {}
+    """Per-field sentinel predicates.
+
+    Subclasses override this to declare ``{"field_name": predicate}``
+    pairs.  After model construction the base ``_normalise_sentinels``
+    validator sets the field to ``None`` when *predicate(value)* is
+    ``True``.
+    """
+
+    model_config = ConfigDict(
+        frozen=True,
+        extra="ignore",
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+
+    raw: dict[str, Any] = Field(default_factory=dict)
+    """Original API response dict."""
+
+    @staticmethod
+    def _clean_dict(values: dict[str, Any], aliases: dict[str, str] | None = None) -> dict[str, Any]:
+        """Strip BYD sentinel values and apply key aliases on *values*.
+
+        This is the core cleaning logic, extracted so subclass validators
+        (e.g. ``HvacStatus._unwrap_status_now``) can re-clean unwrapped
+        inner dicts that weren't visible to the first ``_clean_byd_values``
+        pass.
+        """
+        working = dict(values)
+        if aliases:
+            for old_key, new_key in aliases.items():
+                if old_key in working and new_key not in working:
+                    working[new_key] = working.pop(old_key)
+
+        cleaned: dict[str, Any] = {}
+        for key, value in working.items():
+            if value is None:
+                continue
+            if isinstance(value, str) and value.strip() in _SENTINELS:
+                continue
+            if isinstance(value, float) and math.isnan(value):
+                continue
+            cleaned[key] = value
+        return cleaned
+
+    @model_validator(mode="before")
+    @classmethod
+    def _clean_byd_values(cls, values: Any) -> Any:
+        """Strip BYD sentinel values, apply key aliases, and stash the raw payload."""
+        if not isinstance(values, dict):
+            return values
+        original = dict(values)
+
+        aliases: dict[str, str] = getattr(cls, "_KEY_ALIASES", {})
+        cleaned = BydBaseModel._clean_dict(original, aliases)
+
+        # Only auto-stash raw when not explicitly provided (i.e. model_validate
+        # from an API dict).  When constructing with kwargs that include raw=,
+        # keep the caller's value.
+        if "raw" not in values:
+            cleaned["raw"] = original
+        return cleaned
+
+    @model_validator(mode="after")
+    def _normalise_sentinels(self) -> BydBaseModel:
+        """Replace per-field sentinel values with ``None``.
+
+        Uses the ``_SENTINEL_RULES`` class-variable which maps field
+        names to predicate callables.  If a field's current value is
+        not ``None`` and the predicate returns ``True``, the field is
+        set to ``None``.
+        """
+        sentinel_rules: dict[str, Callable[..., bool]] = getattr(type(self), "_SENTINEL_RULES", {})
+        for field_name, predicate in sentinel_rules.items():
+            val = getattr(self, field_name, None)
+            if val is not None and predicate(val):
+                object.__setattr__(self, field_name, None)
+        return self

@@ -1,1 +1,102 @@
-IiIiQ3J5cHRvIHV0aWxpdGllcyBmb3IgQllEIENoaW5hIEFQSS4KCkltcGxlbWVudHMgQUVTLTEyOC1DQkMgaW5uZXIgcGF5bG9hZCBlbmNyeXB0aW9uL2RlY3J5cHRpb24sCk1ENS9TSEExL1NIQTI1NiBoYXNoaW5nIGhlbHBlcnMsIGFuZCBzaWduYXR1cmUvY2hlY2tjb2RlIGNvbXB1dGF0aW9uLgoiIiIKCmZyb20gX19mdXR1cmVfXyBpbXBvcnQgYW5ub3RhdGlvbnMKCmltcG9ydCBoYXNobGliCmltcG9ydCBqc29uCmZyb20gdHlwaW5nIGltcG9ydCBBbnkKCmZyb20gQ3J5cHRvLkNpcGhlciBpbXBvcnQgQUVTCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBBRVMtMTI4LUNCQyBoZWxwZXJzICh6ZXJvIElWLCBoZXggSS9PKQojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQoKX1pFUk9fSVYgPSBiIlx4MDAiICogMTYKCgpkZWYgYWVzX2VuY3J5cHRfaGV4KHBsYWludGV4dDogc3RyLCBrZXlfaGV4OiBzdHIpIC0+IHN0cjoKICAgICIiIkFFUy0xMjgtQ0JDIGVuY3J5cHQgd2l0aCB6ZXJvIElWLiBSZXR1cm5zIHVwcGVyY2FzZSBoZXggc3RyaW5nLiIiIgogICAga2V5ID0gYnl0ZXMuZnJvbWhleChrZXlfaGV4KQogICAgY2lwaGVyID0gQUVTLm5ldyhrZXksIEFFUy5NT0RFX0NCQywgX1pFUk9fSVYpCiAgICAjIFBLQ1M3IHBhZGRpbmcKICAgIHBsYWludGV4dF9ieXRlcyA9IHBsYWludGV4dC5lbmNvZGUoInV0Zi04IikKICAgIHBhZF9sZW4gPSAxNiAtIChsZW4ocGxhaW50ZXh0X2J5dGVzKSAlIDE2KQogICAgcGxhaW50ZXh0X2J5dGVzICs9IGJ5dGVzKFtwYWRfbGVuXSAqIHBhZF9sZW4pCiAgICBjaXBoZXJ0ZXh0ID0gY2lwaGVyLmVuY3J5cHQocGxhaW50ZXh0X2J5dGVzKQogICAgcmV0dXJuIGNpcGhlcnRleHQuaGV4KCkudXBwZXIoKQoKCmRlZiBhZXNfZGVjcnlwdF91dGY4KGNpcGhlcl9oZXg6IHN0ciwga2V5X2hleDogc3RyKSAtPiBzdHI6CiAgICAiIiJBRVMtMTI4LUNCQyBkZWNyeXB0IHdpdGggemVybyBJVi4gSGV4IGlucHV0LCBVVEYtOCBvdXRwdXQuIiIiCiAgICBrZXkgPSBieXRlcy5mcm9taGV4KGtleV9oZXgpCiAgICBjaXBoZXJ0ZXh0ID0gYnl0ZXMuZnJvbWhleChjaXBoZXJfaGV4KQogICAgZGVjaXBoZXIgPSBBRVMubmV3KGtleSwgQUVTLk1PREVfQ0JDLCBfWkVST19JVikKICAgIHBsYWludGV4dF9wYWRkZWQgPSBkZWNpcGhlci5kZWNyeXB0KGNpcGhlcnRleHQpCiAgICAjIFN0cmlwIFBLQ1M3IHBhZGRpbmcKICAgIHBhZF92YWwgPSBwbGFpbnRleHRfcGFkZGVkWy0xXQogICAgaWYgMSA8PSBwYWRfdmFsIDw9IDE2OgogICAgICAgIGlmIGFsbChiID09IHBhZF92YWwgZm9yIGIgaW4gcGxhaW50ZXh0X3BhZGRlZFstcGFkX3ZhbDpdKToKICAgICAgICAgICAgcGxhaW50ZXh0X3BhZGRlZCA9IHBsYWludGV4dF9wYWRkZWRbOi1wYWRfdmFsXQogICAgcmV0dXJuIHBsYWludGV4dF9wYWRkZWQuZGVjb2RlKCJ1dGYtOCIpCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBIYXNoIGhlbHBlcnMKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KCmRlZiBtZDVfaGV4KHZhbHVlOiBzdHIpIC0+IHN0cjoKICAgICIiIk1ENSBoYXNoLCB1cHBlcmNhc2UgaGV4IG91dHB1dC4iIiIKICAgIHJldHVybiBoYXNobGliLm1kNSh2YWx1ZS5lbmNvZGUoInV0Zi04IikpLmhleGRpZ2VzdCgpLnVwcGVyKCkKCgpkZWYgcHdkX2xvZ2luX2tleShwYXNzd29yZDogc3RyKSAtPiBzdHI6CiAgICAiIiJEZXJpdmUgbG9naW4gZW5jcnlwdGlvbiBrZXk6IE1ENShNRDUocGFzc3dvcmQpLnRvVXBwZXJDYXNlKCkpLiIiIgogICAgcmV0dXJuIG1kNV9oZXgobWQ1X2hleChwYXNzd29yZCkpCgoKZGVmIHNoYTFfbWl4ZWQodmFsdWU6IHN0cikgLT4gc3RyOgogICAgIiIiU0hBMSB3aXRoIG1peGVkIGNhc2UgYW5kIHplcm8gZmlsdGVyaW5nIChCWUQgc2lnbiBmb3JtYXQpLiIiIgogICAgZGlnZXN0ID0gaGFzaGxpYi5zaGExKHZhbHVlLmVuY29kZSgidXRmLTgiKSkuZGlnZXN0KCkKICAgIG1peGVkID0gIiIKICAgIGZvciBpZHgsIGJ5dGUgaW4gZW51bWVyYXRlKGRpZ2VzdCk6CiAgICAgICAgaGV4X3N0ciA9IGZvcm1hdChieXRlLCAiMDJ4IikKICAgICAgICBpZiBpZHggJSAyID09IDA6CiAgICAgICAgICAgIGhleF9zdHIgPSBoZXhfc3RyLnVwcGVyKCkKICAgICAgICBlbHNlOgogICAgICAgICAgICBoZXhfc3RyID0gaGV4X3N0ci5sb3dlcigpCiAgICAgICAgbWl4ZWQgKz0gaGV4X3N0cgoKICAgIGZpbHRlcmVkID0gIiIKICAgIGZvciBpLCBjaCBpbiBlbnVtZXJhdGUobWl4ZWQpOgogICAgICAgIGlmIGNoID09ICIwIiBhbmQgaSAlIDIgPT0gMDoKICAgICAgICAgICAgY29udGludWUKICAgICAgICBmaWx0ZXJlZCArPSBjaAogICAgcmV0dXJuIGZpbHRlcmVkCgoKZGVmIGJ1aWxkX3NpZ25fc3RyaW5nKGZpZWxkczogZGljdFtzdHIsIEFueV0sIHBhc3N3b3JkOiBzdHIpIC0+IHN0cjoKICAgICIiIkJ1aWxkIHNvcnRlZCBrZXk9dmFsdWUgc2lnbiBzdHJpbmcgd2l0aCBwYXNzd29yZCBhcHBlbmRlZC4iIiIKICAgIGtleXMgPSBzb3J0ZWQoZmllbGRzLmtleXMoKSkKICAgIGpvaW5lZCA9ICImIi5qb2luKGYie2t9PXtmaWVsZHNba119IiBmb3IgayBpbiBrZXlzKQogICAgcmV0dXJuIGYie2pvaW5lZH0mcGFzc3dvcmQ9e3Bhc3N3b3JkfSIKCgpkZWYgY29tcHV0ZV9jbl9jaGVja2NvZGUocGF5bG9hZDogZGljdFtzdHIsIEFueV0pIC0+IHN0cjoKICAgICIiIkNvbXB1dGUgQ04gY2hlY2tjb2RlOiBTSEEtMjU2IG9mIEpTT04uc3RyaW5naWZ5KHBheWxvYWQpLgoKICAgIEpTIEpTT04uc3RyaW5naWZ5IGRlZmF1bHQgZm9ybWF0IGhhcyBubyBzcGFjZXM6IHsia2V5IjoidmFsdWUiLCJrZXkyIjoxMjN9CiAgICAiIiIKICAgIGpzb25fc3RyID0ganNvbi5kdW1wcyhwYXlsb2FkLCBzZXBhcmF0b3JzPSgiLCIsICI6IiksIGVuc3VyZV9hc2NpaT1GYWxzZSkKICAgIHJldHVybiBoYXNobGliLnNoYTI1Nihqc29uX3N0ci5lbmNvZGUoInV0Zi04IikpLmhleGRpZ2VzdCgpCgoKZGVmIHJhbmRvbV9oZXgxNigpIC0+IHN0cjoKICAgICIiIkdlbmVyYXRlIDE2IHJhbmRvbSBieXRlcyBhcyB1cHBlcmNhc2UgaGV4IHN0cmluZyAoMzIgY2hhcnMpLiIiIgogICAgaW1wb3J0IG9zCiAgICByZXR1cm4gb3MudXJhbmRvbSgxNikuaGV4KCkudXBwZXIoKQo=
+"""Crypto utilities for BYD China API.
+
+Implements AES-128-CBC inner payload encryption/decryption,
+MD5/SHA1/SHA256 hashing helpers, and signature/checkcode computation.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from typing import Any
+
+from Crypto.Cipher import AES
+
+
+# ---------------------------------------------------------------------------
+# AES-128-CBC helpers (zero IV, hex I/O)
+# ---------------------------------------------------------------------------
+
+_ZERO_IV = b"\x00" * 16
+
+
+def aes_encrypt_hex(plaintext: str, key_hex: str) -> str:
+    """AES-128-CBC encrypt with zero IV. Returns uppercase hex string."""
+    key = bytes.fromhex(key_hex)
+    cipher = AES.new(key, AES.MODE_CBC, _ZERO_IV)
+    # PKCS7 padding
+    plaintext_bytes = plaintext.encode("utf-8")
+    pad_len = 16 - (len(plaintext_bytes) % 16)
+    plaintext_bytes += bytes([pad_len] * pad_len)
+    ciphertext = cipher.encrypt(plaintext_bytes)
+    return ciphertext.hex().upper()
+
+
+def aes_decrypt_utf8(cipher_hex: str, key_hex: str) -> str:
+    """AES-128-CBC decrypt with zero IV. Hex input, UTF-8 output."""
+    key = bytes.fromhex(key_hex)
+    ciphertext = bytes.fromhex(cipher_hex)
+    decipher = AES.new(key, AES.MODE_CBC, _ZERO_IV)
+    plaintext_padded = decipher.decrypt(ciphertext)
+    # Strip PKCS7 padding
+    pad_val = plaintext_padded[-1]
+    if 1 <= pad_val <= 16:
+        if all(b == pad_val for b in plaintext_padded[-pad_val:]):
+            plaintext_padded = plaintext_padded[:-pad_val]
+    return plaintext_padded.decode("utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Hash helpers
+# ---------------------------------------------------------------------------
+
+def md5_hex(value: str) -> str:
+    """MD5 hash, uppercase hex output."""
+    return hashlib.md5(value.encode("utf-8")).hexdigest().upper()
+
+
+def pwd_login_key(password: str) -> str:
+    """Derive login encryption key: MD5(MD5(password).toUpperCase())."""
+    return md5_hex(md5_hex(password))
+
+
+def sha1_mixed(value: str) -> str:
+    """SHA1 with mixed case and zero filtering (BYD sign format)."""
+    digest = hashlib.sha1(value.encode("utf-8")).digest()
+    mixed = ""
+    for idx, byte in enumerate(digest):
+        hex_str = format(byte, "02x")
+        if idx % 2 == 0:
+            hex_str = hex_str.upper()
+        else:
+            hex_str = hex_str.lower()
+        mixed += hex_str
+
+    filtered = ""
+    for i, ch in enumerate(mixed):
+        if ch == "0" and i % 2 == 0:
+            continue
+        filtered += ch
+    return filtered
+
+
+def build_sign_string(fields: dict[str, Any], password: str) -> str:
+    """Build sorted key=value sign string with password appended."""
+    keys = sorted(fields.keys())
+    joined = "&".join(f"{k}={fields[k]}" for k in keys)
+    return f"{joined}&password={password}"
+
+
+def compute_cn_checkcode(payload: dict[str, Any]) -> str:
+    """Compute CN checkcode: SHA-256 of JSON.stringify(payload).
+
+    JS JSON.stringify default format has no spaces: {"key":"value","key2":123}
+    """
+    json_str = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(json_str.encode("utf-8")).hexdigest()
+
+
+def random_hex16() -> str:
+    """Generate 16 random bytes as uppercase hex string (32 chars)."""
+    import os
+    return os.urandom(16).hex().upper()

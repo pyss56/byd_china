@@ -1,1 +1,4 @@
-ew0KICAiaGVyb19pbWciOiAiL2xvY2FsL2J5ZC9ieWQtMjAyMi1zb25ncGx1cy12Mi53ZWJwIiwNCiAgInByZWNvbmRpdGlvbl9zY3JpcHQiOiAic2NyaXB0LmJ5ZF9wcmVjb25kaXRpb24iDQp9DQo=
+{
+  "hero_img": "/local/byd/byd-2022-songplus-v2.webp",
+  "precondition_script": "script.byd_precondition"
+}

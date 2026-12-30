@@ -1,1 +1,479 @@
-IiIiV0JTSyB3aGl0ZS1ib3ggQUVTLTI1NiBlbmNyeXB0L2RlY3J5cHQgZm9yIEJZRCBDaGluYSBhcHAuCgpQb3J0ZWQgZnJvbSBCWUQtcmUtbWFpbi93YnNrLmpzIC0gdHdvLWxheWVyIFdCU0sgZW52ZWxvcGUgZW5jcnlwdGlvbgp1c2VkIGJ5IHRoZSBDTiBCWUQgYXBwIChjb20uYnlkLmFlcmkuY2FyYW55d2hlcmUpLgoiIiIKCmZyb20gX19mdXR1cmVfXyBpbXBvcnQgYW5ub3RhdGlvbnMKCmltcG9ydCBiYXNlNjQKaW1wb3J0IHN0cnVjdApmcm9tIHR5cGluZyBpbXBvcnQgRmluYWwKCmZyb20gLndic2tfdGFibGVzIGltcG9ydCBXQlNLX1RBQkxFUwoKCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCiMgVGFibGUgZGVjb2RpbmcgaGVscGVycwojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQoKZGVmIF9kZWNvZGVfYnl0ZV90YWJsZShuYW1lOiBzdHIpIC0+IGJ5dGVzOgogICAgIiIiRGVjb2RlIGEgMjU2LWJ5dGUgbG9va3VwIHRhYmxlIGZyb20gQmFzZTY0LiIiIgogICAgYjY0ID0gV0JTS19UQUJMRVMuZ2V0KG5hbWUpCiAgICBpZiBub3QgYjY0OgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJNaXNzaW5nIGVtYmVkZGVkIFdCU0sgdGFibGU6IHtuYW1lfSIpCiAgICByYXcgPSBiYXNlNjQuYjY0ZGVjb2RlKGI2NCkKICAgIGlmIGxlbihyYXcpICE9IDI1NjoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYiV0JTSyB0YWJsZSB7bmFtZX0gaGFzIHVuZXhwZWN0ZWQgc2l6ZSB7bGVuKHJhdyl9IChleHBlY3RlZCAyNTYpIikKICAgIHJldHVybiByYXcKCgpkZWYgX2RlY29kZV91MzJfdGFibGUobmFtZTogc3RyKSAtPiBsaXN0W2ludF06CiAgICAiIiJEZWNvZGUgYSAyNTYtZW50cnkgdWludDMyLUxFIGxvb2t1cCB0YWJsZSBmcm9tIEJhc2U2NC4iIiIKICAgIGI2NCA9IFdCU0tfVEFCTEVTLmdldChuYW1lKQogICAgaWYgbm90IGI2NDoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYiTWlzc2luZyBlbWJlZGRlZCBXQlNLIHRhYmxlOiB7bmFtZX0iKQogICAgcmF3ID0gYmFzZTY0LmI2NGRlY29kZShiNjQpCiAgICBpZiBsZW4ocmF3KSAhPSAxMDI0OgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJXQlNLIHRhYmxlIHtuYW1lfSBoYXMgdW5leHBlY3RlZCBzaXplIHtsZW4ocmF3KX0gKGV4cGVjdGVkIDEwMjQpIikKICAgIHJldHVybiBbc3RydWN0LnVucGFja19mcm9tKCI8SSIsIHJhdywgaSAqIDQpWzBdIGZvciBpIGluIHJhbmdlKDI1NildCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBTdGF0aWMgdGFibGVzIChsb2FkZWQgb25jZSBhdCBtb2R1bGUgbGV2ZWwpCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCgojIEVuY3J5cHQgdGFibGVzCkVOQ19JTklUX1hPUjogRmluYWwgPSBfZGVjb2RlX2J5dGVfdGFibGUoImVuY0luaXRYb3IiKQpFTkNfUk9VTkRfWE9SOiBGaW5hbCA9IF9kZWNvZGVfYnl0ZV90YWJsZSgiZW5jUm91bmRYb3IiKQpFTkNfU0JPWDogRmluYWwgPSBfZGVjb2RlX2J5dGVfdGFibGUoImVuY1Nib3giKQpFTkNfRklOQUxfWE9SOiBGaW5hbCA9IF9kZWNvZGVfYnl0ZV90YWJsZSgiZW5jRmluYWxYb3IiKQpFTkNfVEUwOiBGaW5hbCA9IF9kZWNvZGVfdTMyX3RhYmxlKCJlbmNUZTAiKQpFTkNfVEUxOiBGaW5hbCA9IF9kZWNvZGVfdTMyX3RhYmxlKCJlbmNUZTEiKQpFTkNfVEUyOiBGaW5hbCA9IF9kZWNvZGVfdTMyX3RhYmxlKCJlbmNUZTIiKQpFTkNfVEUzOiBGaW5hbCA9IF9kZWNvZGVfdTMyX3RhYmxlKCJlbmNUZTMiKQoKIyBEZWNyeXB0IHRhYmxlcwpERUNfSU5JVF9YT1I6IEZpbmFsID0gX2RlY29kZV9ieXRlX3RhYmxlKCJkZWNJbml0WG9yIikKREVDX1JPVU5EX1hPUjogRmluYWwgPSBfZGVjb2RlX2J5dGVfdGFibGUoImRlY1JvdW5kWG9yIikKREVDX0lOVl9TQk9YOiBGaW5hbCA9IF9kZWNvZGVfYnl0ZV90YWJsZSgiZGVjSW52U2JveCIpCkRFQ19GSU5BTF9YT1I6IEZpbmFsID0gX2RlY29kZV9ieXRlX3RhYmxlKCJkZWNGaW5hbFhvciIpCkRFQ19URDA6IEZpbmFsID0gX2RlY29kZV91MzJfdGFibGUoImRlY1RkMCIpCkRFQ19URDE6IEZpbmFsID0gX2RlY29kZV91MzJfdGFibGUoImRlY1RkMSIpCkRFQ19URDI6IEZpbmFsID0gX2RlY29kZV91MzJfdGFibGUoImRlY1RkMiIpCkRFQ19URDM6IEZpbmFsID0gX2RlY29kZV91MzJfdGFibGUoImRlY1RkMyIpCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBTdGF0aWMgV0JTSyBrZXlzIChkZXZpY2UtYm91bmQsIG5vdCBwZXItc2Vzc2lvbikKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KCldCU0tfS0VZUzogRmluYWxbZGljdFtzdHIsIHN0cl1dID0gewogICAgIm91dGVyX2VuY3J5cHRfa2V5IjogIjRkY2EwMTVkOWYwNDg4Y2RlYTQ1ZTg5MGRlM2I5YzRkMTZjOWY4MmUxMDgyZTI5NWM4MzEyZDM0ZGE3MjE0YjgwNWJkZWMzM2Q4NDczYWIwNGM4NGE1MWVlYmVlNGZkNWVmZWUyMWVkNDAzYTE1OWEwODNkYmIyODU0YzkyNzE5ZDhmMjRkZDMwMDJjZTY3NWM0YjkzMGZkNWY0MTBlYmU1NmQ5NTk0NTMyZjljMTA5YjdmMmRjNThlZWJkODNhODNjYzk0OGZkM2RjMGI2OTZhZGQ4YjA2ZDE5ZWZhN2M4YzA0ZDE3ZjYwZDE0NGQ5NDNlMjFlZjRhZGQ1YWY1NjZlZjE0MjQxZGU5YzNiYjAzY2Y5YjlkM2M1ZDA0MmNhYTFmY2RmMjIyZTAyYmE3Y2Y1NzdjYzcwMzc1ZDBiNGU3ZTMzNDAyNzhlNTZkZGVlMWExODA0NTFiM2EwNGYyNWZlMzRmMGQxZjA1ZWM0MjZiMGRlODAxZTdkNzM4MmVjZjJjM2FiN2JlOTIzYzJkNWZmMGMzM2VhYTRjNDVjNzFiMjU4MDQ1ZjY4YmQ3YWQwZjU5NGZmODY3ODU2MTFmNjdmMzBkYTc4ZGZhOWI0MjdmMDRkNjI1YTJjNjFlMmRiNjJlMWZlN2Q0IiwKICAgICJvdXRlcl9kZWNyeXB0X2tleSI6ICI3MmNhMDE2M2IyMmUyOTczNjU2YTY3YWMxYWUxNDkwYTYxMTMzODI0YTBjZDIzNWJjZmNkNjAzMmRiYTc5ZDNjYTUxYjFjNGQxYjAzMDY4NTY2ZmYwODQ2NDVkY2M5ZTZlOGEyOGIzOWM3MWU3MmRlYzNmZTQwNzQxMDlhODRmNTU2NGQzZjQzZjQ4NTRmYjYzNGJmNjMzZGFiZTIxOGE1YjczNDcwZGZmNzBiMDcxNjFiNzZjNzRkOTJiZmZhMTViY2I3ZmE0ZmM0NDhhMGZlODNiNjJjOWRkOTdmMzZkMWQxZDc2MTMwMjgwNDFiYjFkZDMyODM5N2JiZjhjOGJmNmY4MTMyMWY1ZTJkNDk4Mjc2MWEzNzViZGVkNTJhMWRlMTk4MTY5ODM5ZmFiYWQ3NzFiYzY3N2I1N2Y4MDZjMWNhMzg1ZjQzNjI3ZTlhNTA4MWM0M2Q3YzlkOWZhODZlN2U3OGNjMGE4MDUwYTI0MjBhNzZjODQyYWJiZTkzZWIzOGYyNDg3YmRmOTMwODdjZDI0MDk3YTE2NTM5ZGEyZjg2ZmViNjkzNDMyZGFmOGYwNjE4Y2JmOTdmZmVhM2E3NjJiN2I5MTA1MGY4NjM0YThkM2NlYjI1ZWE3ZDJiMzI2NGE3NzMzNyIsCiAgICAiaW5uZXJfZW5jcnlwdF9rZXkiOiAiOWZjYTAxOGY3MjcxMmIxNWUyM2MyNzVlYTVlMDZhOTJkOGI5ODQwNGNmMGJmOTYwOTU1NTk2ZmY0N2RkMmFkZjhmOWUwYzNjYTEzNjNlOGJlODhjYjZmY2VkMjExOTMzZTVjMzQ4NGMyMGM3YmMzYWUxZWI4NTQxMDI3ZmVmNGEyMGIyZjMwMmQ5MzU4MmY3ZjQzNDlmZWYwNWMxNmQzODk5NTZhZTlmMmE3YWVhMjc4ZmQ1MjMyMjI5ZTM4Y2FjYTAxN2ZmYmFmNTEzOGQyY2FkYmNhOTE3YjQ2OTRmYjI4ODJhNjQ4MDljMDk1Mzg3YjczNTM2MDhjYTNhMTc5MTNlNTg2Mzc3MDQ2NTk4Njk5NWM2ODRlYTdkYjAxZTBjMzVjNjlmZDE2OWE4ZTE0ZWM1MTIzYmViNWI4ZGFkNmUxYzUxOThmMzRlZDFjNDRkNWY5YjE1MDM1NjczZGY1OTUzZTVlNDIzNTFmNTgwNTJjMTQ4M2ZhNGNmOTNjNjQ2YTM5NjA4MTM1NWE0NmQ1YTdlMGNlMzBkNTQwNDk4MDI4MjljZDc4YzFhNzdjN2RiOGY3NGFjYjI0NGI3M2M1MTQ3ZjE2MWVlMjViZDcwMjExMmNlYzk3YzMzOWE2YjMzMTQ1MjdkMTIiLAogICAgImlubmVyX2RlY3J5cHRfa2V5IjogIjcxY2EwMTYwYjY4OWZlYmUxYzExZTA3YmM4ZjhjZWM4MWRlY2Y3MWI2YzNlMGJlMjk5YTM1MjExODg4YzJmYjE3Nzk1OGU1N2E2ZTk3MWQwYTg3NGVjYjUwOTkxNzg2ZmFmM2EzNGIxNzhmMTNhNjY4YmQxNGI4MWE4MmQzZjc5OWY2ZjBjOGJkMDAyNDA2YzhiNmZkZDU0YjNiYjMwYzBjN2QyN2M5MDZkYmE4N2RlY2RlMjg3MTdhMDg3NGFiYWNmNDE3NTU2NDZiNGEyYzA2ODU0NjE1YWIwMGFlNTMxMzZjYmVhMzMwMmIwNDc2NTllN2E0MmY3OTJhNzM2OWZjMTMwZDhmZmRjMTE0YTdhMmNmMmZhNjY5YjliMzM3OTA1ZmY1OGZlM2NjNDBiOWIxZWRmMzdlYmU1MGQzNmIzNDE2YWJiZDMyODM3ODk1YjhlYTFmMjJiOWVhYjM1ZWZkNzkxZDkxNTMyMDg2MzAyOTdiOGI5NTNhOWNhMzMyNjU4NTRjMzM5NTk5NzliOWViMWQwNDkzMjY5ODY4NTExNzBmNGI1MWQxNTFmNDNhMzBjNjI5OGE4YzAzNTAzNDc3MzM2YjIwMDBjNDk3NDYxODFjYTMwZWFiZGVkNmQzMDg4YjdmNjE1IiwKICAgICJvdXRlcl9lbmNyeXB0X2l2IjogIjkxMzM5OTkyMzk5ODM4OTkzMTMwOTMzMTM4OTIzNjkyIiwKICAgICJvdXRlcl9kZWNyeXB0X2l2IjogIjU0Y2M1NTU4YzU1MWMxNTVjNGMwNWNjNGMxNThjYTU4IiwKICAgICJpbm5lcl9lbmNyeXB0X2l2IjogImE4YmI5YWI4OTViYTk1MzYzYTgxYjE5NDlkYTY4MTg0IiwKfQoKCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCiMgUHJvdGVjdGVkIFhPUiBvcGVyYXRpb24gKG5pYmJsZS1kZWNvbXBvc2VkIGxvb2t1cCkKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KCmRlZiBfcHJvdF94b3IodGFibGU6IGJ5dGVzLCBhOiBpbnQsIGI6IGludCkgLT4gaW50OgogICAgIiIiTmliYmxlLWRlY29tcG9zZWQgWE9SIGluIHRoZSBlbmNvZGVkIGJ5dGUgZG9tYWluLiIiIgogICAgaGkgPSB0YWJsZVsoKGEgPj4gNCkgPDwgNCkgXiAoYiA+PiA0KV0gJiAweEYwCiAgICBsbyA9ICh0YWJsZVsoKGEgJiAweEYpIDw8IDQpIF4gKGIgJiAweEYpXSA+PiA0KSAmIDB4MEYKICAgIHJldHVybiBoaSB8IGxvCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBXQkMga2V5IGJsb2IgcGFyc2VyCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCgpkZWYgcGFyc2Vfd2JjX2tleShoZXhfc3RyOiBzdHIpIC0+IGRpY3Q6CiAgICAiIiJQYXJzZSBhIFdCQyBrZXkgYmxvYiBmcm9tIGhleCBzdHJpbmcuIiIiCiAgICByYXcgPSBieXRlcy5mcm9taGV4KGhleF9zdHIpCiAgICBpZiBsZW4ocmF3KSA8IDU6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihmIldCQyBrZXkgYmxvYiB0b28gc2hvcnQ6IHtsZW4ocmF3KX0gYnl0ZXMiKQoKICAgIG1vZGUgPSByYXdbMF0gXiByYXdbM10KCiAgICBrZXlfZGF0YSA9IGJ5dGVhcnJheShsZW4ocmF3KSAtIDQpCiAgICBmb3IgaSBpbiByYW5nZSg0LCBsZW4ocmF3KSk6CiAgICAgICAga2V5X2RhdGFbaSAtIDRdID0gcmF3W2ldIF4gcmF3W2kgJSAzXQoKICAgICMgRGV0ZXJtaW5lIGtleSBzaXplIGFuZCBibG9jayBzaXplIGZyb20gbW9kZQogICAgbW9kZV9rZXlfc2l6ZXMgPSB7CiAgICAgICAgMDogMHg4MCwgMTogMHg4MCwgMjogMHhDMCwgMzogMHhDMCwKICAgICAgICA0OiAweDgwLCA1OiAweDgwLCA2OiAweDQwLCA3OiAweDQwLAogICAgICAgIDg6IDB4QzAsIDk6IDB4QzAsIDB4QTogMHg4MCwgMHhCOiAweDgwLAogICAgICAgIDB4QzogMHg4MCwgMHhEOiAweDgwLCAweEU6IDB4QzAsIDB4RjogMHhDMCwKICAgICAgICAweDEwOiAweDEwMCwgMHgxMTogMHgxMDAsIDB4MTI6IDB4NDAsIDB4MTM6IDB4NDAsCiAgICAgICAgMHgxNDogMHhDMCwgMHgxNTogMHhDMCwgMHgxNjogMHg4MCwgMHgxNzogMHg4MCwKICAgIH0KICAgIGtleV9zaXplX2JpdHMgPSBtb2RlX2tleV9zaXplcy5nZXQobW9kZSkKICAgIGlmIGtleV9zaXplX2JpdHMgaXMgTm9uZToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYiVW5rbm93biBXQkMgbW9kZTogMHh7bW9kZTp4fSIpCgogICAgbnVtX3JvdW5kcyA9IChrZXlfc2l6ZV9iaXRzID4+IDUpICsgNgogICAgaXNfZGVjcnlwdCA9IG1vZGUgJiAxCiAgICBibG9ja19zaXplID0gOCBpZiBtb2RlIGluICg2LCA3LCAweDEyLCAweDEzKSBlbHNlIDE2CgogICAgcmV0dXJuIHsKICAgICAgICAia2V5X2RhdGEiOiBieXRlcyhrZXlfZGF0YSksCiAgICAgICAgImtleV9zaXplX2JpdHMiOiBrZXlfc2l6ZV9iaXRzLAogICAgICAgICJudW1fcm91bmRzIjogbnVtX3JvdW5kcywKICAgICAgICAiaXNfZGVjcnlwdCI6IGlzX2RlY3J5cHQsCiAgICAgICAgImJsb2NrX3NpemUiOiBibG9ja19zaXplLAogICAgICAgICJtb2RlIjogbW9kZSwKICAgIH0KCgojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQojIFdCQyBBRVMgYmxvY2sgZW5jcnlwdC9kZWNyeXB0ICgxNiBieXRlcykKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KCmRlZiBfd2JjX2VuY3J5cHRfYmxvY2soaW5wdXRfYmxvY2s6IGJ5dGVzLCBrZXlfZGF0YTogYnl0ZXMsIG51bV9yb3VuZHM6IGludCkgLT4gYnl0ZXM6CiAgICAiIiJXQkMgQUVTIGVuY3J5cHQgYSBzaW5nbGUgMTYtYnl0ZSBibG9jay4iIiIKICAgIHN0YXRlID0gYnl0ZWFycmF5KDE2KQogICAgdGVtcDEgPSBieXRlYXJyYXkoMTYpCiAgICB0ZW1wMiA9IGJ5dGVhcnJheSgxNikKCiAgICAjIEluaXRpYWwgQWRkUm91bmRLZXkKICAgIGZvciBpIGluIHJhbmdlKDE2KToKICAgICAgICBzdGF0ZVtpXSA9IF9wcm90X3hvcihFTkNfSU5JVF9YT1IsIGlucHV0X2Jsb2NrW2ldLCBrZXlfZGF0YVtpXSkKCiAgICAjIE1haW4gcm91bmRzCiAgICBmb3IgciBpbiByYW5nZSgxLCBudW1fcm91bmRzKToKICAgICAgICAjIFRlMCBbMCw0LDgsMTJdCiAgICAgICAgZm9yIGMgaW4gcmFuZ2UoNCk6CiAgICAgICAgICAgIHYgPSBFTkNfVEUwW3N0YXRlW2MgKiA0XV0KICAgICAgICAgICAgdGVtcDFbYyAqIDRdID0gKHYgPj4gMjQpICYgMHhGRgogICAgICAgICAgICB0ZW1wMVtjICogNCArIDFdID0gKHYgPj4gMTYpICYgMHhGRgogICAgICAgICAgICB0ZW1wMVtjICogNCArIDJdID0gKHYgPj4gOCkgJiAweEZGCiAgICAgICAgICAgIHRlbXAxW2MgKiA0ICsgM10gPSB2ICYgMHhGRgogICAgICAgICMgVGUxIFs1LDksMTMsMV0KICAgICAgICB0ZTFpID0gWzUsIDksIDEzLCAxXQogICAgICAgIGZvciBjIGluIHJhbmdlKDQpOgogICAgICAgICAgICB2ID0gRU5DX1RFMVtzdGF0ZVt0ZTFpW2NdXV0KICAgICAgICAgICAgdGVtcDJbYyAqIDRdID0gKHYgPj4gMjQpICYgMHhGRgogICAgICAgICAgICB0ZW1wMltjICogNCArIDFdID0gKHYgPj4gMTYpICYgMHhGRgogICAgICAgICAgICB0ZW1wMltjICogNCArIDJdID0gKHYgPj4gOCkgJiAweEZGCiAgICAgICAgICAgIHRlbXAyW2MgKiA0ICsgM10gPSB2ICYgMHhGRgogICAgICAgIGZvciBpIGluIHJhbmdlKDE2KToKICAgICAgICAgICAgdGVtcDFbaV0gPSBfcHJvdF94b3IoRU5DX1JPVU5EX1hPUiwgdGVtcDFbaV0sIHRlbXAyW2ldKQogICAgICAgICMgVGUyIFsxMCwxNCwyLDZdCiAgICAgICAgdGUyaSA9IFsxMCwgMTQsIDIsIDZdCiAgICAgICAgZm9yIGMgaW4gcmFuZ2UoNCk6CiAgICAgICAgICAgIHYgPSBFTkNfVEUyW3N0YXRlW3RlMmlbY11dXQogICAgICAgICAgICB0ZW1wMltjICogNF0gPSAodiA+PiAyNCkgJiAweEZGCiAgICAgICAgICAgIHRlbXAyW2MgKiA0ICsgMV0gPSAodiA+PiAxNikgJiAweEZGCiAgICAgICAgICAgIHRlbXAyW2MgKiA0ICsgMl0gPSAodiA+PiA4KSAmIDB4RkYKICAgICAgICAgICAgdGVtcDJbYyAqIDQgKyAzXSA9IHYgJiAweEZGCiAgICAgICAgZm9yIGkgaW4gcmFuZ2UoMTYpOgogICAgICAgICAgICB0ZW1wMVtpXSA9IF9wcm90X3hvcihFTkNfUk9VTkRfWE9SLCB0ZW1wMVtpXSwgdGVtcDJbaV0pCiAgICAgICAgIyBUZTMgWzE1LDMsNywxMV0KICAgICAgICB0ZTNpID0gWzE1LCAzLCA3LCAxMV0KICAgICAgICBmb3IgYyBpbiByYW5nZSg0KToKICAgICAgICAgICAgdiA9IEVOQ19URTNbc3RhdGVbdGUzaVtjXV1dCiAgICAgICAgICAgIHRlbXAyW2MgKiA0XSA9ICh2ID4+IDI0KSAmIDB4RkYKICAgICAgICAgICAgdGVtcDJbYyAqIDQgKyAxXSA9ICh2ID4+IDE2KSAmIDB4RkYKICAgICAgICAgICAgdGVtcDJbYyAqIDQgKyAyXSA9ICh2ID4+IDgpICYgMHhGRgogICAgICAgICAgICB0ZW1wMltjICogNCArIDNdID0gdiAmIDB4RkYKICAgICAgICBmb3IgaSBpbiByYW5nZSgxNik6CiAgICAgICAgICAgIHRlbXAxW2ldID0gX3Byb3RfeG9yKEVOQ19ST1VORF9YT1IsIHRlbXAxW2ldLCB0ZW1wMltpXSkKICAgICAgICAjIEFkZFJvdW5kS2V5CiAgICAgICAgcmtfb2ZmID0gciAqIDE2CiAgICAgICAgZm9yIGkgaW4gcmFuZ2UoMTYpOgogICAgICAgICAgICBzdGF0ZVtpXSA9IF9wcm90X3hvcihFTkNfUk9VTkRfWE9SLCB0ZW1wMVtpXSwga2V5X2RhdGFbcmtfb2ZmICsgaV0pCgogICAgIyBGaW5hbCByb3VuZDogUy1ib3ggKyBTaGlmdFJvd3MgKyBBZGRSb3VuZEtleQogICAgc3IgPSBbMCwgNSwgMTAsIDE1LCA0LCA5LCAxNCwgMywgOCwgMTMsIDIsIDcsIDEyLCAxLCA2LCAxMV0KICAgIGZvciBpIGluIHJhbmdlKDE2KToKICAgICAgICB0ZW1wMVtpXSA9IEVOQ19TQk9YW3N0YXRlW3NyW2ldXV0KICAgIG91dHB1dCA9IGJ5dGVhcnJheSgxNikKICAgIGZya19vZmYgPSBudW1fcm91bmRzICogMTYKICAgIGZvciBpIGluIHJhbmdlKDE2KToKICAgICAgICBvdXRwdXRbaV0gPSBfcHJvdF94b3IoRU5DX0ZJTkFMX1hPUiwgdGVtcDFbaV0sIGtleV9kYXRhW2Zya19vZmYgKyBpXSkKICAgIHJldHVybiBieXRlcyhvdXRwdXQpCgoKZGVmIF93YmNfZGVjcnlwdF9ibG9jayhpbnB1dF9ibG9jazogYnl0ZXMsIGtleV9kYXRhOiBieXRlcywgbnVtX3JvdW5kczogaW50KSAtPiBieXRlczoKICAgICIiIldCQyBBRVMgZGVjcnlwdCBhIHNpbmdsZSAxNi1ieXRlIGJsb2NrLiIiIgogICAgc3RhdGUgPSBieXRlYXJyYXkoMTYpCiAgICB0ZW1wMSA9IGJ5dGVhcnJheSgxNikKICAgIHRlbXAyID0gYnl0ZWFycmF5KDE2KQoKICAgICMgSW5pdGlhbCBBZGRSb3VuZEtleQogICAgZm9yIGkgaW4gcmFuZ2UoMTYpOgogICAgICAgIHN0YXRlW2ldID0gX3Byb3RfeG9yKERFQ19JTklUX1hPUiwgaW5wdXRfYmxvY2tbaV0sIGtleV9kYXRhW2ldKQoKICAgICMgTWFpbiByb3VuZHMKICAgIGZvciByIGluIHJhbmdlKDEsIG51bV9yb3VuZHMpOgogICAgICAgICMgVGQwIFswLDQsOCwxMl0KICAgICAgICBmb3IgYyBpbiByYW5nZSg0KToKICAgICAgICAgICAgdiA9IERFQ19URDBbc3RhdGVbYyAqIDRdXQogICAgICAgICAgICB0ZW1wMVtjICogNF0gPSAodiA+PiAyNCkgJiAweEZGCiAgICAgICAgICAgIHRlbXAxW2MgKiA0ICsgMV0gPSAodiA+PiAxNikgJiAweEZGCiAgICAgICAgICAgIHRlbXAxW2MgKiA0ICsgMl0gPSAodiA+PiA4KSAmIDB4RkYKICAgICAgICAgICAgdGVtcDFbYyAqIDQgKyAzXSA9IHYgJiAweEZGCiAgICAgICAgIyBUZDEgWzEzLDEsNSw5XSAoSW52U2hpZnRSb3dzKQogICAgICAgIHRkMWkgPSBbMTMsIDEsIDUsIDldCiAgICAgICAgZm9yIGMgaW4gcmFuZ2UoNCk6CiAgICAgICAgICAgIHYgPSBERUNfVEQxW3N0YXRlW3RkMWlbY11dXQogICAgICAgICAgICB0ZW1wMltjICogNF0gPSAodiA+PiAyNCkgJiAweEZGCiAgICAgICAgICAgIHRlbXAyW2MgKiA0ICsgMV0gPSAodiA+PiAxNikgJiAweEZGCiAgICAgICAgICAgIHRlbXAyW2MgKiA0ICsgMl0gPSAodiA+PiA4KSAmIDB4RkYKICAgICAgICAgICAgdGVtcDJbYyAqIDQgKyAzXSA9IHYgJiAweEZGCiAgICAgICAgZm9yIGkgaW4gcmFuZ2UoMTYpOgogICAgICAgICAgICB0ZW1wMVtpXSA9IF9wcm90X3hvcihERUNfUk9VTkRfWE9SLCB0ZW1wMVtpXSwgdGVtcDJbaV0pCiAgICAgICAgIyBUZDIgWzEwLDE0LDIsNl0KICAgICAgICB0ZDJpID0gWzEwLCAxNCwgMiwgNl0KICAgICAgICBmb3IgYyBpbiByYW5nZSg0KToKICAgICAgICAgICAgdiA9IERFQ19URDJbc3RhdGVbdGQyaVtjXV1dCiAgICAgICAgICAgIHRlbXAyW2MgKiA0XSA9ICh2ID4+IDI0KSAmIDB4RkYKICAgICAgICAgICAgdGVtcDJbYyAqIDQgKyAxXSA9ICh2ID4+IDE2KSAmIDB4RkYKICAgICAgICAgICAgdGVtcDJbYyAqIDQgKyAyXSA9ICh2ID4+IDgpICYgMHhGRgogICAgICAgICAgICB0ZW1wMltjICogNCArIDNdID0gdiAmIDB4RkYKICAgICAgICBmb3IgaSBpbiByYW5nZSgxNik6CiAgICAgICAgICAgIHRlbXAxW2ldID0gX3Byb3RfeG9yKERFQ19ST1VORF9YT1IsIHRlbXAxW2ldLCB0ZW1wMltpXSkKICAgICAgICAjIFRkMyBbNywxMSwxNSwzXSAoSW52U2hpZnRSb3dzKQogICAgICAgIHRkM2kgPSBbNywgMTEsIDE1LCAzXQogICAgICAgIGZvciBjIGluIHJhbmdlKDQpOgogICAgICAgICAgICB2ID0gREVDX1REM1tzdGF0ZVt0ZDNpW2NdXV0KICAgICAgICAgICAgdGVtcDJbYyAqIDRdID0gKHYgPj4gMjQpICYgMHhGRgogICAgICAgICAgICB0ZW1wMltjICogNCArIDFdID0gKHYgPj4gMTYpICYgMHhGRgogICAgICAgICAgICB0ZW1wMltjICogNCArIDJdID0gKHYgPj4gOCkgJiAweEZGCiAgICAgICAgICAgIHRlbXAyW2MgKiA0ICsgM10gPSB2ICYgMHhGRgogICAgICAgIGZvciBpIGluIHJhbmdlKDE2KToKICAgICAgICAgICAgdGVtcDFbaV0gPSBfcHJvdF94b3IoREVDX1JPVU5EX1hPUiwgdGVtcDFbaV0sIHRlbXAyW2ldKQogICAgICAgICMgQWRkUm91bmRLZXkKICAgICAgICBya19vZmYgPSByICogMTYKICAgICAgICBmb3IgaSBpbiByYW5nZSgxNik6CiAgICAgICAgICAgIHN0YXRlW2ldID0gX3Byb3RfeG9yKERFQ19ST1VORF9YT1IsIHRlbXAxW2ldLCBrZXlfZGF0YVtya19vZmYgKyBpXSkKCiAgICAjIEZpbmFsIHJvdW5kOiBpbnYgUy1ib3ggKyBJbnZTaGlmdFJvd3MgKyBBZGRSb3VuZEtleQogICAgaW52X3NyID0gWzAsIDEzLCAxMCwgNywgNCwgMSwgMTQsIDExLCA4LCA1LCAyLCAxNSwgMTIsIDksIDYsIDNdCiAgICBmb3IgaSBpbiByYW5nZSgxNik6CiAgICAgICAgdGVtcDFbaV0gPSBERUNfSU5WX1NCT1hbc3RhdGVbaW52X3NyW2ldXV0KICAgIG91dHB1dCA9IGJ5dGVhcnJheSgxNikKICAgIGZya19vZmYgPSBudW1fcm91bmRzICogMTYKICAgIGZvciBpIGluIHJhbmdlKDE2KToKICAgICAgICBvdXRwdXRbaV0gPSBfcHJvdF94b3IoREVDX0ZJTkFMX1hPUiwgdGVtcDFbaV0sIGtleV9kYXRhW2Zya19vZmYgKyBpXSkKICAgIHJldHVybiBieXRlcyhvdXRwdXQpCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBDQkMgbW9kZQojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQoKZGVmIF93YmNfZW5jcnlwdF9jYmMocGxhaW50ZXh0OiBieXRlcywga2V5X2RhdGE6IGJ5dGVzLCBudW1fcm91bmRzOiBpbnQsIGl2OiBieXRlcykgLT4gYnl0ZXM6CiAgICAiIiJXQkMgQUVTIENCQyBlbmNyeXB0LiIiIgogICAgYmxvY2tfY291bnQgPSBsZW4ocGxhaW50ZXh0KSAvLyAxNgogICAgb3V0cHV0ID0gYnl0ZWFycmF5KGxlbihwbGFpbnRleHQpKQogICAgcHJldiA9IGl2CgogICAgZm9yIGIgaW4gcmFuZ2UoYmxvY2tfY291bnQpOgogICAgICAgIGJsb2NrID0gYnl0ZWFycmF5KDE2KQogICAgICAgIGZvciBpIGluIHJhbmdlKDE2KToKICAgICAgICAgICAgYmxvY2tbaV0gPSBwbGFpbnRleHRbYiAqIDE2ICsgaV0gXiBwcmV2W2ldCiAgICAgICAgZW5jID0gX3diY19lbmNyeXB0X2Jsb2NrKGJ5dGVzKGJsb2NrKSwga2V5X2RhdGEsIG51bV9yb3VuZHMpCiAgICAgICAgb3V0cHV0W2IgKiAxNjpiICogMTYgKyAxNl0gPSBlbmMKICAgICAgICBwcmV2ID0gZW5jCgogICAgcmV0dXJuIGJ5dGVzKG91dHB1dCkKCgpkZWYgX3diY19kZWNyeXB0X2NiYyhjaXBoZXJ0ZXh0OiBieXRlcywga2V5X2RhdGE6IGJ5dGVzLCBudW1fcm91bmRzOiBpbnQsIGl2OiBieXRlcykgLT4gYnl0ZXM6CiAgICAiIiJXQkMgQUVTIENCQyBkZWNyeXB0LiIiIgogICAgYmxvY2tfY291bnQgPSBsZW4oY2lwaGVydGV4dCkgLy8gMTYKICAgIG91dHB1dCA9IGJ5dGVhcnJheShsZW4oY2lwaGVydGV4dCkpCiAgICBwcmV2ID0gaXYKCiAgICBmb3IgYiBpbiByYW5nZShibG9ja19jb3VudCk6CiAgICAgICAgYmxvY2sgPSBjaXBoZXJ0ZXh0W2IgKiAxNjpiICogMTYgKyAxNl0KICAgICAgICBkZWMgPSBfd2JjX2RlY3J5cHRfYmxvY2soYmxvY2ssIGtleV9kYXRhLCBudW1fcm91bmRzKQogICAgICAgIGZvciBpIGluIHJhbmdlKDE2KToKICAgICAgICAgICAgb3V0cHV0W2IgKiAxNiArIGldID0gZGVjW2ldIF4gcHJldltpXQogICAgICAgIHByZXYgPSBibG9jawoKICAgIHJldHVybiBieXRlcyhvdXRwdXQpCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBOaWJibGUgY29kZWMKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KCk5JQkJMRV9FTkNPREU6IEZpbmFsID0gWzB4MCwgMHg4LCAweDQsIDB4QywgMHgxLCAweDksIDB4NSwgMHhELCAweDIsIDB4QSwgMHg2LCAweEUsIDB4MywgMHhCLCAweDcsIDB4Rl0KTklCQkxFX0RFQ09ERTogRmluYWwgPSBbMHgwLCAweDQsIDB4OCwgMHhDLCAweDIsIDB4NiwgMHhBLCAweEUsIDB4MSwgMHg1LCAweDksIDB4RCwgMHgzLCAweDcsIDB4QiwgMHhGXQoKCmRlZiBfbmliYmxlX2VuY29kZShidWY6IGJ5dGVzKSAtPiBieXRlczoKICAgIG91dCA9IGJ5dGVhcnJheShsZW4oYnVmKSkKICAgIGZvciBpIGluIHJhbmdlKGxlbihidWYpKToKICAgICAgICBvdXRbaV0gPSAoTklCQkxFX0VOQ09ERVtidWZbaV0gPj4gNF0gPDwgNCkgfCBOSUJCTEVfRU5DT0RFW2J1ZltpXSAmIDB4Rl0KICAgIHJldHVybiBieXRlcyhvdXQpCgoKZGVmIF9uaWJibGVfZGVjb2RlKGJ1ZjogYnl0ZXMpIC0+IGJ5dGVzOgogICAgb3V0ID0gYnl0ZWFycmF5KGxlbihidWYpKQogICAgZm9yIGkgaW4gcmFuZ2UobGVuKGJ1ZikpOgogICAgICAgIG91dFtpXSA9IChOSUJCTEVfREVDT0RFW2J1ZltpXSA+PiA0XSA8PCA0KSB8IE5JQkJMRV9ERUNPREVbYnVmW2ldICYgMHhGXQogICAgcmV0dXJuIGJ5dGVzKG91dCkKCgojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQojIFBLQ1M3IHBhZGRpbmcKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KCmRlZiBfc3RyaXBfcGtjczcoYnVmOiBieXRlcykgLT4gYnl0ZXM6CiAgICBwYWRfdmFsID0gYnVmWy0xXQogICAgaWYgcGFkX3ZhbCA8IDEgb3IgcGFkX3ZhbCA+IDE2OgogICAgICAgIHJldHVybiBidWYKICAgIGZvciBpIGluIHJhbmdlKGxlbihidWYpIC0gcGFkX3ZhbCwgbGVuKGJ1ZikpOgogICAgICAgIGlmIGJ1ZltpXSAhPSBwYWRfdmFsOgogICAgICAgICAgICByZXR1cm4gYnVmCiAgICByZXR1cm4gYnVmWzpsZW4oYnVmKSAtIHBhZF92YWxdCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBXQkMgZG9tYWluIGhlbHBlcnMgZm9yIGVuY3J5cHQKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KCiMgIk15c3RlcnkgZW5jb2RlIjogcGVyLW5pYmJsZSBFTkNPREVbRU5DT0RFW25eOF1dCk1ZU1RFUllfRU5DT0RFOiBGaW5hbCA9IFtOSUJCTEVfRU5DT0RFW05JQkJMRV9FTkNPREVbbiBeIDhdXSBmb3IgbiBpbiByYW5nZSgxNildCgoKZGVmIF93YmNfaW5wdXRfZW5jb2RlKGJ1ZjogYnl0ZXMpIC0+IGJ5dGVzOgogICAgIiIiQ29udmVydCBwbGFpbnRleHQgdG8gV0JDIGVuY3J5cHQgaW5wdXQgZG9tYWluLiIiIgogICAgb3V0ID0gYnl0ZWFycmF5KGxlbihidWYpKQogICAgZm9yIGkgaW4gcmFuZ2UobGVuKGJ1ZikpOgogICAgICAgIG91dFtpXSA9IChNWVNURVJZX0VOQ09ERVtidWZbaV0gPj4gNF0gPDwgNCkgfCBNWVNURVJZX0VOQ09ERVtidWZbaV0gJiAweEZdCiAgICByZXR1cm4gYnl0ZXMob3V0KQoKCmRlZiBfd2JjX291dHB1dF9kZWNvZGUoYnVmOiBieXRlcykgLT4gYnl0ZXM6CiAgICAiIiJDb252ZXJ0IFdCQyBlbmNyeXB0IG91dHB1dCB0byByYXcgZW52ZWxvcGUgZG9tYWluLiIiIgogICAgb3V0ID0gYnl0ZWFycmF5KGxlbihidWYpKQogICAgZm9yIGkgaW4gcmFuZ2UobGVuKGJ1ZikpOgogICAgICAgIG91dFtpXSA9IChOSUJCTEVfRU5DT0RFW05JQkJMRV9FTkNPREVbYnVmW2ldID4+IDRdXSA8PCA0KSB8IE5JQkJMRV9FTkNPREVbTklCQkxFX0VOQ09ERVtidWZbaV0gJiAweEZdXQogICAgcmV0dXJuIGJ5dGVzKG91dCkKCgpkZWYgX2FkZF93YmNfcGtjczcoYnVmOiBieXRlcywgYmxvY2tfc2l6ZTogaW50ID0gMTYpIC0+IGJ5dGVzOgogICAgIiIiUEtDUzcgcGFkZGluZyBpbiB0aGUgV0JDIGlucHV0IGRvbWFpbiAobXlzdGVyeS1lbmNvZGVkIHBhZCB2YWx1ZXMpLiIiIgogICAgcmVtYWluZGVyID0gbGVuKGJ1ZikgJSBibG9ja19zaXplCiAgICBwYWRfbiA9IGJsb2NrX3NpemUgaWYgcmVtYWluZGVyID09IDAgZWxzZSBibG9ja19zaXplIC0gcmVtYWluZGVyCiAgICBwYWRfYnl0ZSA9IChNWVNURVJZX0VOQ09ERVtwYWRfbiA+PiA0XSA8PCA0KSB8IE1ZU1RFUllfRU5DT0RFW3BhZF9uICYgMHhGXQogICAgcmV0dXJuIGJ1ZiArIGJ5dGVzKFtwYWRfYnl0ZV0gKiBwYWRfbikKCgojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQojIFR3by1sYXllciBXQlNLIGVudmVsb3BlIGRlY3J5cHQKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KCmRlZiBkZWNyeXB0X3dic2tfZW52ZWxvcGUoCiAgICBiYXNlNjRfc3RyOiBzdHIsCiAgICBvdXRlcl9rZXlfaGV4OiBzdHIsCiAgICBpbm5lcl9rZXlfaGV4OiBzdHIsCiAgICBvdXRlcl9zZXNzaW9uX2l2X2hleDogc3RyLAopIC0+IHN0cjoKICAgICIiIkRlY3J5cHQgYSB0d28tbGF5ZXIgV0JTSyBlbnZlbG9wZS4iIiIKICAgICMgMS4gQmFzZTY0IGRlY29kZQogICAgcmF3ID0gYmFzZTY0LmI2NGRlY29kZShiYXNlNjRfc3RyKQoKICAgICMgMi4gTmliYmxlLWVuY29kZSArIDI1NiB6ZXJvIGJ5dGVzIHBhZGRpbmcKICAgIG91dGVyX2VuY29kZWQgPSBfbmliYmxlX2VuY29kZShyYXcpICsgYnl0ZXMoMjU2KQoKICAgICMgMy4gV0JDIGRlY3J5cHQgQ0JDIHdpdGggb3V0ZXIga2V5IGFuZCBzZXNzaW9uIElWCiAgICBvdXRlcl9rZXkgPSBwYXJzZV93YmNfa2V5KG91dGVyX2tleV9oZXgpCiAgICBvdXRlcl9pdiA9IGJ5dGVzLmZyb21oZXgob3V0ZXJfc2Vzc2lvbl9pdl9oZXgpCiAgICBvdXRlcl9kZWNyeXB0ZWQgPSBfd2JjX2RlY3J5cHRfY2JjKG91dGVyX2VuY29kZWQsIG91dGVyX2tleVsia2V5X2RhdGEiXSwgb3V0ZXJfa2V5WyJudW1fcm91bmRzIl0sIG91dGVyX2l2KQoKICAgICMgNC4gTmliYmxlLWRlY29kZSBjb250ZW50IHJlZ2lvbiBhbmQgc3RyaXAgUEtDUzcKICAgIG91dGVyX2NvbnRlbnQgPSBfc3RyaXBfcGtjczcoX25pYmJsZV9kZWNvZGUob3V0ZXJfZGVjcnlwdGVkWzpsZW4ocmF3KV0pKQogICAgY29udGVudF9sZW4gPSBsZW4ob3V0ZXJfY29udGVudCkKCiAgICAjIDUuIFNwbGl0OiBiYXNlNjQoaW5uZXIpIGlzIGZpcnN0IChjb250ZW50TGVuLTE2KSBieXRlcywKICAgICMgICAgaW5uZXIgc2Vzc2lvbiBJViBpcyBsYXN0IDE2IGJ5dGVzIGZyb20gcmF3IFdCQyBvdXRwdXQKICAgIGlubmVyX2Jhc2U2NCA9IG91dGVyX2NvbnRlbnRbOmNvbnRlbnRfbGVuIC0gMTZdLmRlY29kZSgibGF0aW4tMSIpCiAgICBpbm5lcl9pdiA9IG91dGVyX2RlY3J5cHRlZFtjb250ZW50X2xlbiAtIDE2OmNvbnRlbnRfbGVuXQoKICAgICMgNi4gQmFzZTY0IGRlY29kZSBpbm5lciBlbnZlbG9wZSArIG5pYmJsZS1lbmNvZGUgKyBwYWQKICAgIGlubmVyX3JhdyA9IGJhc2U2NC5iNjRkZWNvZGUoaW5uZXJfYmFzZTY0KQogICAgaW5uZXJfZW5jb2RlZCA9IF9uaWJibGVfZW5jb2RlKGlubmVyX3JhdykgKyBieXRlcygyNTYpCgogICAgIyA3LiBXQkMgZGVjcnlwdCBDQkMgd2l0aCBpbm5lciBrZXkgYW5kIHNlc3Npb24gSVYKICAgIGlubmVyX2tleSA9IHBhcnNlX3diY19rZXkoaW5uZXJfa2V5X2hleCkKICAgIGlubmVyX2RlY3J5cHRlZCA9IF93YmNfZGVjcnlwdF9jYmMoaW5uZXJfZW5jb2RlZCwgaW5uZXJfa2V5WyJrZXlfZGF0YSJdLCBpbm5lcl9rZXlbIm51bV9yb3VuZHMiXSwgaW5uZXJfaXYpCgogICAgIyA4LiBOaWJibGUtZGVjb2RlIGNvbnRlbnQgcmVnaW9uICsgc3RyaXAgUEtDUzcKICAgIGlubmVyX2NvbnRlbnQgPSBfc3RyaXBfcGtjczcoX25pYmJsZV9kZWNvZGUoaW5uZXJfZGVjcnlwdGVkWzpsZW4oaW5uZXJfcmF3KV0pKQogICAgcmV0dXJuIGlubmVyX2NvbnRlbnQuZGVjb2RlKCJ1dGYtOCIpCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBUd28tbGF5ZXIgV0JTSyBlbnZlbG9wZSBlbmNyeXB0CiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCgpkZWYgZW5jcnlwdF93YnNrX2VudmVsb3BlKAogICAgcGxhaW50ZXh0OiBzdHIsCiAgICBpbm5lcl9lbmNfa2V5X2hleDogc3RyLAogICAgaW5uZXJfZW5jX2l2X2hleDogc3RyLAogICAgb3V0ZXJfZW5jX2tleV9oZXg6IHN0ciwKICAgIG91dGVyX2VuY19pdl9oZXg6IHN0ciwKKSAtPiBzdHI6CiAgICAiIiJFbmNyeXB0IGEgdHdvLWxheWVyIFdCU0sgZW52ZWxvcGUuIiIiCiAgICAjIDEuIE15c3RlcnktZW5jb2RlIHBsYWludGV4dCBVVEYtOCBieXRlcyArIFBLQ1M3IHBhZAogICAgcGxhaW5fYnVmID0gcGxhaW50ZXh0LmVuY29kZSgidXRmLTgiKQogICAgaW5uZXJfcGFkZGVkID0gX2FkZF93YmNfcGtjczcoX3diY19pbnB1dF9lbmNvZGUocGxhaW5fYnVmKSkKCiAgICAjIDIuIFdCQyBlbmNyeXB0IENCQyB3aXRoIGlubmVyIGtleSArIElWCiAgICBpbm5lcl9rZXkgPSBwYXJzZV93YmNfa2V5KGlubmVyX2VuY19rZXlfaGV4KQogICAgaW5uZXJfaXYgPSBieXRlcy5mcm9taGV4KGlubmVyX2VuY19pdl9oZXgpCiAgICBpbm5lcl9lbmNyeXB0ZWQgPSBfd2JjX2VuY3J5cHRfY2JjKGlubmVyX3BhZGRlZCwgaW5uZXJfa2V5WyJrZXlfZGF0YSJdLCBpbm5lcl9rZXlbIm51bV9yb3VuZHMiXSwgaW5uZXJfaXYpCgogICAgIyAzLiBUcmFuc2Zvcm0gV0JDIG91dHB1dCB0byByYXcgZG9tYWluIC0+IGJhc2U2NAogICAgaW5uZXJfcmF3ID0gX3diY19vdXRwdXRfZGVjb2RlKGlubmVyX2VuY3J5cHRlZCkKICAgIGlubmVyX2I2NCA9IGJhc2U2NC5iNjRlbmNvZGUoaW5uZXJfcmF3KS5kZWNvZGUoImFzY2lpIikKCiAgICAjIDQuIEJ1aWxkIG91dGVyIGNvbnRlbnQ6IGJhc2U2NCBzdHJpbmcgKyB0cmFuc2Zvcm0oaW5uZXJFbmNJViksIHRoZW4gbXlzdGVyeS1lbmNvZGUKICAgIG91dGVyX2NvbnRlbnRfcGxhaW4gPSBpbm5lcl9iNjQuZW5jb2RlKCJsYXRpbi0xIikgKyBfd2JjX291dHB1dF9kZWNvZGUoaW5uZXJfaXYpCiAgICBvdXRlcl9teXN0ZXJ5ID0gX2FkZF93YmNfcGtjczcoX3diY19pbnB1dF9lbmNvZGUob3V0ZXJfY29udGVudF9wbGFpbikpCgogICAgIyA1LiBXQkMgZW5jcnlwdCBDQkMgd2l0aCBvdXRlciBrZXkgKyBJVgogICAgb3V0ZXJfa2V5ID0gcGFyc2Vfd2JjX2tleShvdXRlcl9lbmNfa2V5X2hleCkKICAgIG91dGVyX2l2ID0gYnl0ZXMuZnJvbWhleChvdXRlcl9lbmNfaXZfaGV4KQogICAgb3V0ZXJfZW5jcnlwdGVkID0gX3diY19lbmNyeXB0X2NiYyhvdXRlcl9teXN0ZXJ5LCBvdXRlcl9rZXlbImtleV9kYXRhIl0sIG91dGVyX2tleVsibnVtX3JvdW5kcyJdLCBvdXRlcl9pdikKCiAgICAjIDYuIFRyYW5zZm9ybSBXQkMgb3V0cHV0IHRvIHJhdyBkb21haW4gLT4gYmFzZTY0CiAgICByZXR1cm4gYmFzZTY0LmI2NGVuY29kZShfd2JjX291dHB1dF9kZWNvZGUob3V0ZXJfZW5jcnlwdGVkKSkuZGVjb2RlKCJhc2NpaSIpCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBDb252ZW5pZW5jZSB3cmFwcGVycyB1c2luZyBoYXJkY29kZWQga2V5cwojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQoKZGVmIGVuY3J5cHRfZW52ZWxvcGUocGxhaW50ZXh0OiBzdHIpIC0+IHN0cjoKICAgICIiIkVuY3J5cHQgYSBXQlNLIGVudmVsb3BlIHVzaW5nIHRoZSBkZWZhdWx0IHN0YXRpYyBrZXlzLiIiIgogICAgcmV0dXJuIGVuY3J5cHRfd2Jza19lbnZlbG9wZSgKICAgICAgICBwbGFpbnRleHQsCiAgICAgICAgV0JTS19LRVlTWyJpbm5lcl9lbmNyeXB0X2tleSJdLAogICAgICAgIFdCU0tfS0VZU1siaW5uZXJfZW5jcnlwdF9pdiJdLAogICAgICAgIFdCU0tfS0VZU1sib3V0ZXJfZW5jcnlwdF9rZXkiXSwKICAgICAgICBXQlNLX0tFWVNbIm91dGVyX2VuY3J5cHRfaXYiXSwKICAgICkKCgpkZWYgZGVjcnlwdF9lbnZlbG9wZShiYXNlNjRfc3RyOiBzdHIpIC0+IHN0cjoKICAgICIiIkRlY3J5cHQgYSBXQlNLIGVudmVsb3BlIHVzaW5nIHRoZSBkZWZhdWx0IHN0YXRpYyBrZXlzLiIiIgogICAgcmV0dXJuIGRlY3J5cHRfd2Jza19lbnZlbG9wZSgKICAgICAgICBiYXNlNjRfc3RyLAogICAgICAgIFdCU0tfS0VZU1sib3V0ZXJfZGVjcnlwdF9rZXkiXSwKICAgICAgICBXQlNLX0tFWVNbImlubmVyX2RlY3J5cHRfa2V5Il0sCiAgICAgICAgV0JTS19LRVlTWyJvdXRlcl9kZWNyeXB0X2l2Il0sCiAgICApCg==
+"""WBSK white-box AES-256 encrypt/decrypt for BYD China app.
+
+Ported from BYD-re-main/wbsk.js - two-layer WBSK envelope encryption
+used by the CN BYD app (com.byd.aeri.caranywhere).
+"""
+
+from __future__ import annotations
+
+import base64
+import struct
+from typing import Final
+
+from .wbsk_tables import WBSK_TABLES
+
+
+# ---------------------------------------------------------------------------
+# Table decoding helpers
+# ---------------------------------------------------------------------------
+
+def _decode_byte_table(name: str) -> bytes:
+    """Decode a 256-byte lookup table from Base64."""
+    b64 = WBSK_TABLES.get(name)
+    if not b64:
+        raise ValueError(f"Missing embedded WBSK table: {name}")
+    raw = base64.b64decode(b64)
+    if len(raw) != 256:
+        raise ValueError(f"WBSK table {name} has unexpected size {len(raw)} (expected 256)")
+    return raw
+
+
+def _decode_u32_table(name: str) -> list[int]:
+    """Decode a 256-entry uint32-LE lookup table from Base64."""
+    b64 = WBSK_TABLES.get(name)
+    if not b64:
+        raise ValueError(f"Missing embedded WBSK table: {name}")
+    raw = base64.b64decode(b64)
+    if len(raw) != 1024:
+        raise ValueError(f"WBSK table {name} has unexpected size {len(raw)} (expected 1024)")
+    return [struct.unpack_from("<I", raw, i * 4)[0] for i in range(256)]
+
+
+# ---------------------------------------------------------------------------
+# Static tables (loaded once at module level)
+# ---------------------------------------------------------------------------
+
+# Encrypt tables
+ENC_INIT_XOR: Final = _decode_byte_table("encInitXor")
+ENC_ROUND_XOR: Final = _decode_byte_table("encRoundXor")
+ENC_SBOX: Final = _decode_byte_table("encSbox")
+ENC_FINAL_XOR: Final = _decode_byte_table("encFinalXor")
+ENC_TE0: Final = _decode_u32_table("encTe0")
+ENC_TE1: Final = _decode_u32_table("encTe1")
+ENC_TE2: Final = _decode_u32_table("encTe2")
+ENC_TE3: Final = _decode_u32_table("encTe3")
+
+# Decrypt tables
+DEC_INIT_XOR: Final = _decode_byte_table("decInitXor")
+DEC_ROUND_XOR: Final = _decode_byte_table("decRoundXor")
+DEC_INV_SBOX: Final = _decode_byte_table("decInvSbox")
+DEC_FINAL_XOR: Final = _decode_byte_table("decFinalXor")
+DEC_TD0: Final = _decode_u32_table("decTd0")
+DEC_TD1: Final = _decode_u32_table("decTd1")
+DEC_TD2: Final = _decode_u32_table("decTd2")
+DEC_TD3: Final = _decode_u32_table("decTd3")
+
+
+# ---------------------------------------------------------------------------
+# Static WBSK keys (device-bound, not per-session)
+# ---------------------------------------------------------------------------
+
+WBSK_KEYS: Final[dict[str, str]] = {
+    "outer_encrypt_key": "4dca015d9f0488cdea45e890de3b9c4d16c9f82e1082e295c8312d34da7214b805bdec33d8473ab04c84a51eebee4fd5efee21ed403a159a083dbb2854c92719d8f24dd3002ce675c4b930fd5f410ebe56d9594532f9c109b7f2dc58eebd83a83cc948fd3dc0b696add8b06d19efa7c8c04d17f60d144d943e21ef4add5af566ef14241de9c3bb03cf9b9d3c5d042caa1fcdf222e02ba7cf577cc70375d0b4e7e3340278e56ddee1a180451b3a04f25fe34f0d1f05ec426b0de801e7d7382ecf2c3ab7be923c2d5ff0c33eaa4c45c71b258045f68bd7ad0f594ff86785611f67f30da78dfa9b427f04d625a2c61e2db62e1fe7d4",
+    "outer_decrypt_key": "72ca0163b22e2973656a67ac1ae1490a61133824a0cd235bcfcd6032dba79d3ca51b1c4d1b03068566ff084645dcc9e6e8a28b39c71e72dec3fe4074109a84f5564d3f43f4854fb634bf633dabe218a5b73470dff70b07161b76c74d92bffa15bcb7fa4fc448a0fe83b62c9dd97f36d1d1d7613028041bb1dd328397bbf8c8bf6f81321f5e2d4982761a375bded52a1de198169839fabad771bc677b57f806c1ca385f43627e9a5081c43d7c9d9fa86e7e78cc0a8050a2420a76c842abbe93eb38f2487bdf93087cd24097a16539da2f86feb693432daf8f0618cbf97ffea3a762b7b91050f8634a8d3ceb25ea7d2b3264a77337",
+    "inner_encrypt_key": "9fca018f72712b15e23c275ea5e06a92d8b98404cf0bf960955596ff47dd2adf8f9e0c3ca1363e8be88cb6fced211933e5c3484c20c7bc3ae1eb8541027fef4a20b2f302d93582f7f4349fef05c16d389956ae9f2a7aea278fd5232229e38caca017ffbaf5138d2cadbca917b4694fb2882a64809c095387b7353608ca3a17913e5863770465986995c684ea7db01e0c35c69fd169a8e14ec5123beb5b8dad6e1c5198f34ed1c44d5f9b15035673df5953e5e42351f58052c1483fa4cf93c646a396081355a46d5a7e0ce30d54049802829cd78c1a77c7db8f74acb244b73c5147f161ee25bd702112cec97c339a6b3314527d12",
+    "inner_decrypt_key": "71ca0160b689febe1c11e07bc8f8cec81decf71b6c3e0be299a35211888c2fb177958e57a6e971d0a874ecb50991786faf3a34b178f13a668bd14b81a82d3f799f6f0c8bd002406c8b6fdd54b3bb30c0c7d27c906dba87decde28717a0874abacf41755646b4a2c06854615ab00ae53136cbea3302b047659e7a42f792a7369fc130d8ffdc114a7a2cf2fa669b9b337905ff58fe3cc40b9b1edf37ebe50d36b3416abbd32837895b8ea1f22b9eab35efd791d9153208630297b8b953a9ca33265854c33959979b9eb1d049326986851170f4b51d151f43a30c6298a8c03503477336b2000c49746181ca30eabded6d3088b7f615",
+    "outer_encrypt_iv": "91339992399838993130933138923692",
+    "outer_decrypt_iv": "54cc5558c551c155c4c05cc4c158ca58",
+    "inner_encrypt_iv": "a8bb9ab895ba95363a81b1949da68184",
+}
+
+
+# ---------------------------------------------------------------------------
+# Protected XOR operation (nibble-decomposed lookup)
+# ---------------------------------------------------------------------------
+
+def _prot_xor(table: bytes, a: int, b: int) -> int:
+    """Nibble-decomposed XOR in the encoded byte domain."""
+    hi = table[((a >> 4) << 4) ^ (b >> 4)] & 0xF0
+    lo = (table[((a & 0xF) << 4) ^ (b & 0xF)] >> 4) & 0x0F
+    return hi | lo
+
+
+# ---------------------------------------------------------------------------
+# WBC key blob parser
+# ---------------------------------------------------------------------------
+
+def parse_wbc_key(hex_str: str) -> dict:
+    """Parse a WBC key blob from hex string."""
+    raw = bytes.fromhex(hex_str)
+    if len(raw) < 5:
+        raise ValueError(f"WBC key blob too short: {len(raw)} bytes")
+
+    mode = raw[0] ^ raw[3]
+
+    key_data = bytearray(len(raw) - 4)
+    for i in range(4, len(raw)):
+        key_data[i - 4] = raw[i] ^ raw[i % 3]
+
+    # Determine key size and block size from mode
+    mode_key_sizes = {
+        0: 0x80, 1: 0x80, 2: 0xC0, 3: 0xC0,
+        4: 0x80, 5: 0x80, 6: 0x40, 7: 0x40,
+        8: 0xC0, 9: 0xC0, 0xA: 0x80, 0xB: 0x80,
+        0xC: 0x80, 0xD: 0x80, 0xE: 0xC0, 0xF: 0xC0,
+        0x10: 0x100, 0x11: 0x100, 0x12: 0x40, 0x13: 0x40,
+        0x14: 0xC0, 0x15: 0xC0, 0x16: 0x80, 0x17: 0x80,
+    }
+    key_size_bits = mode_key_sizes.get(mode)
+    if key_size_bits is None:
+        raise ValueError(f"Unknown WBC mode: 0x{mode:x}")
+
+    num_rounds = (key_size_bits >> 5) + 6
+    is_decrypt = mode & 1
+    block_size = 8 if mode in (6, 7, 0x12, 0x13) else 16
+
+    return {
+        "key_data": bytes(key_data),
+        "key_size_bits": key_size_bits,
+        "num_rounds": num_rounds,
+        "is_decrypt": is_decrypt,
+        "block_size": block_size,
+        "mode": mode,
+    }
+
+
+# ---------------------------------------------------------------------------
+# WBC AES block encrypt/decrypt (16 bytes)
+# ---------------------------------------------------------------------------
+
+def _wbc_encrypt_block(input_block: bytes, key_data: bytes, num_rounds: int) -> bytes:
+    """WBC AES encrypt a single 16-byte block."""
+    state = bytearray(16)
+    temp1 = bytearray(16)
+    temp2 = bytearray(16)
+
+    # Initial AddRoundKey
+    for i in range(16):
+        state[i] = _prot_xor(ENC_INIT_XOR, input_block[i], key_data[i])
+
+    # Main rounds
+    for r in range(1, num_rounds):
+        # Te0 [0,4,8,12]
+        for c in range(4):
+            v = ENC_TE0[state[c * 4]]
+            temp1[c * 4] = (v >> 24) & 0xFF
+            temp1[c * 4 + 1] = (v >> 16) & 0xFF
+            temp1[c * 4 + 2] = (v >> 8) & 0xFF
+            temp1[c * 4 + 3] = v & 0xFF
+        # Te1 [5,9,13,1]
+        te1i = [5, 9, 13, 1]
+        for c in range(4):
+            v = ENC_TE1[state[te1i[c]]]
+            temp2[c * 4] = (v >> 24) & 0xFF
+            temp2[c * 4 + 1] = (v >> 16) & 0xFF
+            temp2[c * 4 + 2] = (v >> 8) & 0xFF
+            temp2[c * 4 + 3] = v & 0xFF
+        for i in range(16):
+            temp1[i] = _prot_xor(ENC_ROUND_XOR, temp1[i], temp2[i])
+        # Te2 [10,14,2,6]
+        te2i = [10, 14, 2, 6]
+        for c in range(4):
+            v = ENC_TE2[state[te2i[c]]]
+            temp2[c * 4] = (v >> 24) & 0xFF
+            temp2[c * 4 + 1] = (v >> 16) & 0xFF
+            temp2[c * 4 + 2] = (v >> 8) & 0xFF
+            temp2[c * 4 + 3] = v & 0xFF
+        for i in range(16):
+            temp1[i] = _prot_xor(ENC_ROUND_XOR, temp1[i], temp2[i])
+        # Te3 [15,3,7,11]
+        te3i = [15, 3, 7, 11]
+        for c in range(4):
+            v = ENC_TE3[state[te3i[c]]]
+            temp2[c * 4] = (v >> 24) & 0xFF
+            temp2[c * 4 + 1] = (v >> 16) & 0xFF
+            temp2[c * 4 + 2] = (v >> 8) & 0xFF
+            temp2[c * 4 + 3] = v & 0xFF
+        for i in range(16):
+            temp1[i] = _prot_xor(ENC_ROUND_XOR, temp1[i], temp2[i])
+        # AddRoundKey
+        rk_off = r * 16
+        for i in range(16):
+            state[i] = _prot_xor(ENC_ROUND_XOR, temp1[i], key_data[rk_off + i])
+
+    # Final round: S-box + ShiftRows + AddRoundKey
+    sr = [0, 5, 10, 15, 4, 9, 14, 3, 8, 13, 2, 7, 12, 1, 6, 11]
+    for i in range(16):
+        temp1[i] = ENC_SBOX[state[sr[i]]]
+    output = bytearray(16)
+    frk_off = num_rounds * 16
+    for i in range(16):
+        output[i] = _prot_xor(ENC_FINAL_XOR, temp1[i], key_data[frk_off + i])
+    return bytes(output)
+
+
+def _wbc_decrypt_block(input_block: bytes, key_data: bytes, num_rounds: int) -> bytes:
+    """WBC AES decrypt a single 16-byte block."""
+    state = bytearray(16)
+    temp1 = bytearray(16)
+    temp2 = bytearray(16)
+
+    # Initial AddRoundKey
+    for i in range(16):
+        state[i] = _prot_xor(DEC_INIT_XOR, input_block[i], key_data[i])
+
+    # Main rounds
+    for r in range(1, num_rounds):
+        # Td0 [0,4,8,12]
+        for c in range(4):
+            v = DEC_TD0[state[c * 4]]
+            temp1[c * 4] = (v >> 24) & 0xFF
+            temp1[c * 4 + 1] = (v >> 16) & 0xFF
+            temp1[c * 4 + 2] = (v >> 8) & 0xFF
+            temp1[c * 4 + 3] = v & 0xFF
+        # Td1 [13,1,5,9] (InvShiftRows)
+        td1i = [13, 1, 5, 9]
+        for c in range(4):
+            v = DEC_TD1[state[td1i[c]]]
+            temp2[c * 4] = (v >> 24) & 0xFF
+            temp2[c * 4 + 1] = (v >> 16) & 0xFF
+            temp2[c * 4 + 2] = (v >> 8) & 0xFF
+            temp2[c * 4 + 3] = v & 0xFF
+        for i in range(16):
+            temp1[i] = _prot_xor(DEC_ROUND_XOR, temp1[i], temp2[i])
+        # Td2 [10,14,2,6]
+        td2i = [10, 14, 2, 6]
+        for c in range(4):
+            v = DEC_TD2[state[td2i[c]]]
+            temp2[c * 4] = (v >> 24) & 0xFF
+            temp2[c * 4 + 1] = (v >> 16) & 0xFF
+            temp2[c * 4 + 2] = (v >> 8) & 0xFF
+            temp2[c * 4 + 3] = v & 0xFF
+        for i in range(16):
+            temp1[i] = _prot_xor(DEC_ROUND_XOR, temp1[i], temp2[i])
+        # Td3 [7,11,15,3] (InvShiftRows)
+        td3i = [7, 11, 15, 3]
+        for c in range(4):
+            v = DEC_TD3[state[td3i[c]]]
+            temp2[c * 4] = (v >> 24) & 0xFF
+            temp2[c * 4 + 1] = (v >> 16) & 0xFF
+            temp2[c * 4 + 2] = (v >> 8) & 0xFF
+            temp2[c * 4 + 3] = v & 0xFF
+        for i in range(16):
+            temp1[i] = _prot_xor(DEC_ROUND_XOR, temp1[i], temp2[i])
+        # AddRoundKey
+        rk_off = r * 16
+        for i in range(16):
+            state[i] = _prot_xor(DEC_ROUND_XOR, temp1[i], key_data[rk_off + i])
+
+    # Final round: inv S-box + InvShiftRows + AddRoundKey
+    inv_sr = [0, 13, 10, 7, 4, 1, 14, 11, 8, 5, 2, 15, 12, 9, 6, 3]
+    for i in range(16):
+        temp1[i] = DEC_INV_SBOX[state[inv_sr[i]]]
+    output = bytearray(16)
+    frk_off = num_rounds * 16
+    for i in range(16):
+        output[i] = _prot_xor(DEC_FINAL_XOR, temp1[i], key_data[frk_off + i])
+    return bytes(output)
+
+
+# ---------------------------------------------------------------------------
+# CBC mode
+# ---------------------------------------------------------------------------
+
+def _wbc_encrypt_cbc(plaintext: bytes, key_data: bytes, num_rounds: int, iv: bytes) -> bytes:
+    """WBC AES CBC encrypt."""
+    block_count = len(plaintext) // 16
+    output = bytearray(len(plaintext))
+    prev = iv
+
+    for b in range(block_count):
+        block = bytearray(16)
+        for i in range(16):
+            block[i] = plaintext[b * 16 + i] ^ prev[i]
+        enc = _wbc_encrypt_block(bytes(block), key_data, num_rounds)
+        output[b * 16:b * 16 + 16] = enc
+        prev = enc
+
+    return bytes(output)
+
+
+def _wbc_decrypt_cbc(ciphertext: bytes, key_data: bytes, num_rounds: int, iv: bytes) -> bytes:
+    """WBC AES CBC decrypt."""
+    block_count = len(ciphertext) // 16
+    output = bytearray(len(ciphertext))
+    prev = iv
+
+    for b in range(block_count):
+        block = ciphertext[b * 16:b * 16 + 16]
+        dec = _wbc_decrypt_block(block, key_data, num_rounds)
+        for i in range(16):
+            output[b * 16 + i] = dec[i] ^ prev[i]
+        prev = block
+
+    return bytes(output)
+
+
+# ---------------------------------------------------------------------------
+# Nibble codec
+# ---------------------------------------------------------------------------
+
+NIBBLE_ENCODE: Final = [0x0, 0x8, 0x4, 0xC, 0x1, 0x9, 0x5, 0xD, 0x2, 0xA, 0x6, 0xE, 0x3, 0xB, 0x7, 0xF]
+NIBBLE_DECODE: Final = [0x0, 0x4, 0x8, 0xC, 0x2, 0x6, 0xA, 0xE, 0x1, 0x5, 0x9, 0xD, 0x3, 0x7, 0xB, 0xF]
+
+
+def _nibble_encode(buf: bytes) -> bytes:
+    out = bytearray(len(buf))
+    for i in range(len(buf)):
+        out[i] = (NIBBLE_ENCODE[buf[i] >> 4] << 4) | NIBBLE_ENCODE[buf[i] & 0xF]
+    return bytes(out)
+
+
+def _nibble_decode(buf: bytes) -> bytes:
+    out = bytearray(len(buf))
+    for i in range(len(buf)):
+        out[i] = (NIBBLE_DECODE[buf[i] >> 4] << 4) | NIBBLE_DECODE[buf[i] & 0xF]
+    return bytes(out)
+
+
+# ---------------------------------------------------------------------------
+# PKCS7 padding
+# ---------------------------------------------------------------------------
+
+def _strip_pkcs7(buf: bytes) -> bytes:
+    pad_val = buf[-1]
+    if pad_val < 1 or pad_val > 16:
+        return buf
+    for i in range(len(buf) - pad_val, len(buf)):
+        if buf[i] != pad_val:
+            return buf
+    return buf[:len(buf) - pad_val]
+
+
+# ---------------------------------------------------------------------------
+# WBC domain helpers for encrypt
+# ---------------------------------------------------------------------------
+
+# "Mystery encode": per-nibble ENCODE[ENCODE[n^8]]
+MYSTERY_ENCODE: Final = [NIBBLE_ENCODE[NIBBLE_ENCODE[n ^ 8]] for n in range(16)]
+
+
+def _wbc_input_encode(buf: bytes) -> bytes:
+    """Convert plaintext to WBC encrypt input domain."""
+    out = bytearray(len(buf))
+    for i in range(len(buf)):
+        out[i] = (MYSTERY_ENCODE[buf[i] >> 4] << 4) | MYSTERY_ENCODE[buf[i] & 0xF]
+    return bytes(out)
+
+
+def _wbc_output_decode(buf: bytes) -> bytes:
+    """Convert WBC encrypt output to raw envelope domain."""
+    out = bytearray(len(buf))
+    for i in range(len(buf)):
+        out[i] = (NIBBLE_ENCODE[NIBBLE_ENCODE[buf[i] >> 4]] << 4) | NIBBLE_ENCODE[NIBBLE_ENCODE[buf[i] & 0xF]]
+    return bytes(out)
+
+
+def _add_wbc_pkcs7(buf: bytes, block_size: int = 16) -> bytes:
+    """PKCS7 padding in the WBC input domain (mystery-encoded pad values)."""
+    remainder = len(buf) % block_size
+    pad_n = block_size if remainder == 0 else block_size - remainder
+    pad_byte = (MYSTERY_ENCODE[pad_n >> 4] << 4) | MYSTERY_ENCODE[pad_n & 0xF]
+    return buf + bytes([pad_byte] * pad_n)
+
+
+# ---------------------------------------------------------------------------
+# Two-layer WBSK envelope decrypt
+# ---------------------------------------------------------------------------
+
+def decrypt_wbsk_envelope(
+    base64_str: str,
+    outer_key_hex: str,
+    inner_key_hex: str,
+    outer_session_iv_hex: str,
+) -> str:
+    """Decrypt a two-layer WBSK envelope."""
+    # 1. Base64 decode
+    raw = base64.b64decode(base64_str)
+
+    # 2. Nibble-encode + 256 zero bytes padding
+    outer_encoded = _nibble_encode(raw) + bytes(256)
+
+    # 3. WBC decrypt CBC with outer key and session IV
+    outer_key = parse_wbc_key(outer_key_hex)
+    outer_iv = bytes.fromhex(outer_session_iv_hex)
+    outer_decrypted = _wbc_decrypt_cbc(outer_encoded, outer_key["key_data"], outer_key["num_rounds"], outer_iv)
+
+    # 4. Nibble-decode content region and strip PKCS7
+    outer_content = _strip_pkcs7(_nibble_decode(outer_decrypted[:len(raw)]))
+    content_len = len(outer_content)
+
+    # 5. Split: base64(inner) is first (contentLen-16) bytes,
+    #    inner session IV is last 16 bytes from raw WBC output
+    inner_base64 = outer_content[:content_len - 16].decode("latin-1")
+    inner_iv = outer_decrypted[content_len - 16:content_len]
+
+    # 6. Base64 decode inner envelope + nibble-encode + pad
+    inner_raw = base64.b64decode(inner_base64)
+    inner_encoded = _nibble_encode(inner_raw) + bytes(256)
+
+    # 7. WBC decrypt CBC with inner key and session IV
+    inner_key = parse_wbc_key(inner_key_hex)
+    inner_decrypted = _wbc_decrypt_cbc(inner_encoded, inner_key["key_data"], inner_key["num_rounds"], inner_iv)
+
+    # 8. Nibble-decode content region + strip PKCS7
+    inner_content = _strip_pkcs7(_nibble_decode(inner_decrypted[:len(inner_raw)]))
+    return inner_content.decode("utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Two-layer WBSK envelope encrypt
+# ---------------------------------------------------------------------------
+
+def encrypt_wbsk_envelope(
+    plaintext: str,
+    inner_enc_key_hex: str,
+    inner_enc_iv_hex: str,
+    outer_enc_key_hex: str,
+    outer_enc_iv_hex: str,
+) -> str:
+    """Encrypt a two-layer WBSK envelope."""
+    # 1. Mystery-encode plaintext UTF-8 bytes + PKCS7 pad
+    plain_buf = plaintext.encode("utf-8")
+    inner_padded = _add_wbc_pkcs7(_wbc_input_encode(plain_buf))
+
+    # 2. WBC encrypt CBC with inner key + IV
+    inner_key = parse_wbc_key(inner_enc_key_hex)
+    inner_iv = bytes.fromhex(inner_enc_iv_hex)
+    inner_encrypted = _wbc_encrypt_cbc(inner_padded, inner_key["key_data"], inner_key["num_rounds"], inner_iv)
+
+    # 3. Transform WBC output to raw domain -> base64
+    inner_raw = _wbc_output_decode(inner_encrypted)
+    inner_b64 = base64.b64encode(inner_raw).decode("ascii")
+
+    # 4. Build outer content: base64 string + transform(innerEncIV), then mystery-encode
+    outer_content_plain = inner_b64.encode("latin-1") + _wbc_output_decode(inner_iv)
+    outer_mystery = _add_wbc_pkcs7(_wbc_input_encode(outer_content_plain))
+
+    # 5. WBC encrypt CBC with outer key + IV
+    outer_key = parse_wbc_key(outer_enc_key_hex)
+    outer_iv = bytes.fromhex(outer_enc_iv_hex)
+    outer_encrypted = _wbc_encrypt_cbc(outer_mystery, outer_key["key_data"], outer_key["num_rounds"], outer_iv)
+
+    # 6. Transform WBC output to raw domain -> base64
+    return base64.b64encode(_wbc_output_decode(outer_encrypted)).decode("ascii")
+
+
+# ---------------------------------------------------------------------------
+# Convenience wrappers using hardcoded keys
+# ---------------------------------------------------------------------------
+
+def encrypt_envelope(plaintext: str) -> str:
+    """Encrypt a WBSK envelope using the default static keys."""
+    return encrypt_wbsk_envelope(
+        plaintext,
+        WBSK_KEYS["inner_encrypt_key"],
+        WBSK_KEYS["inner_encrypt_iv"],
+        WBSK_KEYS["outer_encrypt_key"],
+        WBSK_KEYS["outer_encrypt_iv"],
+    )
+
+
+def decrypt_envelope(base64_str: str) -> str:
+    """Decrypt a WBSK envelope using the default static keys."""
+    return decrypt_wbsk_envelope(
+        base64_str,
+        WBSK_KEYS["outer_decrypt_key"],
+        WBSK_KEYS["inner_decrypt_key"],
+        WBSK_KEYS["outer_decrypt_iv"],
+    )

@@ -1,1 +1,51 @@
-IiIiRGF0YSBtb2RlbHMgZm9yIEJZRCBBUEkgcmVzcG9uc2VzLiIiIgoKZnJvbSAuLl9jb25zdGFudHMgaW1wb3J0IGNlbHNpdXNfdG9fc2NhbGUKZnJvbSAuLm1vZGVscy5fYmFzZSBpbXBvcnQgQnlkQmFzZU1vZGVsLCBCeWRFbnVtLCBCeWRUaW1lc3RhbXAsIHBhcnNlX2J5ZF90aW1lc3RhbXAKZnJvbSAuLm1vZGVscy5jaGFyZ2luZyBpbXBvcnQgQ2hhcmdpbmdTdGF0dXMKZnJvbSAuLm1vZGVscy5lbmVyZ3kgaW1wb3J0IEVuZXJneUNvbnN1bXB0aW9uCmZyb20gLi5tb2RlbHMuZ3BzIGltcG9ydCBHcHNJbmZvCmZyb20gLi5tb2RlbHMuaHZhYyBpbXBvcnQgSHZhY1N0YXR1cwpmcm9tIC4ubW9kZWxzLnJlYWx0aW1lIGltcG9ydCAoCiAgICBBaXJDaXJjdWxhdGlvbk1vZGUsCiAgICBDaGFyZ2luZ1N0YXRlLAogICAgQ29ubmVjdFN0YXRlLAogICAgRG9vck9wZW5TdGF0ZSwKICAgIExvY2tTdGF0ZSwKICAgIE9ubGluZVN0YXRlLAogICAgUG93ZXJHZWFyLAogICAgU2VhdEhlYXRWZW50U3RhdGUsCiAgICBTdGVhcmluZ1doZWVsSGVhdCwKICAgIFRpcmVQcmVzc3VyZVVuaXQsCiAgICBWZWhpY2xlUmVhbHRpbWVEYXRhLAogICAgVmVoaWNsZVN0YXRlLAogICAgV2luZG93U3RhdGUsCikKZnJvbSAuLm1vZGVscy52ZWhpY2xlIGltcG9ydCBFbXBvd2VyUmFuZ2UsIFZlaGljbGUKCl9fYWxsX18gPSBbCiAgICAiQWlyQ2lyY3VsYXRpb25Nb2RlIiwKICAgICJCeWRCYXNlTW9kZWwiLAogICAgIkJ5ZEVudW0iLAogICAgIkJ5ZFRpbWVzdGFtcCIsCiAgICAiQ2hhcmdpbmdTdGF0ZSIsCiAgICAiQ2hhcmdpbmdTdGF0dXMiLAogICAgIkNvbm5lY3RTdGF0ZSIsCiAgICAiRG9vck9wZW5TdGF0ZSIsCiAgICAiRW1wb3dlclJhbmdlIiwKICAgICJFbmVyZ3lDb25zdW1wdGlvbiIsCiAgICAiR3BzSW5mbyIsCiAgICAiSHZhY1N0YXR1cyIsCiAgICAiTG9ja1N0YXRlIiwKICAgICJPbmxpbmVTdGF0ZSIsCiAgICAiUG93ZXJHZWFyIiwKICAgICJTZWF0SGVhdFZlbnRTdGF0ZSIsCiAgICAiU3RlYXJpbmdXaGVlbEhlYXQiLAogICAgIlRpcmVQcmVzc3VyZVVuaXQiLAogICAgIlZlaGljbGUiLAogICAgIlZlaGljbGVSZWFsdGltZURhdGEiLAogICAgIlZlaGljbGVTdGF0ZSIsCiAgICAiV2luZG93U3RhdGUiLAogICAgImNlbHNpdXNfdG9fc2NhbGUiLAogICAgInBhcnNlX2J5ZF90aW1lc3RhbXAiLApdCg==
+"""Data models for BYD API responses."""
+
+from .._constants import celsius_to_scale
+from ..models._base import BydBaseModel, BydEnum, BydTimestamp, parse_byd_timestamp
+from ..models.charging import ChargingStatus
+from ..models.energy import EnergyConsumption
+from ..models.gps import GpsInfo
+from ..models.hvac import HvacStatus
+from ..models.realtime import (
+    AirCirculationMode,
+    ChargingState,
+    ConnectState,
+    DoorOpenState,
+    LockState,
+    OnlineState,
+    PowerGear,
+    SeatHeatVentState,
+    StearingWheelHeat,
+    TirePressureUnit,
+    VehicleRealtimeData,
+    VehicleState,
+    WindowState,
+)
+from ..models.vehicle import EmpowerRange, Vehicle
+
+__all__ = [
+    "AirCirculationMode",
+    "BydBaseModel",
+    "BydEnum",
+    "BydTimestamp",
+    "ChargingState",
+    "ChargingStatus",
+    "ConnectState",
+    "DoorOpenState",
+    "EmpowerRange",
+    "EnergyConsumption",
+    "GpsInfo",
+    "HvacStatus",
+    "LockState",
+    "OnlineState",
+    "PowerGear",
+    "SeatHeatVentState",
+    "StearingWheelHeat",
+    "TirePressureUnit",
+    "Vehicle",
+    "VehicleRealtimeData",
+    "VehicleState",
+    "WindowState",
+    "celsius_to_scale",
+    "parse_byd_timestamp",
+]

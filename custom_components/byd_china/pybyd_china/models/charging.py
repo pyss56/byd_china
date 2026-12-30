@@ -1,1 +1,57 @@
-IiIiQ2hhcmdpbmcgc3RhdHVzIG1vZGVsLiIiIgoKZnJvbSBfX2Z1dHVyZV9fIGltcG9ydCBhbm5vdGF0aW9ucwoKZnJvbSBjb2xsZWN0aW9ucy5hYmMgaW1wb3J0IENhbGxhYmxlCmZyb20gdHlwaW5nIGltcG9ydCBDbGFzc1ZhcgoKZnJvbSAuLm1vZGVscy5fYmFzZSBpbXBvcnQgQnlkQmFzZU1vZGVsLCBCeWRUaW1lc3RhbXAsIGlzX25lZ2F0aXZlCgoKY2xhc3MgQ2hhcmdpbmdTdGF0dXMoQnlkQmFzZU1vZGVsKToKICAgICIiIlNtYXJ0IGNoYXJnaW5nIHN0YXR1cyBmb3IgYSB2ZWhpY2xlLiIiIgoKICAgICMgQllEIHNlbmRzIHRoZSBzYW1lIHZhbHVlIHVuZGVyIGRpZmZlcmVudCBrZXlzIGRlcGVuZGluZyBvbiB0aGUgZW5kcG9pbnQuCiAgICBfS0VZX0FMSUFTRVM6IENsYXNzVmFyW2RpY3Rbc3RyLCBzdHJdXSA9IHsKICAgICAgICAiZWxlY1BlcmNlbnQiOiAic29jIiwKICAgICAgICAidGltZSI6ICJ1cGRhdGVUaW1lIiwKICAgIH0KCiAgICBfU0VOVElORUxfUlVMRVM6IENsYXNzVmFyW2RpY3Rbc3RyLCBDYWxsYWJsZVsuLi4sIGJvb2xdXV0gPSB7CiAgICAgICAgImZ1bGxfaG91ciI6IGlzX25lZ2F0aXZlLAogICAgICAgICJmdWxsX21pbnV0ZSI6IGlzX25lZ2F0aXZlLAogICAgfQoKICAgIHZpbjogc3RyID0gIiIKICAgIHNvYzogaW50IHwgTm9uZSA9IE5vbmUKICAgICIiIlN0YXRlIG9mIGNoYXJnZSAoMC0xMDAgcGVyY2VudCkuIiIiCiAgICBjaGFyZ2luZ19zdGF0ZTogaW50IHwgTm9uZSA9IE5vbmUKICAgIGNvbm5lY3Rfc3RhdGU6IGludCB8IE5vbmUgPSBOb25lCiAgICB3YWl0X3N0YXR1czogaW50IHwgTm9uZSA9IE5vbmUKICAgIGZ1bGxfaG91cjogaW50IHwgTm9uZSA9IE5vbmUKICAgIGZ1bGxfbWludXRlOiBpbnQgfCBOb25lID0gTm9uZQogICAgdXBkYXRlX3RpbWU6IEJ5ZFRpbWVzdGFtcCA9IE5vbmUKICAgICIiIkxhc3QgZGF0YSB1cGRhdGUgdGltZXN0YW1wIChwYXJzZWQgdG8gVVRDIGRhdGV0aW1lKS4iIiIKCiAgICBAcHJvcGVydHkKICAgIGRlZiBpc19jb25uZWN0ZWQoc2VsZikgLT4gYm9vbDoKICAgICAgICByZXR1cm4gc2VsZi5jb25uZWN0X3N0YXRlIGlzIG5vdCBOb25lIGFuZCBzZWxmLmNvbm5lY3Rfc3RhdGUgIT0gMAoKICAgIEBwcm9wZXJ0eQogICAgZGVmIGlzX2NoYXJnaW5nKHNlbGYpIC0+IGJvb2w6CiAgICAgICAgcmV0dXJuIHNlbGYuY2hhcmdpbmdfc3RhdGUgPT0gMQoKICAgIEBwcm9wZXJ0eQogICAgZGVmIHRpbWVfdG9fZnVsbF9hdmFpbGFibGUoc2VsZikgLT4gYm9vbDoKICAgICAgICByZXR1cm4gc2VsZi5mdWxsX2hvdXIgaXMgbm90IE5vbmUgYW5kIHNlbGYuZnVsbF9taW51dGUgaXMgbm90IE5vbmUKCiAgICBAcHJvcGVydHkKICAgIGRlZiB0aW1lX3RvX2Z1bGxfbWludXRlcyhzZWxmKSAtPiBpbnQgfCBOb25lOgogICAgICAgICIiIlRvdGFsIGVzdGltYXRlZCBtaW51dGVzIHVudGlsIGZ1bGx5IGNoYXJnZWQuCgogICAgICAgIENvbWJpbmVzIGBgZnVsbF9ob3VyYGAgYW5kIGBgZnVsbF9taW51dGVgYCBpbnRvIGEgc2luZ2xlIHZhbHVlLgogICAgICAgIFJldHVybnMgYGBOb25lYGAgd2hlbiBlaXRoZXIgY29tcG9uZW50IGlzIHVuYXZhaWxhYmxlLgogICAgICAgICIiIgogICAgICAgIGlmIHNlbGYuZnVsbF9ob3VyIGlzIE5vbmUgb3Igc2VsZi5mdWxsX21pbnV0ZSBpcyBOb25lOgogICAgICAgICAgICByZXR1cm4gTm9uZQogICAgICAgIHJldHVybiBzZWxmLmZ1bGxfaG91ciAqIDYwICsgc2VsZi5mdWxsX21pbnV0ZQo=
+"""Charging status model."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import ClassVar
+
+from ..models._base import BydBaseModel, BydTimestamp, is_negative
+
+
+class ChargingStatus(BydBaseModel):
+    """Smart charging status for a vehicle."""
+
+    # BYD sends the same value under different keys depending on the endpoint.
+    _KEY_ALIASES: ClassVar[dict[str, str]] = {
+        "elecPercent": "soc",
+        "time": "updateTime",
+    }
+
+    _SENTINEL_RULES: ClassVar[dict[str, Callable[..., bool]]] = {
+        "full_hour": is_negative,
+        "full_minute": is_negative,
+    }
+
+    vin: str = ""
+    soc: int | None = None
+    """State of charge (0-100 percent)."""
+    charging_state: int | None = None
+    connect_state: int | None = None
+    wait_status: int | None = None
+    full_hour: int | None = None
+    full_minute: int | None = None
+    update_time: BydTimestamp = None
+    """Last data update timestamp (parsed to UTC datetime)."""
+
+    @property
+    def is_connected(self) -> bool:
+        return self.connect_state is not None and self.connect_state != 0
+
+    @property
+    def is_charging(self) -> bool:
+        return self.charging_state == 1
+
+    @property
+    def time_to_full_available(self) -> bool:
+        return self.full_hour is not None and self.full_minute is not None
+
+    @property
+    def time_to_full_minutes(self) -> int | None:
+        """Total estimated minutes until fully charged.
+
+        Combines ``full_hour`` and ``full_minute`` into a single value.
+        Returns ``None`` when either component is unavailable.
+        """
+        if self.full_hour is None or self.full_minute is None:
+            return None
+        return self.full_hour * 60 + self.full_minute

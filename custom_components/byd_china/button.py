@@ -1,1 +1,112 @@
-IiIiQnV0dG9uIGVudGl0aWVzIGZvciBCWUQgVmVoaWNsZS4iIiIKCmZyb20gX19mdXR1cmVfXyBpbXBvcnQgYW5ub3RhdGlvbnMKCmltcG9ydCBsb2dnaW5nCmZyb20gZGF0YWNsYXNzZXMgaW1wb3J0IGRhdGFjbGFzcwpmcm9tIHR5cGluZyBpbXBvcnQgQW55Cgpmcm9tIGhvbWVhc3Npc3RhbnQuY29tcG9uZW50cy5idXR0b24gaW1wb3J0IEJ1dHRvbkVudGl0eSwgQnV0dG9uRW50aXR5RGVzY3JpcHRpb24KZnJvbSBob21lYXNzaXN0YW50LmNvbmZpZ19lbnRyaWVzIGltcG9ydCBDb25maWdFbnRyeQpmcm9tIGhvbWVhc3Npc3RhbnQuY29yZSBpbXBvcnQgSG9tZUFzc2lzdGFudApmcm9tIGhvbWVhc3Npc3RhbnQuaGVscGVycy5lbnRpdHlfcGxhdGZvcm0gaW1wb3J0IEFkZEVudGl0aWVzQ2FsbGJhY2sKZnJvbSAucHlieWRfY2hpbmEubW9kZWxzLnZlaGljbGUgaW1wb3J0IFZlaGljbGUKCmZyb20gLmNsaW1hdGUgaW1wb3J0IEJZRF9URU1QX09GRlNFVApmcm9tIC5jb25zdCBpbXBvcnQgQ09ORl9BQ19URU1QRVJBVFVSRSwgREVGQVVMVF9BQ19URU1QRVJBVFVSRSwgRE9NQUlOCmZyb20gLmNvb3JkaW5hdG9yIGltcG9ydCBCeWREYXRhVXBkYXRlQ29vcmRpbmF0b3IKZnJvbSAuZW50aXR5IGltcG9ydCBCeWRWZWhpY2xlRW50aXR5CgpfTE9HR0VSID0gbG9nZ2luZy5nZXRMb2dnZXIoX19uYW1lX18pCgoKQGRhdGFjbGFzcyhmcm96ZW49VHJ1ZSwga3dfb25seT1UcnVlKQpjbGFzcyBCeWRCdXR0b25EZXNjcmlwdGlvbihCdXR0b25FbnRpdHlEZXNjcmlwdGlvbik6CiAgICBjb21tYW5kX3R5cGU6IHN0ciA9ICIiCgoKQlVUVE9OX0RFU0NSSVBUSU9OUzogdHVwbGVbQnlkQnV0dG9uRGVzY3JpcHRpb24sIC4uLl0gPSAoCiAgICBCeWRCdXR0b25EZXNjcmlwdGlvbihrZXk9ImFjX29uIiwgY29tbWFuZF90eXBlPSJPUEVOQUlSIiwgaWNvbj0ibWRpOmFpci1jb25kaXRpb25lciIpLAogICAgQnlkQnV0dG9uRGVzY3JpcHRpb24oa2V5PSJhY19vZmYiLCBjb21tYW5kX3R5cGU9IkNMT1NFQUlSIiwgaWNvbj0ibWRpOmFpci1jb25kaXRpb25lci1vZmYiKSwKICAgIEJ5ZEJ1dHRvbkRlc2NyaXB0aW9uKGtleT0iZG9vcl91bmxvY2siLCBjb21tYW5kX3R5cGU9Ik9QRU5ET09SIiwgaWNvbj0ibWRpOmxvY2stb3BlbiIpLAogICAgQnlkQnV0dG9uRGVzY3JpcHRpb24oa2V5PSJkb29yX2xvY2siLCBjb21tYW5kX3R5cGU9IkxPQ0tET09SIiwgaWNvbj0ibWRpOmxvY2siKSwKICAgIEJ5ZEJ1dHRvbkRlc2NyaXB0aW9uKGtleT0ib3Blbl90cnVuayIsIGNvbW1hbmRfdHlwZT0iT1BFTlRSVU5LIiwgaWNvbj0ibWRpOmNhci1iYWNrIiksCiAgICBCeWRCdXR0b25EZXNjcmlwdGlvbihrZXk9IndpbmRvd19jbG9zZSIsIGNvbW1hbmRfdHlwZT0iQ0xPU0VXSU5ET1ciLCBpY29uPSJtZGk6Y2FyLWRvb3IiKSwKICAgIEJ5ZEJ1dHRvbkRlc2NyaXB0aW9uKGtleT0iZmluZF9jYXIiLCBjb21tYW5kX3R5cGU9IkZJTkRDQVIiLCBpY29uPSJtZGk6Y2FyIiksCiAgICBCeWRCdXR0b25EZXNjcmlwdGlvbihrZXk9ImZsYXNoX2xpZ2h0cyIsIGNvbW1hbmRfdHlwZT0iRkxBU0hMSUdIVE5PV0hJU1RMRSIsIGljb249Im1kaTpjYXItbGlnaHQtaGlnaCIpLAopCgoKYXN5bmMgZGVmIGFzeW5jX3NldHVwX2VudHJ5KAogICAgaGFzczogSG9tZUFzc2lzdGFudCwKICAgIGVudHJ5OiBDb25maWdFbnRyeSwKICAgIGFzeW5jX2FkZF9lbnRpdGllczogQWRkRW50aXRpZXNDYWxsYmFjaywKKSAtPiBOb25lOgogICAgZGF0YSA9IGhhc3MuZGF0YVtET01BSU5dW2VudHJ5LmVudHJ5X2lkXQogICAgY29vcmRpbmF0b3JzOiBkaWN0W3N0ciwgQnlkRGF0YVVwZGF0ZUNvb3JkaW5hdG9yXSA9IGRhdGFbImNvb3JkaW5hdG9ycyJdCgogICAgZW50aXRpZXM6IGxpc3RbQnV0dG9uRW50aXR5XSA9IFtdCiAgICBmb3IgdmluLCBjb29yZGluYXRvciBpbiBjb29yZGluYXRvcnMuaXRlbXMoKToKICAgICAgICB2ZWhpY2xlID0gY29vcmRpbmF0b3IudmVoaWNsZQogICAgICAgIGZvciBkZXNjcmlwdGlvbiBpbiBCVVRUT05fREVTQ1JJUFRJT05TOgogICAgICAgICAgICBlbnRpdGllcy5hcHBlbmQoQnlkQnV0dG9uKGVudHJ5LCBjb29yZGluYXRvciwgdmluLCB2ZWhpY2xlLCBkZXNjcmlwdGlvbikpCgogICAgYXN5bmNfYWRkX2VudGl0aWVzKGVudGl0aWVzKQoKCmNsYXNzIEJ5ZEJ1dHRvbihCeWRWZWhpY2xlRW50aXR5LCBCdXR0b25FbnRpdHkpOgogICAgX2F0dHJfaGFzX2VudGl0eV9uYW1lID0gVHJ1ZQogICAgZW50aXR5X2Rlc2NyaXB0aW9uOiBCeWRCdXR0b25EZXNjcmlwdGlvbgoKICAgIGRlZiBfX2luaXRfXygKICAgICAgICBzZWxmLAogICAgICAgIGVudHJ5OiBDb25maWdFbnRyeSwKICAgICAgICBjb29yZGluYXRvcjogQnlkRGF0YVVwZGF0ZUNvb3JkaW5hdG9yLAogICAgICAgIHZpbjogc3RyLAogICAgICAgIHZlaGljbGU6IFZlaGljbGUsCiAgICAgICAgZGVzY3JpcHRpb246IEJ5ZEJ1dHRvbkRlc2NyaXB0aW9uLAogICAgKSAtPiBOb25lOgogICAgICAgIHNlbGYuX2VudHJ5ID0gZW50cnkKICAgICAgICBzZWxmLmVudGl0eV9kZXNjcmlwdGlvbiA9IGRlc2NyaXB0aW9uCiAgICAgICAgc2VsZi5fYXR0cl90cmFuc2xhdGlvbl9rZXkgPSBkZXNjcmlwdGlvbi5rZXkKICAgICAgICBzZWxmLl92aW4gPSB2aW4KICAgICAgICBzZWxmLl92ZWhpY2xlID0gdmVoaWNsZQogICAgICAgIHNlbGYuX2F0dHJfdW5pcXVlX2lkID0gZiJ7dmlufV9idXR0b25fe2Rlc2NyaXB0aW9uLmtleX0iCiAgICAgICAgc3VwZXIoKS5fX2luaXRfXyhjb29yZGluYXRvcikKCiAgICBhc3luYyBkZWYgYXN5bmNfcHJlc3Moc2VsZikgLT4gTm9uZToKICAgICAgICB0cnk6CiAgICAgICAgICAgICMgZXhlY3V0ZV9jb250cm9sIGludGVybmFsbHkgcG9sbHMgcmVtb3RlQ29udHJvbFJlc3VsdCB1bnRpbCB0aGUKICAgICAgICAgICAgIyBjbG91ZCBjb25maXJtcyB0aGUgY29tbWFuZDsgbm8gZm9sbG93LXVwIHN0YXRlIHJlZnJlc2ggaGVyZS4KICAgICAgICAgICAgY29tbWFuZF90eXBlID0gc2VsZi5lbnRpdHlfZGVzY3JpcHRpb24uY29tbWFuZF90eXBlCiAgICAgICAgICAgIGlmIGNvbW1hbmRfdHlwZSA9PSAiT1BFTkFJUiI6CiAgICAgICAgICAgICAgICAjIFNlbmQgdGhlIHBlcnNpc3RlZCBkZWZhdWx0IHRlbXBlcmF0dXJlIHNvIHRoZSBjYXIgZG9lc24ndAogICAgICAgICAgICAgICAgIyBrZWVwIGl0cyBsYXN0LXNldCB2YWx1ZS4KICAgICAgICAgICAgICAgIHBhcmFtcyA9IHNlbGYuX2J1aWxkX2FjX29uX3BhcmFtcygpCiAgICAgICAgICAgICAgICBhd2FpdCBzZWxmLmNvb3JkaW5hdG9yLmV4ZWN1dGVfY29udHJvbChjb21tYW5kX3R5cGUsIHBhcmFtcykKICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgIGF3YWl0IHNlbGYuY29vcmRpbmF0b3IuZXhlY3V0ZV9jb250cm9sKGNvbW1hbmRfdHlwZSkKICAgICAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGV4YzoKICAgICAgICAgICAgX0xPR0dFUi5lcnJvcigiQnV0dG9uIGNvbW1hbmQgJXMgZmFpbGVkOiAlcyIsIHNlbGYuZW50aXR5X2Rlc2NyaXB0aW9uLmNvbW1hbmRfdHlwZSwgZXhjKQogICAgICAgICAgICByYWlzZQoKICAgIGRlZiBfYnVpbGRfYWNfb25fcGFyYW1zKHNlbGYpIC0+IGRpY3Rbc3RyLCBBbnldOgogICAgICAgICIiIkJ1aWxkIE9QRU5BSVIgcGFyYW1zIHVzaW5nIHRoZSBwZXJzaXN0ZWQgZGVmYXVsdCB0ZW1wZXJhdHVyZS4iIiIKICAgICAgICB0ZW1wcyA9IHNlbGYuX2VudHJ5Lm9wdGlvbnMuZ2V0KENPTkZfQUNfVEVNUEVSQVRVUkUsIHt9KQogICAgICAgIGlmIGlzaW5zdGFuY2UodGVtcHMsIGRpY3QpOgogICAgICAgICAgICB2YWx1ZSA9IHRlbXBzLmdldChzZWxmLl92aW4pCiAgICAgICAgZWxzZToKICAgICAgICAgICAgdmFsdWUgPSB0ZW1wcwogICAgICAgIHRyeToKICAgICAgICAgICAgdGVtcCA9IGZsb2F0KHZhbHVlKQogICAgICAgIGV4Y2VwdCAoVHlwZUVycm9yLCBWYWx1ZUVycm9yKToKICAgICAgICAgICAgdGVtcCA9IERFRkFVTFRfQUNfVEVNUEVSQVRVUkUKICAgICAgICBieWRfdGVtcCA9IGludCh0ZW1wKSAtIEJZRF9URU1QX09GRlNFVAogICAgICAgIHJldHVybiB7CiAgICAgICAgICAgICJjeWNsZU1vZGUiOiAyLAogICAgICAgICAgICAicmVtb3RlTW9kZSI6IDQsCiAgICAgICAgICAgICJ3aW5kTGV2ZWwiOiAwLAogICAgICAgICAgICAidGltZVNwYW4iOiAxLAogICAgICAgICAgICAibWFpblNldHRpbmdUZW1wIjogYnlkX3RlbXAsCiAgICAgICAgICAgICJjb3BpbG90U2V0dGluZ1RlbXAiOiBieWRfdGVtcCwKICAgICAgICB9Cg==
+"""Button entities for BYD Vehicle."""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from typing import Any
+
+from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from .pybyd_china.models.vehicle import Vehicle
+
+from .climate import BYD_TEMP_OFFSET
+from .const import CONF_AC_TEMPERATURE, DEFAULT_AC_TEMPERATURE, DOMAIN
+from .coordinator import BydDataUpdateCoordinator
+from .entity import BydVehicleEntity
+
+_LOGGER = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True, kw_only=True)
+class BydButtonDescription(ButtonEntityDescription):
+    command_type: str = ""
+
+
+BUTTON_DESCRIPTIONS: tuple[BydButtonDescription, ...] = (
+    BydButtonDescription(key="ac_on", command_type="OPENAIR", icon="mdi:air-conditioner"),
+    BydButtonDescription(key="ac_off", command_type="CLOSEAIR", icon="mdi:air-conditioner-off"),
+    BydButtonDescription(key="door_unlock", command_type="OPENDOOR", icon="mdi:lock-open"),
+    BydButtonDescription(key="door_lock", command_type="LOCKDOOR", icon="mdi:lock"),
+    BydButtonDescription(key="open_trunk", command_type="OPENTRUNK", icon="mdi:car-back"),
+    BydButtonDescription(key="window_close", command_type="CLOSEWINDOW", icon="mdi:car-door"),
+    BydButtonDescription(key="find_car", command_type="FINDCAR", icon="mdi:car"),
+    BydButtonDescription(key="flash_lights", command_type="FLASHLIGHTNOWHISTLE", icon="mdi:car-light-high"),
+)
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    data = hass.data[DOMAIN][entry.entry_id]
+    coordinators: dict[str, BydDataUpdateCoordinator] = data["coordinators"]
+
+    entities: list[ButtonEntity] = []
+    for vin, coordinator in coordinators.items():
+        vehicle = coordinator.vehicle
+        for description in BUTTON_DESCRIPTIONS:
+            entities.append(BydButton(entry, coordinator, vin, vehicle, description))
+
+    async_add_entities(entities)
+
+
+class BydButton(BydVehicleEntity, ButtonEntity):
+    _attr_has_entity_name = True
+    entity_description: BydButtonDescription
+
+    def __init__(
+        self,
+        entry: ConfigEntry,
+        coordinator: BydDataUpdateCoordinator,
+        vin: str,
+        vehicle: Vehicle,
+        description: BydButtonDescription,
+    ) -> None:
+        self._entry = entry
+        self.entity_description = description
+        self._attr_translation_key = description.key
+        self._vin = vin
+        self._vehicle = vehicle
+        self._attr_unique_id = f"{vin}_button_{description.key}"
+        super().__init__(coordinator)
+
+    async def async_press(self) -> None:
+        try:
+            # execute_control internally polls remoteControlResult until the
+            # cloud confirms the command; no follow-up state refresh here.
+            command_type = self.entity_description.command_type
+            if command_type == "OPENAIR":
+                # Send the persisted default temperature so the car doesn't
+                # keep its last-set value.
+                params = self._build_ac_on_params()
+                await self.coordinator.execute_control(command_type, params)
+            else:
+                await self.coordinator.execute_control(command_type)
+        except Exception as exc:
+            _LOGGER.error("Button command %s failed: %s", self.entity_description.command_type, exc)
+            raise
+
+    def _build_ac_on_params(self) -> dict[str, Any]:
+        """Build OPENAIR params using the persisted default temperature."""
+        temps = self._entry.options.get(CONF_AC_TEMPERATURE, {})
+        if isinstance(temps, dict):
+            value = temps.get(self._vin)
+        else:
+            value = temps
+        try:
+            temp = float(value)
+        except (TypeError, ValueError):
+            temp = DEFAULT_AC_TEMPERATURE
+        byd_temp = int(temp) - BYD_TEMP_OFFSET
+        return {
+            "cycleMode": 2,
+            "remoteMode": 4,
+            "windLevel": 0,
+            "timeSpan": 1,
+            "mainSettingTemp": byd_temp,
+            "copilotSettingTemp": byd_temp,
+        }

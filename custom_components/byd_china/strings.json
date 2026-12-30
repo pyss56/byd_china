@@ -1,1 +1,152 @@
-ewogICJzZXJ2aWNlcyI6IHsKICAgICJmZXRjaF9yZWFsdGltZSI6IHsKICAgICAgIm5hbWUiOiAiRmV0Y2ggdGVsZW1ldHJ5IGRhdGEiLAogICAgICAiZGVzY3JpcHRpb24iOiAiRm9yY2UtZmV0Y2ggdGhlIGxhdGVzdCB2ZWhpY2xlIHRlbGVtZXRyeSBmcm9tIHRoZSBCWUQgY2xvdWQuIiwKICAgICAgImZpZWxkcyI6IHsKICAgICAgICAiZGV2aWNlX2lkIjogewogICAgICAgICAgIm5hbWUiOiAiRGV2aWNlIiwKICAgICAgICAgICJkZXNjcmlwdGlvbiI6ICJUaGUgQllEIHZlaGljbGUgZGV2aWNlIHRvIGZldGNoIGRhdGEgZm9yLiIKICAgICAgICB9CiAgICAgIH0KICAgIH0sCiAgICAiZmV0Y2hfZ3BzIjogewogICAgICAibmFtZSI6ICJGZXRjaCBHUFMgZGF0YSIsCiAgICAgICJkZXNjcmlwdGlvbiI6ICJGb3JjZS1mZXRjaCB0aGUgbGF0ZXN0IEdQUyBsb2NhdGlvbiBmcm9tIHRoZSBCWUQgY2xvdWQuIiwKICAgICAgImZpZWxkcyI6IHsKICAgICAgICAiZGV2aWNlX2lkIjogewogICAgICAgICAgIm5hbWUiOiAiRGV2aWNlIiwKICAgICAgICAgICJkZXNjcmlwdGlvbiI6ICJUaGUgQllEIHZlaGljbGUgZGV2aWNlIHRvIGZldGNoIGRhdGEgZm9yLiIKICAgICAgICB9CiAgICAgIH0KICAgIH0KICB9LAogICJjb25maWciOiB7CiAgICAic3RlcCI6IHsKICAgICAgInVzZXIiOiB7CiAgICAgICAgInRpdGxlIjogIkNvbm5lY3QgdG8gQllEIChDaGluYSkiLAogICAgICAgICJkZXNjcmlwdGlvbiI6ICJTZXQgdXAgeW91ciBCWUQgYWNjb3VudC4iLAogICAgICAgICJkYXRhIjogewogICAgICAgICAgInVzZXJuYW1lIjogIlBob25lIG51bWJlciIsCiAgICAgICAgICAicGFzc3dvcmQiOiAiUGFzc3dvcmQiLAogICAgICAgICAgInRhcmdldF9icmFuZCI6ICJCcmFuZCIsCiAgICAgICAgICAiY29udHJvbF9waW4iOiAi5pON5L2c5a+G56CBIiwKICAgICAgICAgICJkZWJ1Z19kdW1wcyI6ICJEZWJ1ZyBkdW1wIEFQSSByZXNwb25zZXMiCiAgICAgICAgfQogICAgICB9LAogICAgICAicmVjb25maWd1cmUiOiB7CiAgICAgICAgInRpdGxlIjogIlJlY29uZmlndXJlIEJZRCBDaGluYSIsCiAgICAgICAgImRlc2NyaXB0aW9uIjogIlVwZGF0ZSB5b3VyIGFjY291bnQgY3JlZGVudGlhbHMuIiwKICAgICAgICAiZGF0YSI6IHsKICAgICAgICAgICJ1c2VybmFtZSI6ICJQaG9uZSBudW1iZXIiLAogICAgICAgICAgInBhc3N3b3JkIjogIlBhc3N3b3JkIiwKICAgICAgICAgICJ0YXJnZXRfYnJhbmQiOiAiQnJhbmQiLAogICAgICAgICAgImNvbnRyb2xfcGluIjogIuaTjeS9nOWvhueggSIsCiAgICAgICAgICAiZGVidWdfZHVtcHMiOiAiRGVidWcgZHVtcCBBUEkgcmVzcG9uc2VzIgogICAgICAgIH0KICAgICAgfQogICAgfSwKICAgICJlcnJvciI6IHsKICAgICAgImNhbm5vdF9jb25uZWN0IjogIkZhaWxlZCB0byBjb25uZWN0IHRvIEJZRCBzZXJ2ZXIuIENoZWNrIHlvdXIgbmV0d29yayBjb25uZWN0aW9uLiIsCiAgICAgICJpbnZhbGlkX2F1dGgiOiAiSW52YWxpZCBwaG9uZSBudW1iZXIgb3IgcGFzc3dvcmQiLAogICAgICAiYWNjb3VudF9sb2NrZWQiOiAiQWNjb3VudCBpcyBsb2NrZWQuIFBsZWFzZSB0cnkgYWdhaW4gbGF0ZXIgb3IgY29udGFjdCBCWUQgc3VwcG9ydC4iLAogICAgICAiZGVjcnlwdGlvbl9lcnJvciI6ICJTZXJ2ZXIgcmVzcG9uc2UgZGVjcnlwdGlvbiBmYWlsZWQuIFRoZSBpbnRlZ3JhdGlvbiBtYXkgbmVlZCB1cGRhdGluZy4iLAogICAgICAiaW52YWxpZF9waW5fZm9ybWF0IjogIkNvbnRyb2wgUElOIG11c3QgYmUgYSA2LWRpZ2l0IG51bWJlciIsCiAgICAgICJ1bmtub3duIjogIlVuZXhwZWN0ZWQgZXJyb3IiCiAgICB9LAogICAgImFib3J0IjogewogICAgICAiYWxyZWFkeV9jb25maWd1cmVkIjogIlRoaXMgYWNjb3VudCBpcyBhbHJlYWR5IGNvbmZpZ3VyZWQiLAogICAgICAid3JvbmdfYWNjb3VudCI6ICJUaGUgYWNjb3VudCBkb2VzIG5vdCBtYXRjaCB0aGUgb25lIGJlaW5nIHJlYXV0aGVudGljYXRlZCIsCiAgICAgICJyZWF1dGhfc3VjY2Vzc2Z1bCI6ICJSZWF1dGhlbnRpY2F0aW9uIHdhcyBzdWNjZXNzZnVsIiwKICAgICAgInJlY29uZmlndXJlX3N1Y2Nlc3NmdWwiOiAiUmVjb25maWd1cmF0aW9uIHdhcyBzdWNjZXNzZnVsIgogICAgfQogIH0sCiAgImVudGl0eSI6IHsKICAgICJidXR0b24iOiB7CiAgICAgICJkb29yX3VubG9jayI6IHsgIm5hbWUiOiAiRG9vciB1bmxvY2siIH0sCiAgICAgICJkb29yX2xvY2siOiB7ICJuYW1lIjogIkRvb3IgbG9jayIgfSwKICAgICAgIm9wZW5fdHJ1bmsiOiB7ICJuYW1lIjogIk9wZW4gdHJ1bmsiIH0sCiAgICAgICJ3aW5kb3dfY2xvc2UiOiB7ICJuYW1lIjogIkNsb3NlIHdpbmRvd3MiIH0sCiAgICAgICJmaW5kX2NhciI6IHsgIm5hbWUiOiAiRmluZCBjYXIiIH0sCiAgICAgICJmbGFzaF9saWdodHMiOiB7ICJuYW1lIjogIkZsYXNoIGxpZ2h0cyIgfSwKICAgICAgInN0b3BfZW5naW5lIjogeyAibmFtZSI6ICJTdG9wIGVuZ2luZSIgfQogICAgfSwKICAgICJjbGltYXRlIjogewogICAgICAiYnlkX2NsaW1hdGUiOiB7ICJuYW1lIjogIkEvQyIgfQogICAgfSwKICAgICJudW1iZXIiOiB7CiAgICAgICJyZWFsdGltZV9wb2xsX2ludGVydmFsIjogeyAibmFtZSI6ICJUZWxlbWV0cnkgcG9sbCBpbnRlcnZhbCAoYWxsIHZlaGljbGVzKSIgfSwKICAgICAgImdwc19wb2xsX2ludGVydmFsIjogeyAibmFtZSI6ICJHUFMgcG9sbCBpbnRlcnZhbCAoYWxsIHZlaGljbGVzKSIgfSwKICAgICAgImFjX3RlbXBlcmF0dXJlIjogeyAibmFtZSI6ICJEZWZhdWx0IEEvQyB0ZW1wZXJhdHVyZSIgfQogICAgfSwKICAgICJzZW5zb3IiOiB7CiAgICAgICJ2aW4iOiB7ICJuYW1lIjogIlZJTiIgfSwKICAgICAgImNoYW5uZWwiOiB7ICJuYW1lIjogIkJyYW5kIGNoYW5uZWwiIH0sCiAgICAgICJjX2Nhcl90eXBlIjogeyAibmFtZSI6ICJDYXIgdHlwZSIgfSwKICAgICAgImF1dG9fcGxhdGUiOiB7ICJuYW1lIjogIkxpY2Vuc2UgcGxhdGUiIH0sCiAgICAgICJhdXRvX291dF9jb2xvciI6IHsgIm5hbWUiOiAiRXh0ZXJpb3IgY29sb3IiIH0sCiAgICAgICJ2ZWhpY2xlX2ltYWdlIjogeyAibmFtZSI6ICJWZWhpY2xlIGltYWdlIiB9LAogICAgICAicG93ZXJfYmF0dGVyeSI6IHsgIm5hbWUiOiAiUG93ZXIgYmF0dGVyeSBzdGF0dXMiIH0sCiAgICAgICJjaGFyZ2luZ19zeXN0ZW0iOiB7ICJuYW1lIjogIkNoYXJnaW5nIHN5c3RlbSIgfSwKICAgICAgInNycyI6IHsgIm5hbWUiOiAiU1JTIiB9LAogICAgICAiZXNwIjogeyAibmFtZSI6ICJFU1AiIH0sCiAgICAgICJicmFraW5nX3N5c3RlbSI6IHsgIm5hbWUiOiAiQnJha2luZyBzeXN0ZW0iIH0sCiAgICAgICJhYnNfd2FybmluZyI6IHsgIm5hbWUiOiAiQUJTIHdhcm5pbmciIH0sCiAgICAgICJzdGVlcmluZ19zeXN0ZW0iOiB7ICJuYW1lIjogIlN0ZWVyaW5nIHN5c3RlbSIgfSwKICAgICAgInBvd2VyX3N5c3RlbSI6IHsgIm5hbWUiOiAiUG93ZXIgc3lzdGVtIiB9LAogICAgICAib2lsX3ByZXNzdXJlX3N5c3RlbSI6IHsgIm5hbWUiOiAiT2lsIHByZXNzdXJlIHN5c3RlbSIgfSwKICAgICAgImVuZ2luZV9zdGF0dXMiOiB7ICJuYW1lIjogIkVuZ2luZSBzdGF0dXMiIH0sCiAgICAgICJlY3QiOiB7ICJuYW1lIjogIkVDVCIgfSwKICAgICAgInRpcmVwcmVzc3VyZV9zeXN0ZW0iOiB7ICJuYW1lIjogIlRpcmUgcHJlc3N1cmUgc3lzdGVtIiB9LAogICAgICAic21hbGxfdWlfc21hcnRfY2hhcmdlX3RpcHMiOiB7ICJuYW1lIjogIkNoYXJnaW5nIHN0YXRlIiB9LAogICAgICAiY2hhcmdpbmdfcG93ZXIiOiB7ICJuYW1lIjogIkNoYXJnaW5nIHBvd2VyIiB9LAogICAgICAicmVtYWluaW5nX2hvdXJzIjogeyAibmFtZSI6ICJDaGFyZ2UgcmVtYWluaW5nIGhvdXJzIiB9LAogICAgICAicmVtYWluaW5nX21pbnV0ZXMiOiB7ICJuYW1lIjogIkNoYXJnZSByZW1haW5pbmcgbWludXRlcyIgfSwKICAgICAgImVsZWNfcGVyY2VudCI6IHsgIm5hbWUiOiAiQmF0dGVyeSBsZXZlbCIgfSwKICAgICAgImV2X2VuZHVyYW5jZSI6IHsgIm5hbWUiOiAiRVYgcmFuZ2UiIH0sCiAgICAgICJvaWxfcGVyY2VudCI6IHsgIm5hbWUiOiAiRnVlbCBsZXZlbCIgfSwKICAgICAgIm9pbF9lbmR1cmFuY2UiOiB7ICJuYW1lIjogIkZ1ZWwgcmFuZ2UiIH0sCiAgICAgICJoZXZfbWlsZWFnZSI6IHsgIm5hbWUiOiAiSEVWIG1pbGVhZ2UiIH0sCiAgICAgICJ0b3RhbF9taWxlYWdlIjogeyAibmFtZSI6ICJPZG9tZXRlciIgfSwKICAgICAgInJlY2VudF81MGttX2F2Z19jb25zdW1wdGlvbl9jb21iaW5lZCI6IHsgIm5hbWUiOiAiUmVjZW50IDUwa20gYXZnIGNvbnN1bXB0aW9uIC0gY29tYmluZWQiIH0sCiAgICAgICJyZWNlbnRfNTBrbV9hdmdfY29uc3VtcHRpb25fZWxlY3RyaWMiOiB7ICJuYW1lIjogIlJlY2VudCA1MGttIGF2ZyBjb25zdW1wdGlvbiAtIGVsZWN0cmljIiB9LAogICAgICAicmVjZW50XzUwa21fYXZnX2NvbnN1bXB0aW9uX2Z1ZWwiOiB7ICJuYW1lIjogIlJlY2VudCA1MGttIGF2ZyBjb25zdW1wdGlvbiAtIGZ1ZWwiIH0sCiAgICAgICJjdW11bGF0aXZlX2F2Z19jb25zdW1wdGlvbl9jb21iaW5lZCI6IHsgIm5hbWUiOiAiQ3VtdWxhdGl2ZSBhdmcgY29uc3VtcHRpb24gLSBjb21iaW5lZCIgfSwKICAgICAgImN1bXVsYXRpdmVfYXZnX2NvbnN1bXB0aW9uX2Z1ZWwiOiB7ICJuYW1lIjogIkN1bXVsYXRpdmUgYXZnIGNvbnN1bXB0aW9uIC0gZnVlbCIgfSwKICAgICAgImN1bXVsYXRpdmVfYXZnX2NvbnN1bXB0aW9uX2VsZWN0cmljIjogeyAibmFtZSI6ICJDdW11bGF0aXZlIGF2ZyBjb25zdW1wdGlvbiAtIGVsZWN0cmljIiB9LAogICAgICAibGVmdF9mcm9udF90aXJlX3ByZXNzdXJlIjogeyAibmFtZSI6ICJGcm9udCBsZWZ0IHRpcmUgcHJlc3N1cmUiIH0sCiAgICAgICJyaWdodF9mcm9udF90aXJlX3ByZXNzdXJlIjogeyAibmFtZSI6ICJGcm9udCByaWdodCB0aXJlIHByZXNzdXJlIiB9LAogICAgICAibGVmdF9yZWFyX3RpcmVfcHJlc3N1cmUiOiB7ICJuYW1lIjogIlJlYXIgbGVmdCB0aXJlIHByZXNzdXJlIiB9LAogICAgICAicmlnaHRfcmVhcl90aXJlX3ByZXNzdXJlIjogeyAibmFtZSI6ICJSZWFyIHJpZ2h0IHRpcmUgcHJlc3N1cmUiIH0sCiAgICAgICJncHNfbGF0aXR1ZGUiOiB7ICJuYW1lIjogIkdQUyBsYXRpdHVkZSIgfSwKICAgICAgImdwc19sb25naXR1ZGUiOiB7ICJuYW1lIjogIkdQUyBsb25naXR1ZGUiIH0sCiAgICAgICJhY2NvdW50X3R5cGUiOiB7ICJuYW1lIjogIkFjY291bnQgdHlwZSIgfSwKICAgICAgImxhc3RfdXBkYXRlZCI6IHsgIm5hbWUiOiAiTGFzdCB1cGRhdGVkIiB9LAogICAgICAiZ3BzX2xhc3RfdXBkYXRlZCI6IHsgIm5hbWUiOiAiR1BTIGxhc3QgdXBkYXRlZCIgfSwKICAgICAgImxlZnRfZnJvbnRfZG9vciI6IHsgIm5hbWUiOiAiRnJvbnQgbGVmdCBkb29yIiB9LAogICAgICAicmlnaHRfZnJvbnRfZG9vciI6IHsgIm5hbWUiOiAiRnJvbnQgcmlnaHQgZG9vciIgfSwKICAgICAgImxlZnRfcmVhcl9kb29yIjogeyAibmFtZSI6ICJSZWFyIGxlZnQgZG9vciIgfSwKICAgICAgInJpZ2h0X3JlYXJfZG9vciI6IHsgIm5hbWUiOiAiUmVhciByaWdodCBkb29yIiB9LAogICAgICAidHJ1bmtfbGlkIjogeyAibmFtZSI6ICJUcnVuayIgfSwKICAgICAgImxlZnRfZnJvbnRfZG9vcl9sb2NrIjogeyAibmFtZSI6ICJGcm9udCBsZWZ0IGRvb3IgbG9jayIgfSwKICAgICAgInJpZ2h0X2Zyb250X2Rvb3JfbG9jayI6IHsgIm5hbWUiOiAiRnJvbnQgcmlnaHQgZG9vciBsb2NrIiB9LAogICAgICAibGVmdF9yZWFyX2Rvb3JfbG9jayI6IHsgIm5hbWUiOiAiUmVhciBsZWZ0IGRvb3IgbG9jayIgfSwKICAgICAgInJpZ2h0X3JlYXJfZG9vcl9sb2NrIjogeyAibmFtZSI6ICJSZWFyIHJpZ2h0IGRvb3IgbG9jayIgfSwKICAgICAgImxlZnRfZnJvbnRfd2luZG93IjogeyAibmFtZSI6ICJGcm9udCBsZWZ0IHdpbmRvdyIgfSwKICAgICAgInJpZ2h0X2Zyb250X3dpbmRvdyI6IHsgIm5hbWUiOiAiRnJvbnQgcmlnaHQgd2luZG93IiB9LAogICAgICAicmlnaHRfcmVhcl93aW5kb3ciOiB7ICJuYW1lIjogIlJlYXIgcmlnaHQgd2luZG93IiB9LAogICAgICAibGVmdF9yZWFyX3dpbmRvdyI6IHsgIm5hbWUiOiAiUmVhciBsZWZ0IHdpbmRvdyIgfSwKICAgICAgInNreWxpZ2h0IjogeyAibmFtZSI6ICJTa3lsaWdodCIgfSwKICAgICAgImxlZnRfZnJvbnRfdGlyZV9zdGF0dXMiOiB7ICJuYW1lIjogIkZyb250IGxlZnQgdGlyZSBzdGF0dXMiIH0sCiAgICAgICJyaWdodF9mcm9udF90aXJlX3N0YXR1cyI6IHsgIm5hbWUiOiAiRnJvbnQgcmlnaHQgdGlyZSBzdGF0dXMiIH0sCiAgICAgICJsZWZ0X3JlYXJfdGlyZV9zdGF0dXMiOiB7ICJuYW1lIjogIlJlYXIgbGVmdCB0aXJlIHN0YXR1cyIgfSwKICAgICAgInJpZ2h0X3JlYXJfdGlyZV9zdGF0dXMiOiB7ICJuYW1lIjogIlJlYXIgcmlnaHQgdGlyZSBzdGF0dXMiIH0sCiAgICAgICJzcGVlZCI6IHsgIm5hbWUiOiAiU3BlZWQiIH0sCiAgICAgICJwb3dlcl9nZWFyIjogeyAibmFtZSI6ICJQb3dlciBnZWFyIiB9CiAgICB9LAogICAgImJpbmFyeV9zZW5zb3IiOiB7fSwKICAgICJkZXZpY2VfdHJhY2tlciI6IHsKICAgICAgImxvY2F0aW9uIjogeyAibmFtZSI6ICJMb2NhdGlvbiIgfQogICAgfQogIH0KfQo=
+{
+  "services": {
+    "fetch_realtime": {
+      "name": "Fetch telemetry data",
+      "description": "Force-fetch the latest vehicle telemetry from the BYD cloud.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The BYD vehicle device to fetch data for."
+        }
+      }
+    },
+    "fetch_gps": {
+      "name": "Fetch GPS data",
+      "description": "Force-fetch the latest GPS location from the BYD cloud.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The BYD vehicle device to fetch data for."
+        }
+      }
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to BYD (China)",
+        "description": "Set up your BYD account.",
+        "data": {
+          "username": "Phone number",
+          "password": "Password",
+          "target_brand": "Brand",
+          "control_pin": "操作密码",
+          "debug_dumps": "Debug dump API responses"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure BYD China",
+        "description": "Update your account credentials.",
+        "data": {
+          "username": "Phone number",
+          "password": "Password",
+          "target_brand": "Brand",
+          "control_pin": "操作密码",
+          "debug_dumps": "Debug dump API responses"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to BYD server. Check your network connection.",
+      "invalid_auth": "Invalid phone number or password",
+      "account_locked": "Account is locked. Please try again later or contact BYD support.",
+      "decryption_error": "Server response decryption failed. The integration may need updating.",
+      "invalid_pin_format": "Control PIN must be a 6-digit number",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This account is already configured",
+      "wrong_account": "The account does not match the one being reauthenticated",
+      "reauth_successful": "Reauthentication was successful",
+      "reconfigure_successful": "Reconfiguration was successful"
+    }
+  },
+  "entity": {
+    "button": {
+      "door_unlock": { "name": "Door unlock" },
+      "door_lock": { "name": "Door lock" },
+      "open_trunk": { "name": "Open trunk" },
+      "window_close": { "name": "Close windows" },
+      "find_car": { "name": "Find car" },
+      "flash_lights": { "name": "Flash lights" },
+      "stop_engine": { "name": "Stop engine" }
+    },
+    "climate": {
+      "byd_climate": { "name": "A/C" }
+    },
+    "number": {
+      "realtime_poll_interval": { "name": "Telemetry poll interval (all vehicles)" },
+      "gps_poll_interval": { "name": "GPS poll interval (all vehicles)" },
+      "ac_temperature": { "name": "Default A/C temperature" }
+    },
+    "sensor": {
+      "vin": { "name": "VIN" },
+      "channel": { "name": "Brand channel" },
+      "c_car_type": { "name": "Car type" },
+      "auto_plate": { "name": "License plate" },
+      "auto_out_color": { "name": "Exterior color" },
+      "vehicle_image": { "name": "Vehicle image" },
+      "power_battery": { "name": "Power battery status" },
+      "charging_system": { "name": "Charging system" },
+      "srs": { "name": "SRS" },
+      "esp": { "name": "ESP" },
+      "braking_system": { "name": "Braking system" },
+      "abs_warning": { "name": "ABS warning" },
+      "steering_system": { "name": "Steering system" },
+      "power_system": { "name": "Power system" },
+      "oil_pressure_system": { "name": "Oil pressure system" },
+      "engine_status": { "name": "Engine status" },
+      "ect": { "name": "ECT" },
+      "tirepressure_system": { "name": "Tire pressure system" },
+      "small_ui_smart_charge_tips": { "name": "Charging state" },
+      "charging_power": { "name": "Charging power" },
+      "remaining_hours": { "name": "Charge remaining hours" },
+      "remaining_minutes": { "name": "Charge remaining minutes" },
+      "elec_percent": { "name": "Battery level" },
+      "ev_endurance": { "name": "EV range" },
+      "oil_percent": { "name": "Fuel level" },
+      "oil_endurance": { "name": "Fuel range" },
+      "hev_mileage": { "name": "HEV mileage" },
+      "total_mileage": { "name": "Odometer" },
+      "recent_50km_avg_consumption_combined": { "name": "Recent 50km avg consumption - combined" },
+      "recent_50km_avg_consumption_electric": { "name": "Recent 50km avg consumption - electric" },
+      "recent_50km_avg_consumption_fuel": { "name": "Recent 50km avg consumption - fuel" },
+      "cumulative_avg_consumption_combined": { "name": "Cumulative avg consumption - combined" },
+      "cumulative_avg_consumption_fuel": { "name": "Cumulative avg consumption - fuel" },
+      "cumulative_avg_consumption_electric": { "name": "Cumulative avg consumption - electric" },
+      "left_front_tire_pressure": { "name": "Front left tire pressure" },
+      "right_front_tire_pressure": { "name": "Front right tire pressure" },
+      "left_rear_tire_pressure": { "name": "Rear left tire pressure" },
+      "right_rear_tire_pressure": { "name": "Rear right tire pressure" },
+      "gps_latitude": { "name": "GPS latitude" },
+      "gps_longitude": { "name": "GPS longitude" },
+      "account_type": { "name": "Account type" },
+      "last_updated": { "name": "Last updated" },
+      "gps_last_updated": { "name": "GPS last updated" },
+      "left_front_door": { "name": "Front left door" },
+      "right_front_door": { "name": "Front right door" },
+      "left_rear_door": { "name": "Rear left door" },
+      "right_rear_door": { "name": "Rear right door" },
+      "trunk_lid": { "name": "Trunk" },
+      "left_front_door_lock": { "name": "Front left door lock" },
+      "right_front_door_lock": { "name": "Front right door lock" },
+      "left_rear_door_lock": { "name": "Rear left door lock" },
+      "right_rear_door_lock": { "name": "Rear right door lock" },
+      "left_front_window": { "name": "Front left window" },
+      "right_front_window": { "name": "Front right window" },
+      "right_rear_window": { "name": "Rear right window" },
+      "left_rear_window": { "name": "Rear left window" },
+      "skylight": { "name": "Skylight" },
+      "left_front_tire_status": { "name": "Front left tire status" },
+      "right_front_tire_status": { "name": "Front right tire status" },
+      "left_rear_tire_status": { "name": "Rear left tire status" },
+      "right_rear_tire_status": { "name": "Rear right tire status" },
+      "speed": { "name": "Speed" },
+      "power_gear": { "name": "Power gear" }
+    },
+    "binary_sensor": {},
+    "device_tracker": {
+      "location": { "name": "Location" }
+    }
+  }
+}

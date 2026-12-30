@@ -1,1 +1,15 @@
-IiIiRW5lcmd5IGNvbnN1bXB0aW9uIGRhdGEgbW9kZWwuIiIiCgpmcm9tIF9fZnV0dXJlX18gaW1wb3J0IGFubm90YXRpb25zCgpmcm9tIC4ubW9kZWxzLl9iYXNlIGltcG9ydCBCeWRCYXNlTW9kZWwKCgpjbGFzcyBFbmVyZ3lDb25zdW1wdGlvbihCeWRCYXNlTW9kZWwpOgogICAgIiIiRW5lcmd5IGNvbnN1bXB0aW9uIGRhdGEgZm9yIGEgdmVoaWNsZS4iIiIKCiAgICB2aW46IHN0ciA9ICIiCiAgICB0b3RhbF9lbmVyZ3k6IGZsb2F0IHwgTm9uZSA9IE5vbmUKICAgIGF2Z19lbmVyZ3lfY29uc3VtcHRpb246IGZsb2F0IHwgTm9uZSA9IE5vbmUKICAgIGVsZWN0cmljaXR5X2NvbnN1bXB0aW9uOiBmbG9hdCB8IE5vbmUgPSBOb25lCiAgICBmdWVsX2NvbnN1bXB0aW9uOiBmbG9hdCB8IE5vbmUgPSBOb25lCg==
+"""Energy consumption data model."""
+
+from __future__ import annotations
+
+from ..models._base import BydBaseModel
+
+
+class EnergyConsumption(BydBaseModel):
+    """Energy consumption data for a vehicle."""
+
+    vin: str = ""
+    total_energy: float | None = None
+    avg_energy_consumption: float | None = None
+    electricity_consumption: float | None = None
+    fuel_consumption: float | None = None
