@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.31.4';
+const CARD_VERSION = '2026.12.31.5';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -2288,23 +2288,21 @@ class BydChinaCard extends HTMLElement {
         filter: drop-shadow(0 12px 16px rgba(3,10,24,.45)); }
       /* 当前时速 + 车内温度：贴在车辆图片左上方的空白处（车图左侧留白，不再压住车身）；温度在时速正下方 */
       .hud-col { position: absolute; left: 0; top: 2px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
-      .speed-hud, .temp-hud { display: inline-flex; flex-direction: column; align-items: center; gap: 1px;
-        padding: 4px 7px 3px; border-radius: 11px;
+      .speed-hud, .temp-hud { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+        width: 60px; box-sizing: border-box;
+        padding: 4px 4px 3px; border-radius: 11px;
         background: var(--hero-pill-bg); border: 1px solid var(--hero-pill-border); backdrop-filter: blur(6px);
         color: var(--hero-pill-ink); font-variant-numeric: tabular-nums; }
-      .speed-hud b { font-size: 18px; font-weight: 800; line-height: 1; color: var(--primary-text-color); }
-      .speed-hud span { font-size: 9px; font-weight: 700; line-height: 1; opacity: .85; letter-spacing: .2px; }
+      .speed-hud b, .temp-hud b { font-size: 18px; font-weight: 800; line-height: 1; color: var(--primary-text-color); white-space: nowrap; }
+      .speed-hud span, .temp-hud span { font-size: 9px; font-weight: 700; line-height: 1; opacity: .85; letter-spacing: .2px; white-space: nowrap; }
       .speed-hud.is-driving { border-color: color-mix(in srgb, #38bdf8 48%, transparent); background: color-mix(in srgb, #38bdf8 14%, transparent); }
       .speed-hud.is-driving b { color: var(--hero-cool-ink); }
-      .temp-hud b { font-size: 13px; font-weight: 800; line-height: 1; color: var(--primary-text-color); }
-      .temp-hud span { font-size: 8px; font-weight: 700; line-height: 1; opacity: .78; letter-spacing: .2px; white-space: nowrap; }
       .temp-hud.is-on { border-color: color-mix(in srgb, var(--byd-good) 46%, transparent); background: color-mix(in srgb, var(--byd-good) 12%, transparent); }
       .temp-hud.is-on b { color: var(--hero-good-ink); }
       @media (max-width: 400px) {
-        .speed-hud, .temp-hud { padding: 3px 5px 2px; border-radius: 10px; }
-        .speed-hud b { font-size: 16px; }
-        .speed-hud span { font-size: 8px; }
-        .temp-hud b { font-size: 12px; }
+        .speed-hud, .temp-hud { width: 54px; padding: 3px 3px 2px; border-radius: 10px; }
+        .speed-hud b, .temp-hud b { font-size: 16px; }
+        .speed-hud span, .temp-hud span { font-size: 8px; }
       }
       /* 蒙版：压暗车身高光与反光，避免过亮刺眼，沿车身轮廓裁切 */
       .hero-car-photo::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
