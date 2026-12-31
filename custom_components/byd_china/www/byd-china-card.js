@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.31.5';
+const CARD_VERSION = '2026.12.31.6';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -1235,7 +1235,6 @@ class BydChinaCard extends HTMLElement {
       <div class="hero ${charging ? 'is-charging' : ''} ${driving ? 'is-driving' : ''}">
         <div class="hero-head">
           <div class="hero-identity">
-            <div class="hero-eyebrow">BYD · 中国区车况</div>
             <div class="hero-title">${esc(plate)}</div>
             <div class="hero-sub">${esc(shortModel)}</div>
             <div class="hero-updated">
@@ -1319,7 +1318,7 @@ class BydChinaCard extends HTMLElement {
               </button>`).join('')}</div>
             ${activeAlerts.length ? `<div class="hero-pills"><span class="pill warn"><ha-icon icon="mdi:alert"></ha-icon>${activeAlerts.length} 项系统提醒</span></div>` : ''}
             <div class="hero-stats">
-              <div class="hero-stat primary">
+              <div class="hero-stat">
                 <ha-icon icon="mdi:ev-station"></ha-icon>
                 <div><b>${fmt(evRange)}</b><small>km 纯电续航</small></div>
               </div>
@@ -1327,7 +1326,7 @@ class BydChinaCard extends HTMLElement {
                 <ha-icon icon="mdi:gas-station"></ha-icon>
                 <div><b>${fmt(fuelRange)}</b><small>km 燃油续航</small></div>
               </div>
-              <div class="hero-stat">
+              <div class="hero-stat wide">
                 <ha-icon icon="mdi:counter"></ha-icon>
                 <div><b>${fmt(this._state('odometer'))}</b><small>km 总里程</small></div>
               </div>
@@ -2125,16 +2124,12 @@ class BydChinaCard extends HTMLElement {
         --page-grid-opacity: .30;
         /* Hero 文案 / 玻璃卡片 / 电量条 */
         --hero-ink: #f3f8ff;
-        --hero-eyebrow: #7dd3fc;
         --hero-sub: rgba(226,240,255,.86);
         --hero-updated: rgba(226,240,255,.52);
         --hero-label: rgba(226,240,255,.62);
         --hero-card-bg: rgba(255,255,255,.06);
         --hero-card-border: rgba(255,255,255,.08);
         --hero-stat-icon: #7dd3fc;
-        --hero-primary-bg: rgba(56,189,248,.12);
-        --hero-primary-border: rgba(125,211,252,.28);
-        --hero-primary-ink: #e6f8ff;
         --hero-badge-bg: rgba(255,255,255,.09);
         --hero-badge-border-mix: rgba(255,255,255,.15);
         --hero-tag-bg: rgba(255,255,255,.10);
@@ -2171,16 +2166,12 @@ class BydChinaCard extends HTMLElement {
         --page-grid-line: rgba(56, 120, 190, .08);
         --page-grid-opacity: .55;
         --hero-ink: #10233a;
-        --hero-eyebrow: #0b74b8;
         --hero-sub: rgba(20, 50, 85, .78);
         --hero-updated: rgba(20, 50, 85, .55);
         --hero-label: rgba(20, 50, 85, .64);
         --hero-card-bg: rgba(255,255,255,.62);
         --hero-card-border: rgba(70, 120, 180, .22);
         --hero-stat-icon: #0b74b8;
-        --hero-primary-bg: rgba(56,189,248,.14);
-        --hero-primary-border: rgba(56,140,210,.30);
-        --hero-primary-ink: #0b3d68;
         --hero-badge-bg: rgba(255,255,255,.68);
         --hero-badge-border-mix: rgba(40,90,140,.24);
         --hero-tag-bg: rgba(20,60,110,.08);
@@ -2240,7 +2231,6 @@ class BydChinaCard extends HTMLElement {
       .paint-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
       .hero > *:not(.paint-defs) { position: relative; z-index: 1; }
       .hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-      .hero-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .18em; color: var(--hero-eyebrow); text-transform: uppercase; }
       .hero-title { font-size: 25px; font-weight: 800; letter-spacing: .02em; margin-top: 3px; line-height: 1.2; }
       .hero-sub { font-size: 12px; color: var(--hero-sub); margin-top: 4px; font-weight: 600; }
       .hero-updated { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--hero-updated); margin-top: 3px; }
@@ -2358,8 +2348,7 @@ class BydChinaCard extends HTMLElement {
       .hero-stat b { display: block; font-size: 19px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
       .hero-stat small { display: block; font-size: 10px; color: var(--hero-label); margin-top: 2px;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .hero-stat.primary { grid-column: span 2; background: var(--hero-primary-bg); border-color: var(--hero-primary-border); }
-      .hero-stat.primary b { font-size: 28px; color: var(--hero-primary-ink); }
+      .hero-stat.wide { grid-column: span 2; }
       .hero-side { display: grid; gap: 8px; align-content: start; min-width: 0; }
       .hero-pills { display: flex; flex-wrap: wrap; gap: 7px; }
       /* 概览四个操作入口：App 图标风格（大图标 + 名称 + 状态文字），颜色随状态变化 */
