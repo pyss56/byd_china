@@ -5,11 +5,15 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.31.12';
+const CARD_VERSION = '2026.12.31.13';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
 const SITE_CONFIG_URL = '/api/byd_china/site_config';
+// 平板及以上（视口宽度 ≥ 700px）启用「双页签滑动窗口」：一屏显示相邻两个页签，左右滑动一次移动一格
+const TABLET_MEDIA = '(min-width: 700px)';
+const PAGER_GAP = 16; // 与 .track 的 gap 保持一致
+const PAGER_SWIPE_THRESHOLD = 20; // 横向滑动超过该像素数即切到相邻一组（「少量滑动」即可换页）
 
 // 车漆色卡校正：比亚迪云端下发的车型图未必是实车漆色（例如「时光灰」官方图偏香槟米灰），
 // 这里用 SVG feColorMatrix（sRGB 空间）把车辆图重新映射到实车冷调石墨灰，
@@ -304,6 +308,22 @@ class BydChinaCard extends HTMLElement {
     this._siteLoaded = false;
     this._siteLoading = false;
     this._siteRetryAt = 0;
+    // 平板双页签滑动窗口状态
+    this._pair = null;           // 当前左列页签下标（0..n-2）；null 表示尚未解析
+    this._drag = null;           // 横向拖拽手势状态
+    this._renderDeferred = false; // 拖拽期间收到的重绘请求，松手后再渲染
+    this._suppressClickUntil = 0; // 拖拽结束后短暂抑制 click，避免误触发按钮
+    this._wheelAcc = 0;
+    this._wheelNextAt = 0;
+    this._mql = null;
+    this._pagerRO = null;
+    this._boundPointerDown = this._onPointerDown.bind(this);
+    this._boundPointerMove = this._onPointerMove.bind(this);
+    this._boundPointerUp = this._onPointerUp.bind(this);
+    this._boundPointerCancel = this._onPointerCancel.bind(this);
+    this._boundWheel = this._onWheel.bind(this);
+    this._boundKeyDown = this._onKeyDown.bind(this);
+    this._boundMqChange = this._onMqChange.bind(this);
   }
 
   setConfig(config) {
@@ -354,12 +374,43 @@ class BydChinaCard extends HTMLElement {
   }
 
   connectedCallback() {
+    this._watchViewport();
     this._loadSiteConfig();
     this._startAutoRefresh();
   }
 
   disconnectedCallback() {
     this._stopAutoRefresh();
+    this._unwatchViewport();
+  }
+
+  // 监听视口跨过平板断点（手机 ↔ 平板切换布局）以及卡片尺寸变化（重算每列宽度）
+  _watchViewport() {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    if (!this._mql) {
+      this._mql = window.matchMedia(TABLET_MEDIA);
+      this._mql.addEventListener?.('change', this._boundMqChange);
+    }
+    if (!this._pagerRO && typeof ResizeObserver !== 'undefined') {
+      this._pagerRO = new ResizeObserver(() => this._layoutPager());
+    }
+  }
+
+  _unwatchViewport() {
+    if (this._mql) {
+      this._mql.removeEventListener?.('change', this._boundMqChange);
+      this._mql = null;
+    }
+    if (this._pagerRO) {
+      this._pagerRO.disconnect();
+      this._pagerRO = null;
+    }
+    this._drag = null;
+  }
+
+  _onMqChange() {
+    this._drag = null;
+    if (this.isConnected && this._hass) this.render();
   }
 
   set hass(hass) {
@@ -967,14 +1018,229 @@ class BydChinaCard extends HTMLElement {
     run();
   }
 
+  _tabIds() {
+    return TABS.map((t) => t.id).filter((id) => this._config.tabs.includes(id));
+  }
+
+  _isTablet() {
+    try {
+      return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(TABLET_MEDIA).matches;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  _maxPair(ids = this._tabIds()) {
+    return Math.max(0, ids.length - 2);
+  }
+
+  _pairKey() {
+    return `byd-china-card:pair:${this._config.device_prefix || 'default'}`;
+  }
+
+  // 解析当前左列页签下标：优先内存值，其次本地保存的位置，最后跟随当前页签（首次默认第 1、2 个）
+  _resolvePair(ids) {
+    const maxPair = this._maxPair(ids);
+    let p = Number.isInteger(this._pair) ? this._pair : null;
+    if (p == null) {
+      let stored = '';
+      try { stored = localStorage.getItem(this._pairKey()) || ''; } catch (_) { /* ignore */ }
+      if (stored !== '' && Number.isInteger(Number(stored))) p = Number(stored);
+    }
+    if (p == null) {
+      const i = ids.indexOf(this._tab);
+      p = i < 0 ? 0 : i;
+    }
+    return Math.min(Math.max(0, p), maxPair);
+  }
+
   _setTab(id) {
     if (!this._config.tabs.includes(id)) return;
+    const ids = this._tabIds();
+    const tablet = this._isTablet() && ids.length > 2;
+    if (tablet) {
+      const idx = ids.indexOf(id);
+      if (idx < 0) return;
+      this._tab = id;
+      try { localStorage.setItem(this._storageKey(), id); } catch (_) { /* ignore */ }
+      const cur = this._pair ?? this._resolvePair(ids);
+      // 点击的页签已在当前两列中：保持位置不变；否则让它成为左列（最后一个页签则靠右显示）
+      if (idx === cur || idx === cur + 1) {
+        this._pair = cur;
+        this._applyPairDom(cur);
+      } else {
+        this._goPair(Math.min(idx, this._maxPair(ids)), id);
+      }
+      return;
+    }
     this._tab = id;
     try { localStorage.setItem(this._storageKey(), id); } catch (_) { /* ignore */ }
     this.render();
   }
 
+  // 切换到第 p 组（p 为左列页签下标）：直接原地更新 DOM，不重建整棵节点树，滑动动画更连贯
+  _goPair(target, tabId = null) {
+    const ids = this._tabIds();
+    if (ids.length <= 2) return;
+    const maxPair = this._maxPair(ids);
+    const p = Math.min(Math.max(0, Number.isFinite(Number(target)) ? Number(target) : 0), maxPair);
+    this._pair = p;
+    try { localStorage.setItem(this._pairKey(), String(p)); } catch (_) { /* ignore */ }
+    if (tabId && ids.includes(tabId)) this._tab = tabId;
+    else this._tab = ids[p];
+    try { localStorage.setItem(this._storageKey(), this._tab); } catch (_) { /* ignore */ }
+    this._applyPairDom(p);
+  }
+
+  // 原地刷新双页签高亮、圆点、箭头与轨道位置
+  _applyPairDom(p) {
+    const sr = this.shadowRoot;
+    const pager = sr?.querySelector('.pager');
+    if (!pager) return;
+    const ids = this._tabIds();
+    const maxPair = this._maxPair(ids);
+    const pair = Math.min(Math.max(0, p), maxPair);
+    pager.dataset.pair = String(pair);
+    const track = pager.querySelector('.track');
+    if (track && !this._drag) track.style.transform = '';
+    pager.style.setProperty('--pair', String(pair));
+    const active = new Set([ids[pair], ids[pair + 1]]);
+    sr.querySelectorAll('.tab[data-arg]').forEach((el) => el.classList.toggle('active', active.has(el.dataset.arg)));
+    sr.querySelectorAll('.pager-dot').forEach((el) => {
+      const on = Number(el.dataset.arg) === pair;
+      el.classList.toggle('active', on);
+      el.setAttribute('aria-current', on ? 'true' : 'false');
+    });
+    sr.querySelectorAll('.pager-arrow').forEach((el) => {
+      el.disabled = el.dataset.arg === 'prev' ? pair <= 0 : pair >= maxPair;
+    });
+  }
+
+  // 计算每列宽度与步进像素（列宽 = (容器宽 - 间距) / 2；步进 = 列宽 + 间距）
+  _layoutPager() {
+    const pager = this.shadowRoot?.querySelector('.pager');
+    if (!pager) return;
+    const track = pager.querySelector('.track');
+    const w = pager.clientWidth;
+    if (!track || !(w > 0)) return;
+    const step = (w + PAGER_GAP) / 2;
+    const key = step.toFixed(2);
+    pager.style.setProperty('--pair', String(this._pair ?? (Number(pager.dataset.pair) || 0)));
+    if (pager.dataset.stepKey !== key) {
+      // 列宽变化（首次渲染 / 窗口缩放）：先按最终位移完成一次布局再开启过渡，避免每次重绘都从 0 滑进来
+      pager.classList.remove('is-ready');
+      pager.dataset.stepKey = key;
+      pager.style.setProperty('--pair-step', `${step}px`);
+      void track.offsetWidth;
+      pager.classList.add('is-ready');
+    }
+  }
+
+  // 拖拽手势：按住横向拖动时轨道跟手，松手后位移超过阈值（20px）即前进/后退一组，否则回弹
+  _onPointerDown(ev) {
+    if (this._drag || !this._isTablet()) return;
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    if (ev.isPrimary === false) return;
+    const t = ev.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const pager = ev.currentTarget;
+    const ids = this._tabIds();
+    if (ids.length <= 2) return;
+    const step = (pager.clientWidth + PAGER_GAP) / 2;
+    if (!(step > 0)) return;
+    this._drag = {
+      id: ev.pointerId, x: ev.clientX, y: ev.clientY, dx: 0, axis: null, moved: false,
+      pair: this._pair ?? 0, maxPair: this._maxPair(ids), step,
+      pager, track: pager.querySelector('.track'),
+    };
+  }
+
+  _onPointerMove(ev) {
+    const d = this._drag;
+    if (!d || ev.pointerId !== d.id) return;
+    const dx = ev.clientX - d.x;
+    const dy = ev.clientY - d.y;
+    if (!d.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      // 纵向为主：交给页面/列自身的纵向滚动，不拦截
+      if (Math.abs(dy) >= Math.abs(dx)) { this._drag = null; return; }
+      d.axis = 'h';
+      d.moved = true;
+      try { d.pager.setPointerCapture(ev.pointerId); } catch (_) { /* ignore */ }
+      d.pager.classList.add('is-dragging');
+      try { window.getSelection?.()?.removeAllRanges?.(); } catch (_) { /* ignore */ }
+    }
+    if (ev.cancelable) ev.preventDefault();
+    d.dx = dx;
+    // 拖过首/尾时加阻尼，明确提示已到边界
+    const min = -d.step * (d.maxPair - d.pair);
+    const max = d.step * d.pair;
+    let eff = dx;
+    if (eff > max) eff = max + (eff - max) * 0.28;
+    if (eff < min) eff = min + (eff - min) * 0.28;
+    if (d.track) d.track.style.transform = `translateX(${(-d.pair * d.step + eff).toFixed(2)}px)`;
+  }
+
+  _onPointerUp(ev) {
+    this._finishDrag(ev, false);
+  }
+
+  _onPointerCancel(ev) {
+    this._finishDrag(ev, true);
+  }
+
+  _finishDrag(ev, cancelled) {
+    const d = this._drag;
+    if (!d || (ev && ev.pointerId !== d.id)) return;
+    this._drag = null;
+    try { if (d.pager?.hasPointerCapture?.(d.id)) d.pager.releasePointerCapture(d.id); } catch (_) { /* ignore */ }
+    d.pager?.classList.remove('is-dragging');
+    const deferred = this._renderDeferred;
+    this._renderDeferred = false;
+    if (!d.moved) { // 只是点击：不处理
+      if (deferred) this.render();
+      return;
+    }
+    this._suppressClickUntil = Date.now() + 320;
+    let next = d.pair;
+    if (!cancelled && Math.abs(d.dx) >= PAGER_SWIPE_THRESHOLD) {
+      next = Math.min(Math.max(0, d.pair + (d.dx < 0 ? 1 : -1)), d.maxPair);
+    }
+    if (d.track) d.track.style.transform = '';
+    if (next !== d.pair) this._goPair(next);
+    else this._applyPairDom(d.pair); // 位移不足：回弹到当前组
+    if (deferred) this.render(); // 拖拽期间积压的状态更新，松手后补渲染
+  }
+
+  // 触控板双指横滑：与拖动共用一次一格的规则
+  _onWheel(ev) {
+    if (!this._isTablet()) return;
+    const dx = ev.deltaX || 0;
+    const dy = ev.deltaY || 0;
+    if (Math.abs(dx) <= Math.abs(dy) * 1.2 || Math.abs(dx) < 4) return;
+    if (ev.cancelable) ev.preventDefault();
+    const now = Date.now();
+    this._wheelAcc += dx;
+    if (now < this._wheelNextAt || Math.abs(this._wheelAcc) < 40) return;
+    const dir = this._wheelAcc > 0 ? 1 : -1;
+    this._wheelAcc = 0;
+    this._wheelNextAt = now + 650;
+    this._goPair((this._pair ?? 0) + dir);
+  }
+
+  _onKeyDown(ev) {
+    if (!this._isTablet() || ev.defaultPrevented) return;
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    const t = ev.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (this._tabIds().length <= 2) return;
+    ev.preventDefault();
+    this._goPair((this._pair ?? 0) + (ev.key === 'ArrowRight' ? 1 : -1));
+  }
+
   _onTouchStart(ev) {
+    if (this._isTablet()) return; // 平板由双页签拖拽手势接管
     const t = ev.changedTouches?.[0];
     if (!t || this._confirm || this._pop) return;
     this._touch = { x: t.clientX, y: t.clientY, onTabs: !!ev.target.closest?.('.tabs'), time: Date.now() };
@@ -983,6 +1249,7 @@ class BydChinaCard extends HTMLElement {
   _onTouchEnd(ev) {
     const start = this._touch;
     this._touch = null;
+    if (this._isTablet()) return; // 平板由双页签拖拽手势接管
     const t = ev.changedTouches?.[0];
     if (!start || !t || start.onTabs || this._confirm || this._pop) return;
     const dx = t.clientX - start.x;
@@ -998,12 +1265,19 @@ class BydChinaCard extends HTMLElement {
   }
 
   _onClick(ev) {
+    if (Date.now() < this._suppressClickUntil) return; // 刚刚横向拖拽过，抑制误触点击
     const btn = ev.target.closest('[data-action]');
     if (!btn) return;
     const action = btn.dataset.action;
     const arg = btn.dataset.arg || '';
     if (action === 'tab') {
       this._setTab(arg);
+    } else if (action === 'pair') {
+      const ids = this._tabIds();
+      const maxPair = this._maxPair(ids);
+      const cur = this._pair ?? 0;
+      const next = arg === 'prev' ? cur - 1 : arg === 'next' ? cur + 1 : Number(arg);
+      if (Number.isInteger(next)) this._goPair(Math.min(Math.max(0, next), maxPair));
     } else if (action === 'pop') {
       // 点击状态标签：切换悬浮操作面板（同一标签再次点击收起）
       if (this._pop && this._pop.type === arg) {
@@ -1349,11 +1623,30 @@ class BydChinaCard extends HTMLElement {
     return `<div class="alert-ribbon"><ha-icon icon="${ICON.warning}"></ha-icon><span>${active.map((k) => esc(WARNING_LABELS[k] || k)).join(' · ')}</span></div>`;
   }
 
-  _renderTabs() {
-    return `<div class="tabs">${TABS.filter((t) => this._config.tabs.includes(t.id)).map((t) => `
-      <button class="tab ${this._tab === t.id ? 'active' : ''}" data-action="tab" data-arg="${t.id}">
+  _renderTabs(ids = this._tabIds(), tablet = false, pair = 0) {
+    // 平板双页签模式：当前可见的两个页签同时高亮；手机模式仅当前页签高亮
+    const active = tablet ? new Set([ids[pair], ids[pair + 1]]) : new Set([this._tab]);
+    return `<div class="tabs">${TABS.filter((t) => ids.includes(t.id)).map((t) => `
+      <button class="tab ${active.has(t.id) ? 'active' : ''}" data-action="tab" data-arg="${t.id}">
         <ha-icon icon="${t.icon}"></ha-icon><span>${t.label}</span>
       </button>`).join('')}</div>`;
+  }
+
+  // 平板双页签滑动窗口：轨道内依次放全部页签列，一屏露出相邻两列，每次滑动移动一格
+  _renderPager(ids, panels, pair) {
+    const maxPair = this._maxPair(ids);
+    const dots = Array.from({ length: maxPair + 1 }, (_, i) => `<button class="pager-dot ${i === pair ? 'active' : ''}"
+        data-action="pair" data-arg="${i}" aria-label="显示第 ${i + 1}、${i + 2} 个页签" aria-current="${i === pair ? 'true' : 'false'}"></button>`).join('');
+    const labelOf = (id) => TABS.find((t) => t.id === id)?.label || id;
+    const panes = ids.map((id) => `<section class="pane" data-pane="${id}" aria-label="${esc(labelOf(id))}">${panels[id] ? panels[id]() : ''}</section>`).join('');
+    return `<div class="pager" data-pair="${pair}">
+      <div class="pager-bar">
+        <button class="pager-arrow" data-action="pair" data-arg="prev" aria-label="上一组页签" ${pair <= 0 ? 'disabled' : ''}><ha-icon icon="mdi:chevron-left"></ha-icon></button>
+        <div class="pager-dots">${dots}</div>
+        <button class="pager-arrow" data-action="pair" data-arg="next" aria-label="下一组页签" ${pair >= maxPair ? 'disabled' : ''}><ha-icon icon="mdi:chevron-right"></ha-icon></button>
+      </div>
+      <div class="track">${panes}</div>
+    </div>`;
   }
 
   _metricTile(icon, label, stateObj, suffix = '') {
@@ -2075,6 +2368,8 @@ class BydChinaCard extends HTMLElement {
 
   render() {
     if (!this._hass) return;
+    // 横向拖拽进行中：延迟重绘，避免节点重建打断手势；松手后补一次完整渲染
+    if (this._drag) { this._renderDeferred = true; return; }
     this._lastSig = this._renderSignature();
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     // 深浅色主题：宿主元素挂 theme-light / 默认深色，CSS 变量随之切换
@@ -2087,11 +2382,24 @@ class BydChinaCard extends HTMLElement {
       settings: () => this._renderSettings(),
       actions: () => this._renderActions(),
     };
+    this._drag = null; // 节点即将重建，放弃进行中的拖拽
+    const ids = this._tabIds();
+    const tablet = this._isTablet() && ids.length > 2; // 平板双页签模式（至少 3 个页签才有可滑动的位置）
+    let pair = 0;
+    let body = '';
+    if (tablet) {
+      pair = this._resolvePair(ids);
+      this._pair = pair;
+      body = this._renderPager(ids, panels, pair);
+    } else {
+      this._pair = null;
+      body = (panels[this._tab] || panels.car)();
+    }
     this.shadowRoot.innerHTML = `<style>${this._styles()}</style>
       <ha-card>
         <div class="page-bg" aria-hidden="true"><div class="page-bg-grid"></div></div>
-        ${this._renderTabs()}
-        ${(panels[this._tab] || panels.car)()}
+        ${this._renderTabs(ids, tablet, pair)}
+        ${body}
       </ha-card>
       ${this._renderConfirm()}
       ${this._renderPopover()}
@@ -2100,10 +2408,29 @@ class BydChinaCard extends HTMLElement {
     this.shadowRoot.querySelectorAll('[data-pref]').forEach((el) => el.addEventListener('change', this._boundPrefChange));
     this._placePopover();
     this._mountLocMap();
+    const pagerEl = this.shadowRoot.querySelector('.pager');
+    if (pagerEl) {
+      pagerEl.addEventListener('pointerdown', this._boundPointerDown);
+      pagerEl.addEventListener('pointermove', this._boundPointerMove);
+      pagerEl.addEventListener('pointerup', this._boundPointerUp);
+      pagerEl.addEventListener('pointercancel', this._boundPointerCancel);
+      pagerEl.addEventListener('wheel', this._boundWheel, { passive: false });
+      this._layoutPager();
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+          if (this.isConnected && this.shadowRoot?.querySelector('.pager') === pagerEl) this._layoutPager();
+        });
+      }
+    }
+    if (this._pagerRO) {
+      this._pagerRO.disconnect();
+      if (pagerEl) this._pagerRO.observe(pagerEl);
+    }
     const cardEl = this.shadowRoot.querySelector('ha-card');
     if (cardEl) {
       cardEl.addEventListener('touchstart', this._boundTouchStart, { passive: true });
       cardEl.addEventListener('touchend', this._boundTouchEnd, { passive: true });
+      cardEl.addEventListener('keydown', this._boundKeyDown);
     }
     const carImg = this.shadowRoot.querySelector('.hero-car-photo img');
     if (carImg) {
@@ -2706,6 +3033,30 @@ class BydChinaCard extends HTMLElement {
       .modal-text { font-size: 13px; color: var(--secondary-text-color); margin-top: 6px; line-height: 1.5; }
       .modal .chip-row { margin-top: 18px; justify-content: flex-end; }
 
+      /* 平板双页签滑动窗口：一屏露出相邻两列，轨道按 --pair / --pair-step 平移（gap 与脚本 PAGER_GAP 保持一致） */
+      .pager { position: relative; --pair: 0; --pair-step: 0px; overflow: hidden; }
+      .pager-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -2px 0 10px; }
+      .pager-dots { display: inline-flex; align-items: center; gap: 2px; }
+      .pager-dot { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+        display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+      .pager-dot::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: var(--secondary-text-color);
+        opacity: .42; transition: width .24s ease, opacity .24s ease, background .24s ease; }
+      .pager-dot:hover::before { opacity: .8; }
+      .pager-dot.active::before { width: 20px; opacity: 1; background: var(--byd-accent); }
+      .pager-arrow { width: 28px; height: 28px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+        color: var(--secondary-text-color); background: color-mix(in srgb, var(--secondary-background-color) 70%, transparent);
+        border: 1px solid var(--byd-border);
+        transition: color .18s ease, border-color .18s ease, transform .15s ease; -webkit-tap-highlight-color: transparent; }
+      .pager-arrow ha-icon { --mdc-icon-size: 18px; }
+      .pager-arrow:hover:not(:disabled) { color: var(--byd-accent); border-color: var(--byd-accent); }
+      .pager-arrow:active:not(:disabled) { transform: scale(.92); }
+      .pager-arrow:disabled { opacity: .3; cursor: default; }
+      .track { display: flex; gap: 16px; align-items: flex-start;
+        transform: translateX(calc(var(--pair) * var(--pair-step) * -1)); will-change: transform; }
+      .pager.is-ready .track { transition: transform .36s cubic-bezier(.22, .61, .36, 1); }
+      .pager.is-ready.is-dragging .track { transition: none; }
+      .pane { flex: 0 0 calc((100% - 16px) / 2); width: calc((100% - 16px) / 2); min-width: 0; }
+
       @media (max-width: 560px) {
         .hero-body { grid-template-columns: 1fr; }
         .hero-title { font-size: 21px; }
@@ -2720,6 +3071,27 @@ class BydChinaCard extends HTMLElement {
         .tab { padding: 8px 3px; gap: 2px; flex: 1 1 0; min-width: 0; }
         .tab span { font-size: 10px; }
         .tab ha-icon { --mdc-icon-size: 13px; }
+      }
+      /* 平板及以上：双页签滑动窗口；每列约 346–390px，内部按手机竖屏布局收紧（视口媒体查询在平板上不会命中） */
+      @media (min-width: 700px) {
+        .tabs { padding: 5px; gap: 6px; margin: 12px 0; }
+        .tab { padding: 10px 12px; font-size: 13px; gap: 6px; }
+        .tab ha-icon { --mdc-icon-size: 19px; }
+        .pager { touch-action: pan-y; overscroll-behavior-x: none; cursor: grab;
+          user-select: none; -webkit-user-select: none; }
+        .pager.is-dragging { cursor: grabbing; }
+        .pane { max-height: calc(100dvh - 204px); overflow-y: auto; overscroll-behavior: contain;
+          scrollbar-width: thin; padding-right: 2px; touch-action: pan-y; }
+        .pane::-webkit-scrollbar { width: 6px; }
+        .pane::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--secondary-text-color) 32%, transparent); border-radius: 999px; }
+        .pane input, .pane textarea, .pane select { -webkit-user-select: text; user-select: text; }
+        .pane .hero-body { grid-template-columns: 1fr; }
+        .pane .hero-title { font-size: 21px; }
+        .pane .speed-hud, .pane .temp-hud { width: 54px; padding: 3px 3px 2px; border-radius: 10px; }
+        .pane .speed-hud b, .pane .temp-hud b { font-size: 16px; }
+        .pane .speed-hud span, .pane .temp-hud span { font-size: 8px; }
+        .pane .tire-layout, .pane .vehicle-panel .tire-layout { grid-template-columns: 1fr 1fr; }
+        .pane .tire-car { display: none; }
       }
     `;
   }
