@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.31.13';
+const CARD_VERSION = '2027.01.01.2';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -1111,26 +1111,18 @@ class BydChinaCard extends HTMLElement {
       el.classList.toggle('active', on);
       el.setAttribute('aria-current', on ? 'true' : 'false');
     });
-    sr.querySelectorAll('.pager-arrow').forEach((el) => {
-      el.disabled = el.dataset.arg === 'prev' ? pair <= 0 : pair >= maxPair;
-    });
   }
 
-  // 计算每列宽度与步进像素（列宽 = (容器宽 - 间距) / 2；步进 = 列宽 + 间距）
+  // 更新当前组位置：位移由 CSS 按轨道自身宽度的百分比计算（步进 = (列宽 + 间距) = (100% + 16px) / 2），
+  // 窗口缩放、侧栏开合后自动对齐，不再依赖 JS 量出的像素值，避免停在半格上
   _layoutPager() {
     const pager = this.shadowRoot?.querySelector('.pager');
     if (!pager) return;
     const track = pager.querySelector('.track');
-    const w = pager.clientWidth;
-    if (!track || !(w > 0)) return;
-    const step = (w + PAGER_GAP) / 2;
-    const key = step.toFixed(2);
+    if (!track) return;
     pager.style.setProperty('--pair', String(this._pair ?? (Number(pager.dataset.pair) || 0)));
-    if (pager.dataset.stepKey !== key) {
-      // 列宽变化（首次渲染 / 窗口缩放）：先按最终位移完成一次布局再开启过渡，避免每次重绘都从 0 滑进来
-      pager.classList.remove('is-ready');
-      pager.dataset.stepKey = key;
-      pager.style.setProperty('--pair-step', `${step}px`);
+    if (!pager.classList.contains('is-ready')) {
+      // 首次渲染先按最终位移完成布局再开启过渡，避免每次重绘都从 0 滑进来
       void track.offsetWidth;
       pager.classList.add('is-ready');
     }
@@ -1640,11 +1632,7 @@ class BydChinaCard extends HTMLElement {
     const labelOf = (id) => TABS.find((t) => t.id === id)?.label || id;
     const panes = ids.map((id) => `<section class="pane" data-pane="${id}" aria-label="${esc(labelOf(id))}">${panels[id] ? panels[id]() : ''}</section>`).join('');
     return `<div class="pager" data-pair="${pair}">
-      <div class="pager-bar">
-        <button class="pager-arrow" data-action="pair" data-arg="prev" aria-label="上一组页签" ${pair <= 0 ? 'disabled' : ''}><ha-icon icon="mdi:chevron-left"></ha-icon></button>
-        <div class="pager-dots">${dots}</div>
-        <button class="pager-arrow" data-action="pair" data-arg="next" aria-label="下一组页签" ${pair >= maxPair ? 'disabled' : ''}><ha-icon icon="mdi:chevron-right"></ha-icon></button>
-      </div>
+      <div class="pager-bar"><div class="pager-dots">${dots}</div></div>
       <div class="track">${panes}</div>
     </div>`;
   }
@@ -3033,8 +3021,8 @@ class BydChinaCard extends HTMLElement {
       .modal-text { font-size: 13px; color: var(--secondary-text-color); margin-top: 6px; line-height: 1.5; }
       .modal .chip-row { margin-top: 18px; justify-content: flex-end; }
 
-      /* 平板双页签滑动窗口：一屏露出相邻两列，轨道按 --pair / --pair-step 平移（gap 与脚本 PAGER_GAP 保持一致） */
-      .pager { position: relative; --pair: 0; --pair-step: 0px; overflow: hidden; }
+      /* 平板双页签滑动窗口：一屏露出相邻两列，轨道按 --pair 平移（步进按百分比计算，gap 16px 与脚本 PAGER_GAP 一致） */
+      .pager { position: relative; --pair: 0; overflow: hidden; }
       .pager-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -2px 0 10px; }
       .pager-dots { display: inline-flex; align-items: center; gap: 2px; }
       .pager-dot { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer;
@@ -3043,16 +3031,8 @@ class BydChinaCard extends HTMLElement {
         opacity: .42; transition: width .24s ease, opacity .24s ease, background .24s ease; }
       .pager-dot:hover::before { opacity: .8; }
       .pager-dot.active::before { width: 20px; opacity: 1; background: var(--byd-accent); }
-      .pager-arrow { width: 28px; height: 28px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-        color: var(--secondary-text-color); background: color-mix(in srgb, var(--secondary-background-color) 70%, transparent);
-        border: 1px solid var(--byd-border);
-        transition: color .18s ease, border-color .18s ease, transform .15s ease; -webkit-tap-highlight-color: transparent; }
-      .pager-arrow ha-icon { --mdc-icon-size: 18px; }
-      .pager-arrow:hover:not(:disabled) { color: var(--byd-accent); border-color: var(--byd-accent); }
-      .pager-arrow:active:not(:disabled) { transform: scale(.92); }
-      .pager-arrow:disabled { opacity: .3; cursor: default; }
       .track { display: flex; gap: 16px; align-items: flex-start;
-        transform: translateX(calc(var(--pair) * var(--pair-step) * -1)); will-change: transform; }
+        transform: translateX(calc(var(--pair) * -1 * (100% + 16px) / 2)); will-change: transform; }
       .pager.is-ready .track { transition: transform .36s cubic-bezier(.22, .61, .36, 1); }
       .pager.is-ready.is-dragging .track { transition: none; }
       .pane { flex: 0 0 calc((100% - 16px) / 2); width: calc((100% - 16px) / 2); min-width: 0; }
