@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.31.9';
+const CARD_VERSION = '2026.12.31.10';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -1339,7 +1339,6 @@ class BydChinaCard extends HTMLElement {
             </div>
           </div>
         </div>
-        ${this._locationTags()}
         ${this._locMapBlock()}
         ${this._renderAlerts(activeAlerts)}
       </div>`;
@@ -1750,94 +1749,6 @@ class BydChinaCard extends HTMLElement {
     return this._amapCfg;
   }
 
-  // 定位信息改为概览页签的标签行（原「定位」页签内容：在家状态、地址、距离、其它区域、快捷入口）
-  _locationTags() {
-    const tracker = this._state('tracker');
-    const attrs = tracker?.attributes || {};
-    const gpsLat = num(this._state('gps_latitude'));   // BYD 原始 GPS：GCJ-02
-    const gpsLon = num(this._state('gps_longitude'));
-    // 与 HA 区域判定保持一致：优先用 device_tracker 的 WGS-84 坐标
-    const pLat = Number.isFinite(attrs.latitude) ? attrs.latitude : (gpsLat ?? null);
-    const pLon = Number.isFinite(attrs.longitude) ? attrs.longitude : (gpsLon ?? null);
-    const hasGps = Number.isFinite(pLat) && Number.isFinite(pLon);
-
-    // 在家判定：zone.home 半径 + 设置页的在家余量（默认 50 米），并参考 device_tracker 的 home 状态/区域
-    const prefs = this._loadPrefs();
-    const homeZone = this._hass?.states?.['zone.home'];
-    const homeName = homeZone?.attributes?.friendly_name || '我的家';
-    const hLat = Number(homeZone?.attributes?.latitude);
-    const hLon = Number(homeZone?.attributes?.longitude);
-    const radius = Number(homeZone?.attributes?.radius);
-    const homeRadius = Number.isFinite(radius) && radius > 0 ? radius : 100;
-    const homeMargin = Math.max(0, Number(prefs.home_margin_m) || 0);
-    const effRadius = homeRadius + homeMargin;
-    const distHome = hasGps && Number.isFinite(hLat) && Number.isFinite(hLon)
-      ? distanceMeters(pLat, pLon, hLat, hLon) : null;
-    const trackerState = cleanState(tracker?.state);
-    const trackerHome = trackerState === 'home'
-      || (Array.isArray(attrs.in_zones) && attrs.in_zones.includes('zone.home'));
-    const isHome = trackerHome || (distHome !== null && distHome <= effRadius);
-    // 从 HA 区域实体解析显示名，兼容 tracker.state 为区域名或 entity_id
-    const zoneObj = Object.entries(this._hass?.states || {}).find(([id, st]) =>
-      id === trackerState || `zone.${trackerState}` === id || st.attributes?.friendly_name === trackerState);
-    const zoneName = !isHome && trackerState && !['not_home', 'home', 'unknown', 'unavailable', '--'].includes(trackerState)
-      ? (zoneObj?.[1]?.attributes?.friendly_name || trackerState) : '';
-    const mapUrl = prefs.map_url || DEFAULT_MAP_URL;
-    const tags = [];
-
-    // 在家 / 不在家（在其它区域时直接显示区域名）
-    tags.push(distHome === null
-      ? `<span class="pill loc-tag"><ha-icon icon="mdi:map-marker-question"></ha-icon>${esc(trackerState || '定位未知')}</span>`
-      : `<span class="pill loc-tag ${isHome ? 'good' : 'warn'}"><ha-icon icon="${isHome ? 'mdi:home-variant' : 'mdi:home-export-outline'}"></ha-icon>${isHome ? '在家' : esc(zoneName || '不在家')}</span>`);
-
-    // 逆地理编码需 GCJ-02：传感器已是 GCJ-02，否则由 WGS-84 转换
-    const gcj = Number.isFinite(gpsLat) && Number.isFinite(gpsLon)
-      ? [gpsLat, gpsLon] : (hasGps ? wgs84ToGcj02(pLat, pLon) : null);
-    if (gcj) this._maybeReverseGeocode(gcj[0], gcj[1]);
-    const geo = this._geocode;
-    if (!hasGps) {
-      tags.push('<span class="pill loc-tag muted"><ha-icon icon="mdi:map-marker-off"></ha-icon>暂无 GPS 数据</span>');
-    } else if (geo?.address) {
-      const tip = [geo.address, geo.neighborhood && `小区 ${geo.neighborhood}`, geo.road && `道路门牌 ${geo.road}`,
-        geo.poi && geo.poi !== geo.neighborhood && `附近 ${geo.poi}${geo.poiDistance != null ? `（${geo.poiDistance}m）` : ''}`]
-        .filter(Boolean).join(' · ');
-      tags.push(`<span class="pill loc-tag loc-addr" title="${esc(tip)}"><ha-icon icon="mdi:map-marker-path"></ha-icon><span>${esc(geo.address)}</span></span>`);
-    } else if (geo?.loading) {
-      tags.push('<span class="pill loc-tag muted"><ha-icon icon="mdi:loading"></ha-icon>正在解析位置名称…</span>');
-    } else {
-      tags.push(`<span class="pill loc-tag muted"><ha-icon icon="mdi:map-marker-off"></ha-icon>${esc(geo?.err || '位置名称暂不可用')}</span>`);
-      tags.push('<button class="pill pill-btn loc-tag" type="button" data-action="geocode_retry"><ha-icon icon="mdi:refresh"></ha-icon>重试</button>');
-    }
-
-    // 距家距离（GPS 更新时间、半径与余量放在 tooltip 里）
-    if (hasGps && distHome !== null) {
-      const distTip = `距「${homeName}」${formatDistance(distHome)}（半径 ${homeRadius} 米${homeMargin > 0 ? ` + 余量 ${homeMargin} 米` : ''}） · GPS 更新：${relativeTime(this._state('gps_last_updated'))}`;
-      tags.push(`<span class="pill loc-tag" title="${esc(distTip)}"><ha-icon icon="mdi:map-marker-distance"></ha-icon>距「${esc(homeName)}」${formatDistance(distHome)}</span>`);
-    }
-
-    // 其它已配置地点（来自 zones.yaml 等 HA 区域）：按距离列出为标签，新增地点无需改卡片
-    Object.entries(this._hass?.states || {})
-      .filter(([id, st]) => id.startsWith('zone.') && id !== 'zone.home'
-        && Number.isFinite(Number(st.attributes?.latitude)) && Number.isFinite(Number(st.attributes?.longitude)))
-      .map(([id, st]) => ({
-        id,
-        name: st.attributes?.friendly_name || id.slice(5).replace(/_/g, ' '),
-        dist: hasGps ? distanceMeters(pLat, pLon, Number(st.attributes.latitude), Number(st.attributes.longitude)) : null,
-        inside: Array.isArray(attrs.in_zones) ? attrs.in_zones.includes(id) : false,
-      }))
-      .sort((a, b) => (a.dist ?? Infinity) - (b.dist ?? Infinity))
-      .slice(0, 4)
-      .forEach((z) => {
-        tags.push(`<span class="pill loc-tag${z.inside ? ' good' : ''}" title="${esc(z.name)}${z.inside ? '（当前所在区域）' : ''} · 距离"><ha-icon icon="mdi:map-marker"></ha-icon>${esc(z.name)} <b>${z.dist === null ? '--' : formatDistance(z.dist)}</b></span>`);
-      });
-
-    // 快捷操作沿用标签样式：寻车 / 在地图中查看
-    tags.push('<button class="pill pill-btn loc-tag" type="button" data-action="press" data-arg="btn_find_car"><ha-icon icon="mdi:car-search"></ha-icon>寻车</button>');
-    tags.push(`<a class="pill pill-btn loc-tag" href="${esc(mapUrl)}" title="跳转到「地图」页面（当前：${esc(mapUrl)}，可在「设置」页签修改）"><ha-icon icon="mdi:map"></ha-icon>在地图中查看</a>`);
-
-    return `<div class="hero-tags">${tags.join('')}</div>`;
-  }
-
   // 当前位置（device_tracker WGS-84 优先，回退 BYD GPS 的 GCJ-02）
   _currentPosition() {
     const tracker = this._state('tracker');
@@ -1856,6 +1767,7 @@ class BydChinaCard extends HTMLElement {
   _locMapBlock() {
     const pos = this._currentPosition();
     if (!pos.has || !pos.gcj) return '';
+    this._maybeReverseGeocode(pos.gcj[0], pos.gcj[1]);
     const mapUrl = this._loadPrefs().map_url || DEFAULT_MAP_URL;
     const label = this._geocode?.address || '当前位置';
     return `<a class="loc-map" href="${esc(mapUrl)}" title="在地图中查看当前位置（${esc(label)}）">
@@ -2495,15 +2407,6 @@ class BydChinaCard extends HTMLElement {
       .pill.good { color: var(--hero-good-ink); border-color: color-mix(in srgb, var(--byd-good) 38%, transparent); background: color-mix(in srgb, var(--byd-good) 12%, transparent); }
       .pill.warn { color: var(--hero-warn-ink); border-color: color-mix(in srgb, var(--byd-warn) 40%, transparent); background: color-mix(in srgb, var(--byd-warn) 12%, transparent); }
       .pill.cool { color: var(--hero-cool-ink); border-color: color-mix(in srgb, #38bdf8 35%, transparent); background: color-mix(in srgb, #38bdf8 10%, transparent); }
-      /* 概览底部的位置标签行（原「定位」页签内容） */
-      .hero-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
-      .hero-tags .pill { padding: 5px 10px; max-width: 100%; min-width: 0; }
-      .hero-tags .pill ha-icon { flex: none; }
-      .hero-tags .pill b { font-weight: 800; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
-      .hero-tags a.pill { text-decoration: none; }
-      .hero-tags .pill.muted { opacity: .75; }
-      .hero-tags .loc-addr { display: inline-flex; }
-      .hero-tags .loc-addr > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .alert-ribbon { margin-top: 10px; padding: 8px 12px; border-radius: 10px; font-size: 11px; font-weight: 600;
         display: flex; align-items: center; gap: 7px; color: var(--hero-warn-ink);
         background: color-mix(in srgb, var(--byd-warn) 14%, transparent); border: 1px solid color-mix(in srgb, var(--byd-warn) 35%, transparent); }
