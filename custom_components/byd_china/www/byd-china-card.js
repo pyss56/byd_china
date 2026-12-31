@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.31.3';
+const CARD_VERSION = '2026.12.31.4';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -33,9 +33,7 @@ function paintTintFor(colorText) {
 const TABS = [
   { id: 'car', label: '概览', icon: 'mdi:car-electric' },
   { id: 'summary', label: '数据', icon: 'mdi:chart-bar' },
-  { id: 'climate', label: '空调', icon: 'mdi:air-conditioner' },
   { id: 'vehicle', label: '车辆', icon: 'mdi:car-door' },
-  { id: 'location', label: '定位', icon: 'mdi:map-marker' },
   { id: 'settings', label: '设置', icon: 'mdi:cog-outline' },
   { id: 'actions', label: '控制', icon: 'mdi:remote' },
 ];
@@ -1190,6 +1188,10 @@ class BydChinaCard extends HTMLElement {
     const isLocked = lockInfo.locked;
     const climateState = this._state('climate');
     const climateOn = climateState && !['off', 'unavailable', 'unknown'].includes(String(climateState.state).toLowerCase());
+    // 车内当前温度（空调页签已移除，改在概览时速图标下方显示）
+    const cabinRaw = climateState?.attributes?.current_temperature;
+    const hasCabin = cabinRaw !== null && cabinRaw !== undefined && cabinRaw !== '' && Number.isFinite(Number(cabinRaw));
+    const cabinText = hasCabin ? `${Number(cabinRaw)}°` : '--';
     const trunkObj = this._findBySuffix('sensor', 'trunk');
     const trunkOpen = stateLevel(trunkObj) === 'warn';
     const activeAlerts = WARNING_KEYS.filter((key) => stateLevel(this._findBySuffix('sensor', key)) === 'warn');
@@ -1224,8 +1226,11 @@ class BydChinaCard extends HTMLElement {
     const cellLive = charging && battery !== null
       ? `<div class="hero-battery-v-live" style="clip-path:inset(${(9 - cellIdx) * 10}% 0 ${cellIdx * 10}% 0);--badge:${badgeColor}"></div>`
       : '';
-    // 当前时速：浮在车辆图片左上角
-    const speedHud = `<div class="speed-hud ${driving ? 'is-driving' : ''}" title="当前车速"><b>${fmt(this._state('speed'))}</b><span>km/h</span></div>`;
+    // 当前时速 + 车内温度：浮在车辆图片左上角空白处，温度在时速图标正下方
+    const speedHud = `<div class="hud-col">
+      <div class="speed-hud ${driving ? 'is-driving' : ''}" title="当前车速"><b>${fmt(this._state('speed'))}</b><span>km/h</span></div>
+      <div class="temp-hud ${climateOn ? 'is-on' : ''}" title="车内当前温度${climateOn ? '（空调运行中）' : ''}"><b>${cabinText}</b><span>车内温度</span></div>
+    </div>`;
     return `
       <div class="hero ${charging ? 'is-charging' : ''} ${driving ? 'is-driving' : ''}">
         <div class="hero-head">
@@ -1329,6 +1334,7 @@ class BydChinaCard extends HTMLElement {
             </div>
           </div>
         </div>
+        ${this._locationTags()}
         ${this._renderAlerts(activeAlerts)}
       </div>`;
   }
@@ -1528,46 +1534,6 @@ class BydChinaCard extends HTMLElement {
         ${dot(flPts, '#f59e0b')}
         ${dot(elPts, '#38bdf8')}
       </svg>
-    </div>`;
-  }
-
-  _renderClimate() {
-    const climate = this._state('climate');
-    const attrs = climate?.attributes || {};
-    // 实体仅暴露 off / heat_cool 两种模式，分别等价于「关闭」「开启」按钮；
-    // 只在实际存在额外模式（制冷/制热/除湿等）时才显示模式按钮，避免开关重复。
-    const modes = (attrs.hvac_modes || ['off', 'heat_cool'])
-      .filter((m) => m !== 'off' && m !== 'heat_cool');
-    const view = this._acView();
-    const target = this._climateTargetTemp();
-    const temp = view.temp;
-    const ratio = temp !== null ? Math.min(1, Math.max(0, (temp - 17) / 16)) : 0.5;
-    const arc = Math.round(ratio * 260);
-    const cabinTemp = attrs.current_temperature;
-    const cabinText = cabinTemp !== null && cabinTemp !== undefined && cabinTemp !== '' ? `${cabinTemp}°C` : '--';
-    const modeText = hvacLabel(attrs.hvac_mode || climate?.state);
-    const tempTag = view.on ? '' : (view.remembered ? ' · 上次设置' : (target.fromCache ? ' · 最近一次' : ''));
-    return `<div class="panel">
-      <div class="surface climate-hero">
-        <div class="climate-dial" style="--arc:${arc}deg">
-          <div class="climate-dial-inner">
-            <ha-icon icon="mdi:air-conditioner"></ha-icon>
-            <div class="climate-temp">${temp !== null ? `${temp}°` : '--'}</div>
-            <div class="climate-sub">设定温度${tempTag}</div>
-          </div>
-        </div>
-        <div class="climate-info">
-          ${this._sectionHead('座舱空调', modeText)}
-          <div class="climate-caption">车内温度 <b>${esc(cabinText)}</b> · 模式 <b>${esc(modeText)}</b></div>
-          <div class="climate-actions">
-            <button class="btn primary" data-action="climate_power" data-arg="on" data-confirm="确认开启空调？"><ha-icon icon="mdi:power"></ha-icon>开启</button>
-            <button class="btn" data-action="climate_power" data-arg="off"><ha-icon icon="mdi:power-off"></ha-icon>关闭</button>
-            <button class="btn icon-only" data-action="climate_temp" data-arg="-1" title="降温" ${temp === null ? 'disabled' : ''}><ha-icon icon="mdi:minus"></ha-icon></button>
-            <button class="btn icon-only" data-action="climate_temp" data-arg="1" title="升温" ${temp === null ? 'disabled' : ''}><ha-icon icon="mdi:plus"></ha-icon></button>
-          </div>
-          ${modes.length ? `<div class="chip-row">${modes.map((m) => `<button class="chip ${climate?.state === m ? 'active' : ''}" data-action="climate_mode" data-arg="${esc(m)}">${esc(hvacLabel(m))}</button>`).join('')}</div>` : ''}
-        </div>
-      </div>
     </div>`;
   }
 
@@ -1778,7 +1744,8 @@ class BydChinaCard extends HTMLElement {
     return this._amapCfg;
   }
 
-  _renderLocation() {
+  // 定位信息改为概览页签的标签行（原「定位」页签内容：在家状态、地址、距离、其它区域、快捷入口）
+  _locationTags() {
     const tracker = this._state('tracker');
     const attrs = tracker?.attributes || {};
     const gpsLat = num(this._state('gps_latitude'));   // BYD 原始 GPS：GCJ-02
@@ -1791,6 +1758,7 @@ class BydChinaCard extends HTMLElement {
     // 在家判定：zone.home 半径 + 设置页的在家余量（默认 50 米），并参考 device_tracker 的 home 状态/区域
     const prefs = this._loadPrefs();
     const homeZone = this._hass?.states?.['zone.home'];
+    const homeName = homeZone?.attributes?.friendly_name || '我的家';
     const hLat = Number(homeZone?.attributes?.latitude);
     const hLon = Number(homeZone?.attributes?.longitude);
     const radius = Number(homeZone?.attributes?.radius);
@@ -1808,11 +1776,41 @@ class BydChinaCard extends HTMLElement {
       id === trackerState || `zone.${trackerState}` === id || st.attributes?.friendly_name === trackerState);
     const zoneName = !isHome && trackerState && !['not_home', 'home', 'unknown', 'unavailable', '--'].includes(trackerState)
       ? (zoneObj?.[1]?.attributes?.friendly_name || trackerState) : '';
-    const homeBadge = distHome === null ? esc(trackerState)
-      : `<span class="home-badge ${isHome ? 'at-home' : 'away'}"><ha-icon icon="${isHome ? 'mdi:home-variant' : 'mdi:home-export-outline'}"></ha-icon>${isHome ? '在家' : esc(zoneName || '不在家')}</span>`;
+    const mapUrl = prefs.map_url || DEFAULT_MAP_URL;
+    const tags = [];
 
-    // 其它已配置地点（来自 zones.yaml 等 HA 区域）：按距离列出，新增地点无需改卡片
-    const placeZones = Object.entries(this._hass?.states || {})
+    // 在家 / 不在家（在其它区域时直接显示区域名）
+    tags.push(distHome === null
+      ? `<span class="pill loc-tag"><ha-icon icon="mdi:map-marker-question"></ha-icon>${esc(trackerState || '定位未知')}</span>`
+      : `<span class="pill loc-tag ${isHome ? 'good' : 'warn'}"><ha-icon icon="${isHome ? 'mdi:home-variant' : 'mdi:home-export-outline'}"></ha-icon>${isHome ? '在家' : esc(zoneName || '不在家')}</span>`);
+
+    // 逆地理编码需 GCJ-02：传感器已是 GCJ-02，否则由 WGS-84 转换
+    const gcj = Number.isFinite(gpsLat) && Number.isFinite(gpsLon)
+      ? [gpsLat, gpsLon] : (hasGps ? wgs84ToGcj02(pLat, pLon) : null);
+    if (gcj) this._maybeReverseGeocode(gcj[0], gcj[1]);
+    const geo = this._geocode;
+    if (!hasGps) {
+      tags.push('<span class="pill loc-tag muted"><ha-icon icon="mdi:map-marker-off"></ha-icon>暂无 GPS 数据</span>');
+    } else if (geo?.address) {
+      const tip = [geo.address, geo.neighborhood && `小区 ${geo.neighborhood}`, geo.road && `道路门牌 ${geo.road}`,
+        geo.poi && geo.poi !== geo.neighborhood && `附近 ${geo.poi}${geo.poiDistance != null ? `（${geo.poiDistance}m）` : ''}`]
+        .filter(Boolean).join(' · ');
+      tags.push(`<span class="pill loc-tag loc-addr" title="${esc(tip)}"><ha-icon icon="mdi:map-marker-path"></ha-icon><span>${esc(geo.address)}</span></span>`);
+    } else if (geo?.loading) {
+      tags.push('<span class="pill loc-tag muted"><ha-icon icon="mdi:loading"></ha-icon>正在解析位置名称…</span>');
+    } else {
+      tags.push(`<span class="pill loc-tag muted"><ha-icon icon="mdi:map-marker-off"></ha-icon>${esc(geo?.err || '位置名称暂不可用')}</span>`);
+      tags.push('<button class="pill pill-btn loc-tag" type="button" data-action="geocode_retry"><ha-icon icon="mdi:refresh"></ha-icon>重试</button>');
+    }
+
+    // 距家距离（GPS 更新时间、半径与余量放在 tooltip 里）
+    if (hasGps && distHome !== null) {
+      const distTip = `距「${homeName}」${formatDistance(distHome)}（半径 ${homeRadius} 米${homeMargin > 0 ? ` + 余量 ${homeMargin} 米` : ''}） · GPS 更新：${relativeTime(this._state('gps_last_updated'))}`;
+      tags.push(`<span class="pill loc-tag" title="${esc(distTip)}"><ha-icon icon="mdi:map-marker-distance"></ha-icon>距「${esc(homeName)}」${formatDistance(distHome)}</span>`);
+    }
+
+    // 其它已配置地点（来自 zones.yaml 等 HA 区域）：按距离列出为标签，新增地点无需改卡片
+    Object.entries(this._hass?.states || {})
       .filter(([id, st]) => id.startsWith('zone.') && id !== 'zone.home'
         && Number.isFinite(Number(st.attributes?.latitude)) && Number.isFinite(Number(st.attributes?.longitude)))
       .map(([id, st]) => ({
@@ -1822,44 +1820,16 @@ class BydChinaCard extends HTMLElement {
         inside: Array.isArray(attrs.in_zones) ? attrs.in_zones.includes(id) : false,
       }))
       .sort((a, b) => (a.dist ?? Infinity) - (b.dist ?? Infinity))
-      .slice(0, 4);
-    const placeZonesHtml = placeZones.length
-      ? `<div class="zone-dists">${placeZones.map((z) =>
-          `<span class="zone-dist${z.inside ? ' inside' : ''}"><ha-icon icon="mdi:map-marker"></ha-icon>${esc(z.name)} <b>${z.dist === null ? '--' : formatDistance(z.dist)}</b></span>`).join('')}</div>`
-      : '';
+      .slice(0, 4)
+      .forEach((z) => {
+        tags.push(`<span class="pill loc-tag${z.inside ? ' good' : ''}" title="${esc(z.name)}${z.inside ? '（当前所在区域）' : ''} · 距离"><ha-icon icon="mdi:map-marker"></ha-icon>${esc(z.name)} <b>${z.dist === null ? '--' : formatDistance(z.dist)}</b></span>`);
+      });
 
-    // 逆地理编码需 GCJ-02：传感器已是 GCJ-02，否则由 WGS-84 转换
-    const gcj = Number.isFinite(gpsLat) && Number.isFinite(gpsLon)
-      ? [gpsLat, gpsLon] : (hasGps ? wgs84ToGcj02(pLat, pLon) : null);
-    if (gcj) this._maybeReverseGeocode(gcj[0], gcj[1]);
-    const geo = this._geocode;
-    const addrHtml = !hasGps ? ''
-      : geo?.address ? `<div class="addr-main"><ha-icon icon="mdi:map-marker-path"></ha-icon><span>${esc(geo.address)}</span></div>
-          <div class="addr-meta">${[geo.neighborhood && `小区 ${esc(geo.neighborhood)}`,
-            geo.road && `道路门牌 ${esc(geo.road)}`,
-            geo.poi && geo.poi !== geo.neighborhood && `附近 ${esc(geo.poi)}${geo.poiDistance != null ? `（${geo.poiDistance}m）` : ''}`]
-            .filter(Boolean).map((t) => `<span class="addr-tag">${t}</span>`).join('')}</div>`
-      : geo?.loading ? '<div class="addr-main muted"><ha-icon icon="mdi:loading"></ha-icon>正在解析位置名称…</div>'
-      : `<div class="addr-main muted"><ha-icon icon="mdi:map-marker-off"></ha-icon>${esc(geo?.err || '位置名称暂不可用')}
-          <button class="addr-retry" data-action="geocode_retry">重试</button></div>`;
+    // 快捷操作沿用标签样式：寻车 / 在地图中查看
+    tags.push('<button class="pill pill-btn loc-tag" type="button" data-action="press" data-arg="btn_find_car"><ha-icon icon="mdi:car-search"></ha-icon>寻车</button>');
+    tags.push(`<a class="pill pill-btn loc-tag" href="${esc(mapUrl)}" title="跳转到「地图」页面（当前：${esc(mapUrl)}，可在「设置」页签修改）"><ha-icon icon="mdi:map"></ha-icon>在地图中查看</a>`);
 
-    return `<div class="panel">
-      <div class="surface location-card">
-        <div class="radar"><span class="radar-ring"></span><ha-icon icon="mdi:map-marker-radius"></ha-icon></div>
-        <div class="location-info">
-          ${this._sectionHead('车辆定位', homeBadge)}
-          ${addrHtml}
-          <div class="coords"><span>纬度 <b>${Number.isFinite(pLat) ? pLat.toFixed(6) : '--'}</b></span><span>经度 <b>${Number.isFinite(pLon) ? pLon.toFixed(6) : '--'}</b></span></div>
-          <div class="muted">${distHome !== null ? `距「${esc(homeZone?.attributes?.friendly_name || '我的家')}」${formatDistance(distHome)}（半径 ${homeRadius} 米${homeMargin > 0 ? ` + 余量 ${homeMargin} 米` : ''}） · ` : ''}GPS 更新：${esc(relativeTime(this._state('gps_last_updated')))}</div>
-          ${placeZonesHtml}
-        </div>
-      </div>
-      <div class="chip-row">
-        <a class="btn primary" href="${esc(prefs.map_url || DEFAULT_MAP_URL)}"><ha-icon icon="mdi:map"></ha-icon>在地图中查看</a>
-        <button class="btn" data-action="press" data-arg="btn_find_car"><ha-icon icon="mdi:car-search"></ha-icon>寻车</button>
-      </div>
-      <div class="muted footnote">${hasGps ? `点击「在地图中查看」跳转到「地图」页面（当前设置：${esc(prefs.map_url || DEFAULT_MAP_URL)}，可在「设置」页签修改；高德地图，WGS-84 自动转 GCJ-02），可与家人和设备标记同屏显示；位置名称通过高德逆地理编码解析。` : '暂无 GPS 数据，定位更新后将在「地图」页自动显示车辆标记。'}</div>
-    </div>`;
+    return `<div class="hero-tags">${tags.join('')}</div>`;
   }
 
   _renderSettings() {
@@ -2094,9 +2064,7 @@ class BydChinaCard extends HTMLElement {
     const panels = {
       car: () => this._renderHeader(),
       summary: () => this._renderSummary(),
-      climate: () => this._renderClimate(),
       vehicle: () => this._renderVehicle(),
-      location: () => this._renderLocation(),
       settings: () => this._renderSettings(),
       actions: () => this._renderActions(),
     };
@@ -2318,19 +2286,25 @@ class BydChinaCard extends HTMLElement {
         filter: blur(4px); }
       .hero-car-photo img { position: relative; z-index: 1; width: 100%; max-width: none; height: auto; display: block; margin: 0 auto;
         filter: drop-shadow(0 12px 16px rgba(3,10,24,.45)); }
-      /* 当前时速：贴在车辆图片左上方的空白处（车图左侧留白，不再压住车身）；行驶中高亮 */
-      .speed-hud { position: absolute; left: 0; top: 2px; z-index: 5; display: inline-flex; flex-direction: column; align-items: center; gap: 1px;
-        padding: 4px 7px 3px; border-radius: 11px; pointer-events: none;
+      /* 当前时速 + 车内温度：贴在车辆图片左上方的空白处（车图左侧留白，不再压住车身）；温度在时速正下方 */
+      .hud-col { position: absolute; left: 0; top: 2px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+      .speed-hud, .temp-hud { display: inline-flex; flex-direction: column; align-items: center; gap: 1px;
+        padding: 4px 7px 3px; border-radius: 11px;
         background: var(--hero-pill-bg); border: 1px solid var(--hero-pill-border); backdrop-filter: blur(6px);
         color: var(--hero-pill-ink); font-variant-numeric: tabular-nums; }
       .speed-hud b { font-size: 18px; font-weight: 800; line-height: 1; color: var(--primary-text-color); }
       .speed-hud span { font-size: 9px; font-weight: 700; line-height: 1; opacity: .85; letter-spacing: .2px; }
       .speed-hud.is-driving { border-color: color-mix(in srgb, #38bdf8 48%, transparent); background: color-mix(in srgb, #38bdf8 14%, transparent); }
       .speed-hud.is-driving b { color: var(--hero-cool-ink); }
+      .temp-hud b { font-size: 13px; font-weight: 800; line-height: 1; color: var(--primary-text-color); }
+      .temp-hud span { font-size: 8px; font-weight: 700; line-height: 1; opacity: .78; letter-spacing: .2px; white-space: nowrap; }
+      .temp-hud.is-on { border-color: color-mix(in srgb, var(--byd-good) 46%, transparent); background: color-mix(in srgb, var(--byd-good) 12%, transparent); }
+      .temp-hud.is-on b { color: var(--hero-good-ink); }
       @media (max-width: 400px) {
-        .speed-hud { padding: 3px 5px 2px; border-radius: 10px; }
+        .speed-hud, .temp-hud { padding: 3px 5px 2px; border-radius: 10px; }
         .speed-hud b { font-size: 16px; }
         .speed-hud span { font-size: 8px; }
+        .temp-hud b { font-size: 12px; }
       }
       /* 蒙版：压暗车身高光与反光，避免过亮刺眼，沿车身轮廓裁切 */
       .hero-car-photo::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
@@ -2421,6 +2395,15 @@ class BydChinaCard extends HTMLElement {
       .pill.good { color: var(--hero-good-ink); border-color: color-mix(in srgb, var(--byd-good) 38%, transparent); background: color-mix(in srgb, var(--byd-good) 12%, transparent); }
       .pill.warn { color: var(--hero-warn-ink); border-color: color-mix(in srgb, var(--byd-warn) 40%, transparent); background: color-mix(in srgb, var(--byd-warn) 12%, transparent); }
       .pill.cool { color: var(--hero-cool-ink); border-color: color-mix(in srgb, #38bdf8 35%, transparent); background: color-mix(in srgb, #38bdf8 10%, transparent); }
+      /* 概览底部的位置标签行（原「定位」页签内容） */
+      .hero-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+      .hero-tags .pill { padding: 5px 10px; max-width: 100%; min-width: 0; }
+      .hero-tags .pill ha-icon { flex: none; }
+      .hero-tags .pill b { font-weight: 800; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
+      .hero-tags a.pill { text-decoration: none; }
+      .hero-tags .pill.muted { opacity: .75; }
+      .hero-tags .loc-addr { display: inline-flex; }
+      .hero-tags .loc-addr > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .alert-ribbon { margin-top: 10px; padding: 8px 12px; border-radius: 10px; font-size: 11px; font-weight: 600;
         display: flex; align-items: center; gap: 7px; color: var(--hero-warn-ink);
         background: color-mix(in srgb, var(--byd-warn) 14%, transparent); border: 1px solid color-mix(in srgb, var(--byd-warn) 35%, transparent); }
@@ -2601,41 +2584,6 @@ class BydChinaCard extends HTMLElement {
       .vehicle-panel .status-chips { gap: 6px; }
       .vehicle-panel .status-chip { padding: 4px 8px; font-size: 10px; }
 
-      /* 定位 */
-      .location-card { display: flex; align-items: center; gap: 18px; }
-      .radar { position: relative; width: 76px; height: 76px; flex: none; border-radius: 50%; display: grid; place-items: center;
-        color: var(--byd-accent); background: color-mix(in srgb, var(--byd-accent) 12%, transparent);
-        border: 1px solid color-mix(in srgb, var(--byd-accent) 35%, transparent); }
-      .radar ha-icon { --mdc-icon-size: 34px; }
-      .radar-ring { position: absolute; inset: 4px; border-radius: 50%; border: 1px solid var(--byd-accent); opacity: .35;
-        animation: bydRadar 2.4s ease-out infinite; }
-      @keyframes bydRadar { 0% { transform: scale(.65); opacity: .55; } 100% { transform: scale(1.35); opacity: 0; } }
-      .location-info { flex: 1 1 180px; min-width: 0; }
-      .home-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
-        padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
-      .home-badge ha-icon { --mdc-icon-size: 14px; }
-      .home-badge.at-home { color: var(--byd-good); background: color-mix(in srgb, var(--byd-good) 16%, transparent); }
-      .home-badge.away { color: var(--byd-warn); background: color-mix(in srgb, var(--byd-warn) 14%, transparent); }
-      .addr-main { display: flex; align-items: flex-start; gap: 6px; margin: 6px 0 5px; font-size: 14px;
-        font-weight: 700; color: var(--primary-text-color); line-height: 1.45; }
-      .addr-main ha-icon { --mdc-icon-size: 17px; flex: none; color: var(--byd-accent); margin-top: 1px; }
-      .addr-main.muted { font-size: 12px; font-weight: 500; color: var(--secondary-text-color); align-items: center; }
-      .addr-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
-      .addr-tag { font-size: 10px; color: var(--secondary-text-color); padding: 2px 7px; border-radius: 999px;
-        background: color-mix(in srgb, var(--secondary-background-color) 70%, transparent);
-        border: 1px solid var(--byd-border); }
-      .addr-retry { border: 0; background: none; color: var(--byd-accent); cursor: pointer; font-size: 11px; padding: 0 2px; text-decoration: underline; }
-      .coords { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--secondary-text-color); margin-bottom: 4px; }
-      .coords b { color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
-      .zone-dists { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0 2px; }
-      .zone-dist { display: inline-flex; align-items: center; gap: 4px; font-size: 11px;
-        padding: 3px 9px; border-radius: 999px; color: var(--secondary-text-color);
-        background: color-mix(in srgb, var(--secondary-background-color) 60%, transparent);
-        border: 1px solid var(--byd-border); }
-      .zone-dist ha-icon { --mdc-icon-size: 13px; }
-      .zone-dist b { color: var(--primary-text-color); font-weight: 700; font-variant-numeric: tabular-nums; }
-      .zone-dist.inside { color: var(--byd-good); border-color: color-mix(in srgb, var(--byd-good) 45%, transparent);
-        background: color-mix(in srgb, var(--byd-good) 12%, transparent); }
       .footnote { margin-top: 12px; line-height: 1.6; }
 
       /* 设置页 */
