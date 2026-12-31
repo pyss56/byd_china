@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2027.01.01.3';
+const CARD_VERSION = '2027.01.01.4';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -1136,10 +1136,15 @@ class BydChinaCard extends HTMLElement {
     const step = (pager.clientWidth + PAGER_GAP) / 2;
     if (!(step > 0)) return;
     this._drag = {
-      id: ev.pointerId, x: ev.clientX, y: ev.clientY, dx: 0, axis: null, moved: false,
+      id: ev.pointerId, x: ev.clientX, y: ev.clientY, dx: 0, axis: null, moved: false, at: Date.now(),
       pair: this._pair ?? 0, maxPair: this._maxPair(ids), step,
       pager, track: pager.querySelector('.track'),
     };
+    // 兜底：即使指针捕获丢失（iPad 手势被系统接管等），松手事件仍能在 window 上收到，避免拖拽状态卡住导致轨道停在半格
+    try {
+      window.addEventListener('pointerup', this._boundPointerUp, true);
+      window.addEventListener('pointercancel', this._boundPointerCancel, true);
+    } catch (_) { /* ignore */ }
   }
 
   _onPointerMove(ev) {
@@ -1180,6 +1185,10 @@ class BydChinaCard extends HTMLElement {
     const d = this._drag;
     if (!d || (ev && ev.pointerId !== d.id)) return;
     this._drag = null;
+    try {
+      window.removeEventListener('pointerup', this._boundPointerUp, true);
+      window.removeEventListener('pointercancel', this._boundPointerCancel, true);
+    } catch (_) { /* ignore */ }
     try { if (d.pager?.hasPointerCapture?.(d.id)) d.pager.releasePointerCapture(d.id); } catch (_) { /* ignore */ }
     d.pager?.classList.remove('is-dragging');
     const deferred = this._renderDeferred;
@@ -2348,7 +2357,7 @@ class BydChinaCard extends HTMLElement {
   render() {
     if (!this._hass) return;
     // 横向拖拽进行中：延迟重绘，避免节点重建打断手势；松手后补一次完整渲染
-    if (this._drag) { this._renderDeferred = true; return; }
+    if (this._drag && Date.now() - (this._drag.at || 0) < 15000) { this._renderDeferred = true; return; }
     this._lastSig = this._renderSignature();
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     // 深浅色主题：宿主元素挂 theme-light / 默认深色，CSS 变量随之切换
