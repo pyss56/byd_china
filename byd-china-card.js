@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2027.01.01.2';
+const CARD_VERSION = '2027.01.01.3';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -1106,11 +1106,6 @@ class BydChinaCard extends HTMLElement {
     pager.style.setProperty('--pair', String(pair));
     const active = new Set([ids[pair], ids[pair + 1]]);
     sr.querySelectorAll('.tab[data-arg]').forEach((el) => el.classList.toggle('active', active.has(el.dataset.arg)));
-    sr.querySelectorAll('.pager-dot').forEach((el) => {
-      const on = Number(el.dataset.arg) === pair;
-      el.classList.toggle('active', on);
-      el.setAttribute('aria-current', on ? 'true' : 'false');
-    });
   }
 
   // 更新当前组位置：位移由 CSS 按轨道自身宽度的百分比计算（步进 = (列宽 + 间距) = (100% + 16px) / 2），
@@ -1626,13 +1621,9 @@ class BydChinaCard extends HTMLElement {
 
   // 平板双页签滑动窗口：轨道内依次放全部页签列，一屏露出相邻两列，每次滑动移动一格
   _renderPager(ids, panels, pair) {
-    const maxPair = this._maxPair(ids);
-    const dots = Array.from({ length: maxPair + 1 }, (_, i) => `<button class="pager-dot ${i === pair ? 'active' : ''}"
-        data-action="pair" data-arg="${i}" aria-label="显示第 ${i + 1}、${i + 2} 个页签" aria-current="${i === pair ? 'true' : 'false'}"></button>`).join('');
     const labelOf = (id) => TABS.find((t) => t.id === id)?.label || id;
     const panes = ids.map((id) => `<section class="pane" data-pane="${id}" aria-label="${esc(labelOf(id))}">${panels[id] ? panels[id]() : ''}</section>`).join('');
     return `<div class="pager" data-pair="${pair}">
-      <div class="pager-bar"><div class="pager-dots">${dots}</div></div>
       <div class="track">${panes}</div>
     </div>`;
   }
@@ -3023,14 +3014,6 @@ class BydChinaCard extends HTMLElement {
 
       /* 平板双页签滑动窗口：一屏露出相邻两列，轨道按 --pair 平移（步进按百分比计算，gap 16px 与脚本 PAGER_GAP 一致） */
       .pager { position: relative; --pair: 0; overflow: hidden; }
-      .pager-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -2px 0 10px; }
-      .pager-dots { display: inline-flex; align-items: center; gap: 2px; }
-      .pager-dot { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer;
-        display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
-      .pager-dot::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: var(--secondary-text-color);
-        opacity: .42; transition: width .24s ease, opacity .24s ease, background .24s ease; }
-      .pager-dot:hover::before { opacity: .8; }
-      .pager-dot.active::before { width: 20px; opacity: 1; background: var(--byd-accent); }
       .track { display: flex; gap: 16px; align-items: flex-start;
         transform: translateX(calc(var(--pair) * -1 * (100% + 16px) / 2)); will-change: transform; }
       .pager.is-ready .track { transition: transform .36s cubic-bezier(.22, .61, .36, 1); }
