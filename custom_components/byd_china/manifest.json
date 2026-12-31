@@ -11,6 +11,6 @@
   "requirements": [
     "pycryptodome==3.24.1"
   ],
-  "version": "2027.01.01.4",
+  "version": "2027.01.01.5",
   "icon": "mdi:car-electric"
 }
