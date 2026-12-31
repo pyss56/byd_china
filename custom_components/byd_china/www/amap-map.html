@@ -1,0 +1,2121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>高德地图</title>
+<script src="/local/ha-theme-sync.js?v=1"></script>
+<style>
+  /* UI 配色跟随 HA 主题（ha-theme-sync.js）：底色/卡片/文字/主色调用 HA 变量；
+     底图样式仍由卡片 postMessage 的 dark 驱动。家=绿、错误=红等语义色保留。 */
+  :root{ --link-ink: rgba(38,50,56,.55); --link-ink-strong: rgba(38,50,56,.75); --track-color: #ff6d00; }
+  html[data-ha-dark="1"]{ --link-ink: rgba(255,255,255,.5); --link-ink-strong: rgba(255,255,255,.68); --track-color: #ffb74d; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--primary-background-color, #edf1f8); }
+  #wrap { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--primary-background-color, #edf1f8); }
+  #map { width: 100%; height: 100%; }
+  #links {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 110; overflow: visible;
+  }
+  #links line { stroke: var(--link-ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  #links line.edge { stroke: var(--primary-color, #1976d2); stroke-width: 1.8; stroke-dasharray: 7 6; stroke-linecap: round; opacity: .7; }
+  #links polygon.arrow { fill: var(--primary-color, #1976d2); opacity: .85; }
+  #links circle { fill: var(--card-background-color, #fff); stroke: var(--link-ink-strong); stroke-width: 1.5; }
+  .status {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; color: var(--secondary-text-color, #5f6b76); background: var(--primary-background-color, #edf1f8);
+    font: 14px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    z-index: 300;
+  }
+  .status.error { color: var(--error-color, #b3261e); background: color-mix(in srgb, var(--error-color, #b3261e) 10%, var(--primary-background-color, #edf1f8)); }
+  .status[hidden] { display: none; }
+
+  .pin {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+    transform: translateY(-2px);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .28));
+  }
+  .pin-ball {
+    width: 36px; height: 36px;
+    border-radius: 50% 50% 50% 4px;
+    transform: rotate(-45deg);
+    background: var(--primary-color, #1976d2); border: 2px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pin-ball span {
+    transform: rotate(45deg); color: #fff;
+    font-size: 12px; font-weight: 600; line-height: 1;
+  }
+  .pin.home .pin-ball { background: var(--success-color, #2e7d32); }
+  .pin.avatar .pin-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    overflow: hidden;
+    background: var(--card-background-color, #fff);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+  }
+  .pin.avatar .pin-avatar-img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .pin.avatar .pin-label { margin-top: 4px; }
+  .pin.edge .pin-label { background: color-mix(in srgb, var(--primary-color, #1976d2) 12%, var(--card-background-color, #fff)); color: var(--primary-color, #1976d2); }
+  /* 距离标签脱离文档流，不改变图钉尺寸（否则动画中反复改尺寸会闪） */
+  .pin-dist {
+    position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+    margin-top: 2px; padding: 1px 6px; border-radius: 8px;
+    background: color-mix(in srgb, var(--primary-color, #1976d2) 12%, var(--card-background-color, #fff)); color: var(--primary-color, #1976d2);
+    font: 11px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    white-space: nowrap; display: none;
+  }
+  .pin.edge .pin-dist { display: block; }
+  .pin.edge .pin-avatar, .pin.edge .pin-ball { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color, #1976d2) 55%, transparent); }
+  .pin.car .pin-car { width: 82px; height: auto; display: block; border-radius: 8px; }
+  /* 车漆色卡：与 BYD 卡片 Hero 相同的 sRGB 颜色矩阵，把「时光灰」官方图校正为实车冷调石墨灰 */
+  .pin.car .pin-car.tint-shiguang { filter: url(#byd-pin-paint-shiguang); }
+  .pin.car .pin-label { margin-top: 3px; }
+  .pin-label {
+    margin-top: 5px; padding: 2px 7px; border-radius: 9px;
+    background: color-mix(in srgb, var(--card-background-color, #fff) 94%, transparent); color: var(--primary-text-color, #263238);
+    font: 12px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    white-space: nowrap;
+  }
+  .info-card {
+    position: absolute; z-index: 200;
+    min-width: 150px; max-width: 240px;
+    padding: 10px 28px 10px 12px;
+    border-radius: 10px; background: var(--card-background-color, #fff);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .22);
+    color: var(--primary-text-color, #263238);
+    font: 13px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .info-card[hidden] { display: none; }
+  .info-card b { font-size: 14px; }
+  .info-card .muted { color: var(--secondary-text-color, #6b7780); }
+  .info-card .close {
+    position: absolute; top: 4px; right: 6px;
+    border: 0; background: transparent; color: var(--secondary-text-color, #78868f);
+    font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px;
+  }
+
+  /* ---------- 历史轨迹：控制条 / 开关按钮 / 定位点 / 回放汽车 ---------- */
+  .track-bar {
+    position: absolute; left: 10px; top: 10px; z-index: 195;
+    display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    max-width: calc(100% - 20px); padding: 5px 6px; border-radius: 12px;
+    background: var(--card-background-color, #fff); color: var(--primary-text-color, #263238);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .22);
+    font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .track-bar[hidden] { display: none; }
+  .track-title { font-weight: 700; font-size: 11px; color: var(--secondary-text-color, #6b7780); padding: 0 2px; }
+  .track-chip {
+    border: 0; background: transparent; color: var(--secondary-text-color, #6b7780);
+    padding: 3px 7px; border-radius: 8px; cursor: pointer; font: inherit; white-space: nowrap;
+  }
+  .track-chip.active {
+    background: color-mix(in srgb, var(--primary-color, #1976d2) 15%, transparent);
+    color: var(--primary-color, #1976d2); font-weight: 700;
+  }
+  .track-play {
+    width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--primary-color, #1976d2); color: #fff; font-size: 11px; line-height: 1;
+  }
+  .track-play:active { transform: scale(.94); }
+  .track-play[disabled] { opacity: .4; cursor: default; }
+  .track-status {
+    font-size: 11px; color: var(--secondary-text-color, #6b7780);
+    font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 54px; text-align: center;
+  }
+  .track-close {
+    width: 22px; height: 22px; border: 0; border-radius: 50%; padding: 0; cursor: pointer;
+    background: transparent; color: var(--secondary-text-color, #6b7780); font-size: 16px; line-height: 1;
+  }
+  .track-close:active { background: rgba(0, 0, 0, .08); }
+  .track-dev {
+    border: 1px solid var(--divider-color, rgba(0, 0, 0, .12));
+    background: var(--card-background-color, #fff); color: inherit;
+    border-radius: 8px; font: inherit; font-weight: 600; padding: 3px 8px;
+    max-width: 118px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+  }
+  .track-dev::after { content: "▾"; margin-left: 3px; font-size: 10px; opacity: .65; }
+  .track-dev[hidden] { display: none; }
+  .track-picker {
+    position: absolute; right: 18px; bottom: 172px; z-index: 210;
+    min-width: 184px; max-width: calc(100% - 36px); max-height: min(46vh, 300px); overflow-y: auto;
+    padding: 6px; border-radius: 14px;
+    background: var(--card-background-color, #fff); color: var(--primary-text-color, #263238);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .28);
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .track-picker[hidden] { display: none; }
+  .track-picker-title { padding: 4px 8px 6px; font-size: 11px; font-weight: 700; color: var(--secondary-text-color, #6b7780); }
+  .track-pick {
+    display: flex; align-items: center; gap: 9px; width: 100%; box-sizing: border-box;
+    border: 0; background: transparent; color: inherit; text-align: left;
+    padding: 7px 8px; border-radius: 10px; cursor: pointer; font: inherit;
+  }
+  .track-pick:active, .track-pick:hover { background: color-mix(in srgb, var(--primary-color, #1976d2) 10%, transparent); }
+  .track-pick.current { background: color-mix(in srgb, var(--primary-color, #1976d2) 14%, transparent); }
+  .track-pick-ico {
+    width: 26px; height: 26px; flex: none; border-radius: 50%; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--primary-color, #1976d2); color: #fff; font-size: 10px; font-weight: 700;
+  }
+  .track-pick-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .track-pick-ico.car { border-radius: 6px; background: transparent; }
+  .track-pick-ico.car img { object-fit: contain; }
+  .track-pick-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .track-btn {
+    position: absolute; right: 18px; bottom: 122px; z-index: 190;
+    width: 42px; height: 42px; border-radius: 50%; border: 0; padding: 0;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    background: var(--card-background-color, #fff); color: var(--primary-text-color, #263238);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .24);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .track-btn[hidden] { display: none; }
+  .track-btn:active { transform: scale(.95); }
+  .track-btn svg {
+    width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  /* 定位点：带序号的圆点（表达先后顺序）；起点绿，回放已到达的变主色 */
+  .track-dot {
+    min-width: 16px; height: 16px; padding: 0 2px; box-sizing: border-box; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--primary-color, #1976d2) 26%, #fff);
+    color: color-mix(in srgb, var(--primary-color, #1976d2) 85%, #000);
+    border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+    font: 700 9px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .track-dot.start, .track-dot.start.on { background: var(--success-color, #2e7d32); color: #fff; }
+  .track-dot.on { background: var(--track-color, #ff6d00); color: #fff; }
+  /* 方向箭头：等腰三角默认朝上，按路段屏幕方向旋转 */
+  .track-arrow {
+    width: 0; height: 0;
+    border-left: 4px solid transparent; border-right: 4px solid transparent;
+    border-bottom: 8px solid var(--track-color, #ff6d00);
+    opacity: .95; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35));
+  }
+  .pin.track .pin-car { width: 54px; height: auto; display: block; border-radius: 7px; }
+  .pin.track .pin-car.tint-shiguang { filter: url(#byd-pin-paint-shiguang); }
+  .pin.track .pin-ball { width: 30px; height: 30px; }
+  .pin.track .pin-avatar { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; overflow: hidden; background: var(--card-background-color, #fff); box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+  .pin.track .pin-avatar-img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .pin.track .track-time {
+    position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 3px;
+    padding: 2px 8px; border-radius: 9px; white-space: nowrap;
+    display: flex; flex-direction: column; align-items: center; gap: 1px; max-width: 190px;
+    background: var(--track-color, #ff6d00); color: #fff;
+    font: 700 11px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .28);
+  }
+  .pin.track .track-time[hidden] { display: none; }
+  .pin.track .tt-name {
+    font-weight: 600; font-size: 10px; line-height: 1.4; opacity: .96;
+    max-width: 174px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .pin.track .tt-name[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="map"></div>
+  <svg id="links" aria-hidden="true"></svg>
+  <div id="info" class="info-card" hidden></div>
+  <div id="trackBar" class="track-bar" hidden>
+    <span class="track-title">轨迹</span>
+    <button id="trackDev" class="track-dev" type="button" title="切换轨迹设备" aria-label="切换轨迹设备" hidden></button>
+    <button class="track-chip active" type="button" data-range="today">今天</button>
+    <button class="track-chip" type="button" data-range="yesterday">昨天</button>
+    <button class="track-chip" type="button" data-range="week">近7天</button>
+    <button id="trackPlay" class="track-play" type="button" title="播放/暂停" aria-label="播放/暂停" disabled>▶</button>
+    <span id="trackStatus" class="track-status"></span>
+    <button id="trackClose" class="track-close" type="button" title="关闭轨迹" aria-label="关闭轨迹">×</button>
+  </div>
+  <div id="trackPicker" class="track-picker" hidden role="dialog" aria-label="选择轨迹设备"></div>
+  <button id="trackBtn" class="track-btn" type="button" title="历史轨迹" aria-label="历史轨迹" aria-haspopup="dialog" aria-expanded="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="5.5" cy="18.5" r="1.7"/>
+      <circle cx="18.5" cy="5.5" r="1.7"/>
+      <path d="M7 18.5h4.2a3.6 3.6 0 0 0 0-7.2h-1.4a3.6 3.6 0 0 1 0-7.2H16"/>
+    </svg>
+  </button>
+  <div id="status" class="status">正在加载高德地图…</div>
+</div>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
+  <defs>
+    <filter id="byd-pin-paint-shiguang" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0.118 0.397 0.040 0 0  0.136 0.458 0.046 0 0  0.160 0.540 0.055 0 0  0 0 0 1 0"/>
+    </filter>
+  </defs>
+</svg>
+<script>
+/* 高德地图（独立页面版本，供 amap-map-card 以 iframe 方式嵌入）
+ *
+ * 为什么要 iframe：
+ * 高德 JS API 2.0 的拖拽/缩放依赖 document 级别的事件（document.getElementById 查容器、事件目标判断），
+ * 而 Home Assistant 的 lovelace 卡片运行在多层 Shadow DOM 里，事件目标会被重定向到 shadow host，
+ * 导致鼠标拖动、滚轮缩放在 Shadow DOM / Light DOM 卡片中全部失效。
+ * 放进同源 iframe 后，地图就是独立文档的顶层元素，交互恢复正常。
+ *
+ * 标记避让：
+ * 同一家人的手机与电话手表可能只差十几米，在缩放级别低时像素重合，后画的图标会完全盖住前一个。
+ * 这里按屏幕像素做碰撞检测，把重叠标记沿同心圆错开，虚线连回真实坐标；
+ * 信息卡片也会自动挑选不遮挡任何标记的位置。
+ *
+ * 视野外贴边：
+ * 成员离得很远（例如在几十公里外）时，标记落在可视区域之外。此时把头像钉在地图边缘，
+ * 从视野中心画一条虚线箭头指向它，并在标签上显示距当前视野中心的距离；
+ * 双击（触屏双点）任意图标可把地图平移到该标记的真实位置。
+ *
+ * 与父页面（amap-map-card）的 postMessage 协议：
+ *   子 → 父：{ source: 'amap-map', type: 'hello' }            iframe 脚本就绪
+ *            { source: 'amap-map', type: 'error', message }   高德加载失败
+ *   父 → 子：{ source: 'amap-card', type: 'config', config: { center, zoom, show_home, home_position, dark, amap_key, service_host, amap_security_code } }
+ *   高德 Key / 安全密钥不写入源码：由 HA 集成 amap_proxy 的鉴权接口提供 amap_key 与同源 service_host，
+ *   jscode 由服务端在 /_AMapService 转发时注入，不下发浏览器。
+ *            { source: 'amap-card', type: 'state', items: [{ id, name, state, lat, lng, source, updated, avatar, photo, photo_tint }] }
+ *            { source: 'amap-card', type: 'dark', dark: bool }
+ *   config.history 为可查历史轨迹的实体 id 数组；iframe 在需要时向父卡片要数据（只读 HA 历史库）：
+ *   子 → 父：{ source: 'amap-map', type: 'history_request', reqId, entity, start, end }
+ *   父 → 子：{ source: 'amap-card', type: 'history', reqId, entity, points: [[epochMs, latWgs84, lngWgs84], ...], error }
+ */
+(function () {
+  "use strict";
+
+  // 密钥由父卡片从 HA 鉴权接口 /api/amap_map_config 读取后通过 postMessage 传入
+  var amapKey = "";
+  var amapServiceHost = "";
+  var amapSecurityCode = "";
+
+  var mapEl = document.getElementById("map");
+  var linksEl = document.getElementById("links");
+  var infoEl = document.getElementById("info");
+  var statusEl = document.getElementById("status");
+
+  var map = null;
+  var homeMarker = null;
+  var markers = new Map();     // id -> AMap.Marker
+  var markerInfos = new Map(); // id -> { marker, content, position, item, name, dx, dy }
+  var items = [];
+  var cfg = null;
+  var dark = null;
+  var loading = false;
+  var loaded = false;
+  var currentInfoId = null;
+
+  function post(msg) {
+    msg.source = "amap-map";
+    try {
+      if (window.parent && window.parent !== window) window.parent.postMessage(msg, "*");
+    } catch (e) { /* 忽略 */ }
+  }
+
+  function setStatus(message, isError) {
+    if (!statusEl) return;
+    if (!message) { statusEl.hidden = true; return; }
+    statusEl.hidden = false;
+    statusEl.textContent = message;
+    statusEl.classList.toggle("error", !!isError);
+  }
+
+  /* ---------- 坐标系转换：WGS84 -> GCJ-02 ---------- */
+  var PI = Math.PI;
+  var AA = 6378245.0;
+  var EE = 0.00669342162296594323;
+
+  function outOfChina(lat, lng) {
+    return !(lng > 73.66 && lng < 135.05 && lat > 3.86 && lat < 53.55);
+  }
+
+  function transformLat(x, y) {
+    var r = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y +
+      0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+    r += (20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0 / 3.0;
+    r += (20.0 * Math.sin(y * PI) + 40.0 * Math.sin(y / 3.0 * PI)) * 2.0 / 3.0;
+    r += (160.0 * Math.sin(y / 12.0 * PI) + 320 * Math.sin(y * PI / 30.0)) * 2.0 / 3.0;
+    return r;
+  }
+
+  function transformLng(x, y) {
+    var r = 300.0 + x + 2.0 * y + 0.1 * x * x +
+      0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+    r += (20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0 / 3.0;
+    r += (20.0 * Math.sin(x * PI) + 40.0 * Math.sin(x / 3.0 * PI)) * 2.0 / 3.0;
+    r += (150.0 * Math.sin(x / 12.0 * PI) + 300.0 * Math.sin(x / 30.0 * PI)) * 2.0 / 3.0;
+    return r;
+  }
+
+  function wgs84ToGcj02(lat, lng) {
+    if (outOfChina(lat, lng)) return [lng, lat];
+    var dLat = transformLat(lng - 105.0, lat - 35.0);
+    var dLng = transformLng(lng - 105.0, lat - 35.0);
+    var radLat = lat / 180.0 * PI;
+    var magic = 1 - EE * Math.sin(radLat) * Math.sin(radLat);
+    var sqrtMagic = Math.sqrt(magic);
+    dLat = (dLat * 180.0) / ((AA * (1 - EE)) / (magic * sqrtMagic) * PI);
+    dLng = (dLng * 180.0) / (AA / sqrtMagic * Math.cos(radLat) * PI);
+    return [lng + dLng, lat + dLat];
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function initials(name) {
+    var text = String(name || "?").trim();
+    return text ? text.slice(-2) : "?";
+  }
+
+  function stateText(state) {
+    if (state === "home") return "在家";
+    if (state === "not_home") return "离家";
+    return state || "未知";
+  }
+
+  /* ---------- 加载高德脚本 ---------- */
+  var amapPromise = null;
+
+  function loadAMap() {
+    if (window.AMap && window.AMap.Map) return Promise.resolve(window.AMap);
+    if (!amapKey) return Promise.reject(new Error("未配置高德 Key（/api/amap_map_config）"));
+    if (amapPromise) return amapPromise;
+
+    if (amapServiceHost) window._AMapSecurityConfig = { serviceHost: amapServiceHost };
+    else if (amapSecurityCode) window._AMapSecurityConfig = { securityJsCode: amapSecurityCode };
+    else return Promise.reject(new Error("未配置高德安全密钥或代理 serviceHost"));
+
+    amapPromise = new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        reject(new Error("高德地图加载超时，请检查网络或 Key 的域名白名单"));
+      }, 20000);
+
+      var script = document.createElement("script");
+      script.src = "https://webapi.amap.com/maps?v=2.0&key=" + encodeURIComponent(amapKey) +
+        "&plugin=AMap.Scale,AMap.ToolBar,AMap.Geocoder";
+      script.async = true;
+      script.onload = function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (window.AMap && window.AMap.Map) resolve(window.AMap);
+        else reject(new Error("高德地图初始化失败，请检查 Key 类型与安全密钥"));
+      };
+      script.onerror = function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        reject(new Error("无法加载高德地图脚本，请检查网络"));
+      };
+      document.head.appendChild(script);
+    });
+
+    return amapPromise;
+  }
+
+  /* ---------- 地图初始化 ----------
+     卡片可能在短时间内多次下发 config（hello 应答、站点配置到达等）。
+     并发的 ensureMap 调用必须等到同一张地图真正创建完成，否则依赖地图的初始化
+     （如历史轨迹 buildTrackVisuals）会在 map 仍为 null 时提前执行、静默失效。 */
+  var mapInitPromise = null;
+
+  function ensureMap() {
+    if (!cfg) return Promise.resolve();
+    if (map) return Promise.resolve();
+    if (mapInitPromise) return mapInitPromise;
+    mapInitPromise = (async function () {
+    loading = true;
+    try {
+      var AMap = await loadAMap();
+
+      var centerCfg = cfg.center || [31.81, 121.69];
+      var center = wgs84ToGcj02(Number(centerCfg[0]), Number(centerCfg[1]));
+
+      map = new AMap.Map(mapEl, {
+        zoom: Number(cfg.zoom || 14),
+        center: center,
+        viewMode: "2D",
+        resizeEnable: true
+      });
+
+      map.addControl(new AMap.Scale());
+      map.addControl(new AMap.ToolBar({
+        position: { right: "18px", bottom: "28px" }
+      }));
+
+      ["complete", "moveend", "resize"].forEach(function (ev) {
+        map.on(ev, scheduleLayout);
+      });
+      map.on("zoomend", function () {
+        zooming = false;
+        scheduleLayout();
+      });
+      map.on("zoomstart", function () { zooming = true; });
+      // 拖动/动画过程中也要重算布局，贴边头像才能始终跟在边缘
+      map.on("mapmove", scheduleLayoutThrottled);
+      map.on("click", function (ev) {
+        hideInfo();
+        closeTrackPicker();
+      });
+
+      loaded = true;
+      window.__amapMap = map; // 便于排查问题（只读调试用）
+      setStatus(null);
+
+      applyHomeMarker(AMap);
+      applyDark();
+      updateMarkers();
+    } catch (err) {
+      console.error("[amap-map]", err);
+      setStatus(err.message || String(err), true);
+      post({ type: "error", message: err.message || String(err) });
+      mapInitPromise = null; // 允许下一次 config 重试
+    } finally {
+      loading = false;
+    }
+    })();
+    return mapInitPromise;
+  }
+
+  function applyHomeMarker(AMap) {
+    if (!map || !cfg || cfg.show_home === false) return;
+    var hp = cfg.home_position;
+    if (!hp || hp.length < 2) return;
+    var lat = Number(hp[0]);
+    var lng = Number(hp[1]);
+    if (!isFinite(lat) || !isFinite(lng)) return;
+    if (homeMarker) { try { map.remove(homeMarker); } catch (e) {} homeMarker = null; }
+
+    var position = wgs84ToGcj02(lat, lng);
+    var content = document.createElement("div");
+    content.className = "pin home";
+    content.innerHTML = '<div class="pin-ball"><span>家</span></div>' +
+      '<div class="pin-label">家</div>';
+    homeMarker = new AMap.Marker({
+      position: position,
+      content: content,
+      anchor: "bottom-center",
+      zIndex: 90
+    });
+    homeMarker.on("click", function (ev) {
+      if (Date.now() < suppressClickUntil) return;
+      if (ev && ev.originEvent) ev.originEvent.stopPropagation();
+      scheduleInfo(function () {
+        currentInfoId = "__home__";
+        showInfo("家", '<div class="muted">启东</div>', position);
+      });
+    });
+    bindFocus(content, function () { focusTo(position); });
+    map.add(homeMarker);
+  }
+
+  function applyDark() {
+    if (!map || dark === null) return;
+    try {
+      map.setMapStyle(dark ? "amap://styles/dark" : "amap://styles/normal");
+    } catch (e) { /* 样式切换失败不影响地图 */ }
+  }
+
+  /* ---------- 标记布局：近处重叠避让 + 视野外贴边显示 ---------- */
+  var RINGS = [56, 76, 96, 118, 140];
+  var ANGLES = [-Math.PI / 2];
+  for (var _s = 1; _s <= 7; _s++) {
+    ANGLES.push(-Math.PI / 2 - _s * Math.PI / 8);
+    ANGLES.push(-Math.PI / 2 + _s * Math.PI / 8);
+  }
+  var PAD = 8;
+  var EDGE_PAD = 10;
+  var EDGE_BOTTOM = 26; // 底部留出高德版权条的位置
+  var layoutScheduled = false;
+  var lastLayoutAt = 0;
+  var zooming = false;
+  var lastEntries = [];
+  var suppressClickUntil = 0;
+
+  function scheduleLayout() {
+    // 缩放动画期间高德的坐标换算会短暂返回 NaN，等 zoomend 再统一重算
+    if (!map || !loaded || layoutScheduled || zooming) return;
+    layoutScheduled = true;
+    requestAnimationFrame(function () {
+      layoutScheduled = false;
+      lastLayoutAt = Date.now();
+      layoutMarkers();
+      if (currentInfoId !== null) {
+        try { repositionInfo(currentInfoId); } catch (err) { /* 忽略 */ }
+      }
+    });
+  }
+
+  function scheduleLayoutThrottled() {
+    if (zooming) return;
+    if (Date.now() - lastLayoutAt < 70) return;
+    scheduleLayout();
+  }
+
+  function markerPriority(id) {
+    if (/^person\./.test(id)) return 0;
+    if (/watch|xiaoxun/.test(id)) return 1;
+    return 2;
+  }
+
+  function overlaps(a, b, pad) {
+    return a.x - a.w / 2 < b.x + b.w / 2 + pad &&
+      a.x + a.w / 2 > b.x - b.w / 2 - pad &&
+      a.y - a.h < b.y + pad &&
+      a.y > b.y - b.h - pad;
+  }
+
+  function rectInside(r, W, H) {
+    return r.x - r.w / 2 >= 4 && r.x + r.w / 2 <= W - 4 &&
+      r.y - r.h >= 4 && r.y <= H - 4;
+  }
+
+  function distanceMeters(a, b) {
+    var R = 6371000;
+    var lat1 = a[1] * PI / 180, lat2 = b[1] * PI / 180;
+    var dLat = lat2 - lat1;
+    var dLng = (b[0] - a[0]) * PI / 180;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  function formatDistance(m) {
+    if (m < 1000) return Math.round(m / 10) * 10 + " m";
+    if (m < 10000) return (m / 1000).toFixed(1) + " km";
+    return Math.round(m / 1000) + " km";
+  }
+
+  // 射线 (ox,oy) 沿 (ux,uy) 进入矩形盒子的 t 值；不相交返回 Infinity
+  function rayBoxEnter(ox, oy, ux, uy, x0, y0, x1, y1) {
+    var tmin = 0, tmax = Infinity;
+    if (Math.abs(ux) < 1e-9) {
+      if (ox < x0 || ox > x1) return Infinity;
+    } else {
+      var t1 = (x0 - ox) / ux, t2 = (x1 - ox) / ux;
+      tmin = Math.max(tmin, Math.min(t1, t2));
+      tmax = Math.min(tmax, Math.max(t1, t2));
+    }
+    if (Math.abs(uy) < 1e-9) {
+      if (oy < y0 || oy > y1) return Infinity;
+    } else {
+      var t3 = (y0 - oy) / uy, t4 = (y1 - oy) / uy;
+      tmin = Math.max(tmin, Math.min(t3, t4));
+      tmax = Math.min(tmax, Math.max(t3, t4));
+    }
+    if (tmax < tmin) return Infinity;
+    return tmin;
+  }
+
+  function layoutMarkers() {
+    if (!map || !loaded || !window.AMap) return;
+    try {
+      layoutMarkersInner();
+    } catch (err) { /* 地图动画中坐标可能短暂不可用，忽略本次 */ }
+  }
+
+  function placeInside(e, W, H, placed) {
+    var keep = { x: e.ax + e.dx, y: e.ay + e.dy, w: e.w, h: e.h };
+    // 只有之前就在视野内的标记才能沿用旧偏移；从边缘回到视野内时旧偏移已无意义
+    if (!e.wasEdge && (e.dx || e.dy) && rectInside(keep, W, H) &&
+        !placed.some(function (p) { return overlaps(keep, p, PAD); })) {
+      return { x: keep.x, y: keep.y };
+    }
+    var candidates = [[0, 0]];
+    RINGS.forEach(function (r) {
+      ANGLES.forEach(function (ang) {
+        candidates.push([Math.cos(ang) * r, Math.sin(ang) * r]);
+      });
+    });
+    for (var k = 0; k < candidates.length; k++) {
+      var c = candidates[k];
+      var rect = { x: e.ax + c[0], y: e.ay + c[1], w: e.w, h: e.h };
+      if (rectInside(rect, W, H) &&
+          !placed.some(function (p) { return overlaps(rect, p, PAD); })) {
+        return { x: rect.x, y: rect.y };
+      }
+    }
+    return { x: e.ax, y: e.ay };
+  }
+
+  // 视野外的标记：沿「视野中心 -> 真实坐标」方向钉到可视区域边缘
+  function placeAtEdge(e, cx, cy, W, H, placed) {
+    var minX = e.w / 2 + EDGE_PAD, maxX = W - e.w / 2 - EDGE_PAD;
+    var minY = e.h + EDGE_PAD, maxY = H - EDGE_BOTTOM;
+    var dx = e.ax - cx, dy = e.ay - cy;
+    var t = 1;
+    if (dx > 0) t = Math.min(t, (maxX - cx) / dx);
+    else if (dx < 0) t = Math.min(t, (minX - cx) / dx);
+    if (dy > 0) t = Math.min(t, (maxY - cy) / dy);
+    else if (dy < 0) t = Math.min(t, (minY - cy) / dy);
+    t = Math.max(0, t);
+    var base = { x: cx + dx * t, y: cy + dy * t };
+    var hit = function (x, y) {
+      var r = { x: x, y: y, w: e.w, h: e.h };
+      if (placed.some(function (p) { return overlaps(r, p, PAD); })) return true;
+      var b = { x: x, y: y + 19, w: Math.max(e.w, 60), h: 19 };
+      return placed.some(function (p) { return overlaps(b, p, 4); });
+    };
+    // 同方向有多个贴边标记时，沿边缘切线方向逐步错开
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var tx = -dy / len, ty = dx / len;
+    var step = Math.max(e.w, e.h) * 0.5 + 10;
+    var at = function (k, s) {
+      return {
+        x: Math.max(minX, Math.min(maxX, base.x + tx * s * k * step)),
+        y: Math.max(minY, Math.min(maxY, base.y + ty * s * k * step))
+      };
+    };
+    // 优先沿用上一轮选中的错位槽：平移/拖动时不会在槽位之间来回跳
+    if (e.slot && e.slot.k > 0) {
+      var keep = at(e.slot.k, e.slot.s);
+      if (!hit(keep.x, keep.y)) return { x: keep.x, y: keep.y, slot: e.slot };
+    }
+    if (!hit(base.x, base.y)) return { x: base.x, y: base.y, slot: { k: 0, s: 0 } };
+    var seen = {};
+    for (var k = 1; k <= 12; k++) {
+      for (var s = -1; s <= 1; s += 2) {
+        var p = at(k, s);
+        var key = Math.round(p.x) + "," + Math.round(p.y);
+        if (seen[key]) continue;
+        seen[key] = 1;
+        if (!hit(p.x, p.y)) return { x: p.x, y: p.y, slot: { k: k, s: s } };
+      }
+    }
+    return { x: base.x, y: base.y, slot: { k: 0, s: 0 } };
+  }
+
+  function layoutMarkersInner() {
+    var W = mapEl.clientWidth || 800;
+    var H = mapEl.clientHeight || 600;
+    var cx = W / 2, cy = H / 2;
+    var placed = [];
+
+    if (homeMarker && cfg && cfg.show_home !== false && cfg.home_position) {
+      try {
+        var hp = wgs84ToGcj02(Number(cfg.home_position[0]), Number(cfg.home_position[1]));
+        var p = map.lngLatToContainer(new window.AMap.LngLat(hp[0], hp[1]));
+        placed.push({ x: p.x, y: p.y, w: 52, h: 70 });
+      } catch (err) { /* 忽略 */ }
+    }
+
+    var centerGeo = null;
+    try {
+      var c0 = map.getCenter();
+      centerGeo = [c0.getLng(), c0.getLat()];
+    } catch (err) { centerGeo = null; }
+
+    var entries = [];
+    markerInfos.forEach(function (inf, id) {
+      if (inf.trackHidden) return; // 轨迹模式隐藏实时图标，不参与避让占位
+      var c = inf.content;
+      var p;
+      try {
+        p = map.lngLatToContainer(inf.position);
+      } catch (err) {
+        return; // 地图动画中坐标可能短暂不可用，本轮先跳过这个标记
+      }
+      if (!isFinite(p.x) || !isFinite(p.y)) return;
+      entries.push({
+        id: id,
+        marker: inf.marker,
+        content: c,
+        labelEl: c ? c.querySelector(".pin-label") : null,
+        distEl: c ? c.querySelector(".pin-dist") : null,
+        name: inf.name,
+        geo: inf.position,
+        ax: p.x,
+        ay: p.y,
+        w: (c && c.offsetWidth) || 52,
+        h: (c && c.offsetHeight) || 70,
+        dx: inf.dx || 0,
+        dy: inf.dy || 0,
+        wasEdge: !!inf.edge,
+        slot: inf.slot || null,
+        edge: false,
+        x: p.x,
+        y: p.y,
+        ux: 0,
+        uy: 0
+      });
+    });
+    entries.sort(function (a, b) {
+      return markerPriority(a.id) - markerPriority(b.id);
+    });
+
+    // 判定视野内 / 视野外；视野外的在下方小标签里显示与当前视野中心的距离
+    entries.forEach(function (e) {
+      e.edge = !rectInside({ x: e.ax, y: e.ay, w: e.w, h: e.h }, W, H);
+      if (e.edge && centerGeo && e.distEl) {
+        var distText = formatDistance(distanceMeters(e.geo, centerGeo));
+        if (e.distEl.textContent !== distText) e.distEl.textContent = distText;
+      }
+      if (e.labelEl && e.labelEl.textContent !== e.name) e.labelEl.textContent = e.name;
+      if (e.content) e.content.classList.toggle("edge", e.edge);
+    });
+    // 重新量一次尺寸；尺寸变了要让高德重新测量锚点，
+    // 否则高德会用创建时的旧尺寸算锚点，图标底部就不再对齐真实坐标
+    entries.forEach(function (e) {
+      if (!e.content) return;
+      e.w = e.content.offsetWidth || e.w;
+      e.h = e.content.offsetHeight || e.h;
+      var inf = markerInfos.get(e.id);
+      if (!inf) return;
+      if (inf.mw !== e.w || inf.mh !== e.h) {
+        try {
+          var dom = e.marker.dom;
+          if (dom) { dom.style.width = ""; dom.style.height = ""; }
+          e.marker.setContent(e.content);
+        } catch (err) { /* 忽略 */ }
+        inf.mw = e.w;
+        inf.mh = e.h;
+      }
+    });
+
+    entries.forEach(function (e, idx) {
+      var pos = e.edge ? placeAtEdge(e, cx, cy, W, H, placed)
+        : placeInside(e, W, H, placed);
+      e.x = pos.x;
+      e.y = pos.y;
+      e.dx = e.x - e.ax;
+      e.dy = e.y - e.ay;
+      if (e.edge) {
+        var vx = e.ax - cx, vy = e.ay - cy;
+        var len = Math.sqrt(vx * vx + vy * vy) || 1;
+        e.ux = vx / len;
+        e.uy = vy / len;
+      }
+      var inf = markerInfos.get(e.id);
+      if (inf) {
+        inf.dx = e.dx;
+        inf.dy = e.dy;
+        inf.edge = e.edge;
+        inf.slot = e.edge ? (pos.slot || null) : null;
+      }
+      e.marker.setOffset(new window.AMap.Pixel(e.dx, e.dy));
+      try { e.marker.setzIndex(e.edge ? 160 + idx : 100 + idx); } catch (err) { /* 忽略 */ }
+      placed.push({ x: e.x, y: e.y, w: e.w, h: e.h });
+      if (e.edge) {
+        // 贴边时下方还有一枚距离小标签，也算进占位
+        placed.push({ x: e.x, y: e.y + 19, w: Math.max(e.w, 60), h: 19 });
+      }
+    });
+
+    lastEntries = entries;
+    window.__amapEntries = function () {
+      return entries.map(function (e) {
+        return { id: e.id, edge: e.edge, ax: +e.ax.toFixed(1), ay: +e.ay.toFixed(1), x: +e.x.toFixed(1), y: +e.y.toFixed(1), w: e.w, h: e.h };
+      });
+    };
+    drawLinks(entries, cx, cy);
+  }
+
+  function drawLinks(entries, cx, cy) {
+    if (!linksEl) return;
+    var parts = [];
+    entries.forEach(function (e) {
+      if (e.edge) {
+        // 从视野中心拉一条虚线箭头指向贴边的头像（方向按头像实际位置算）
+        var pcx = e.x, pcy = e.y - e.h / 2;
+        var vx = pcx - cx, vy = pcy - cy;
+        var len = Math.sqrt(vx * vx + vy * vy) || 1;
+        var ux = vx / len, uy = vy / len;
+        var t = rayBoxEnter(cx, cy, ux, uy,
+          e.x - e.w / 2, e.y - e.h, e.x + e.w / 2, e.y);
+        if (!isFinite(t) || t <= 16) return;
+        var ex = cx + ux * t, ey = cy + uy * t;
+        var sx = cx + ux * 12, sy = cy + uy * 12;
+        parts.push('<line class="edge" x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) +
+          '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '"/>');
+        var ax1 = ex - ux * 13 - uy * 6, ay1 = ey - uy * 13 + ux * 6;
+        var ax2 = ex - ux * 13 + uy * 6, ay2 = ey - uy * 13 - ux * 6;
+        parts.push('<polygon class="arrow" points="' + ex.toFixed(1) + ',' + ey.toFixed(1) + ' ' +
+          ax1.toFixed(1) + ',' + ay1.toFixed(1) + ' ' + ax2.toFixed(1) + ',' + ay2.toFixed(1) + '"/>');
+        return;
+      }
+      if (Math.abs(e.dx) < 4 && Math.abs(e.dy) < 4) return;
+      var x1 = e.ax.toFixed(1), y1 = e.ay.toFixed(1);
+      var x2 = (e.ax + e.dx).toFixed(1), y2 = (e.ay + e.dy + 2).toFixed(1);
+      parts.push('<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>');
+      parts.push('<circle cx="' + x1 + '" cy="' + y1 + '" r="3"/>');
+    });
+    linksEl.innerHTML = parts.join("");
+  }
+
+  /* ---------- 信息卡片：自动避开所有标记 ---------- */
+  var infoTimer = 0;
+
+  // 稍等再弹信息卡：双击时两次 click 就不会先把卡片闪出来又立刻收起
+  function scheduleInfo(fn) {
+    clearTimeout(infoTimer);
+    infoTimer = setTimeout(fn, 240);
+  }
+
+  function cancelScheduledInfo() {
+    if (infoTimer) { clearTimeout(infoTimer); infoTimer = 0; }
+  }
+
+  function hideInfo() {
+    cancelScheduledInfo();
+    currentInfoId = null;
+    if (infoEl) infoEl.hidden = true;
+  }
+
+  /* ---------- 双击（触屏双点）图标：把地图移到该标记 ---------- */
+  function isOffScreen(position) {
+    try {
+      var p = map.lngLatToContainer(position);
+      var W = mapEl.clientWidth || 800, H = mapEl.clientHeight || 600;
+      return !(p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H);
+    } catch (err) { return false; }
+  }
+
+  function focusTo(position) {
+    if (!map || !position) return;
+    suppressClickUntil = Date.now() + 450;
+    hideInfo();
+    if (isOffScreen(position)) {
+      // 目标不在当前视野内时直接瞬移：高德的平移要跑 1 秒，
+      // 途中底图瓦片还没加载，会整片空白闪一下
+      try { map.setCenter(position, true); }
+      catch (err) { try { map.panTo(position); } catch (err2) { /* 忽略 */ } }
+    } else {
+      try { map.panTo(position); }
+      catch (err) { try { map.setCenter(position, true); } catch (err2) { /* 忽略 */ } }
+    }
+    scheduleLayout();
+  }
+
+  function focusMarker(id) {
+    var inf = markerInfos.get(id);
+    if (inf) focusTo(inf.position);
+  }
+
+  function bindFocus(el, fn) {
+    if (!el) return;
+    el.addEventListener("dblclick", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      fn();
+    });
+    var lastTap = 0, lastX = 0, lastY = 0;
+    // 双点/双击后紧跟的鼠标事件不再传给地图，避免触发高德自带的双击放大
+    ["mousedown", "mouseup", "click"].forEach(function (type) {
+      el.addEventListener(type, function (ev) {
+        if (Date.now() < suppressClickUntil) ev.stopPropagation();
+      });
+    });
+    el.addEventListener("touchend", function (ev) {
+      var t = ev.changedTouches && ev.changedTouches[0];
+      if (!t) return;
+      var now = Date.now();
+      if (now - lastTap < 340 && Math.abs(t.clientX - lastX) < 36 && Math.abs(t.clientY - lastY) < 36) {
+        lastTap = 0;
+        // 不再把第二次 touchend 传给地图，避开高德自带的双击放大
+        ev.stopPropagation();
+        fn();
+      } else {
+        lastTap = now;
+        lastX = t.clientX;
+        lastY = t.clientY;
+      }
+    }, { passive: true });
+  }
+
+  function showInfo(name, bodyHtml, anchorGeo) {
+    if (!infoEl) return;
+    infoEl.innerHTML = '<button class="close" type="button" aria-label="关闭">×</button>' +
+      "<b>" + escapeHtml(name) + "</b>" + bodyHtml;
+    infoEl.querySelector(".close").addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      hideInfo();
+    });
+    infoEl.hidden = false;
+    currentInfoId = "__custom__";
+    placeInfoCard(anchorGeo);
+  }
+
+  function placeInfoCard(anchorGeo) {
+    if (!map || !infoEl || infoEl.hidden || !anchorGeo) return;
+    var size = map.lngLatToContainer(anchorGeo);
+    var ax = size.x, ay = size.y;
+    var cw = infoEl.offsetWidth || 180;
+    var ch = infoEl.offsetHeight || 110;
+    var W = mapEl.clientWidth || 800;
+    var H = mapEl.clientHeight || 600;
+    var pinRects = lastEntries.map(function (e) {
+      return { x: e.ax + e.dx, y: e.ay + e.dy, w: e.w, h: e.h };
+    });
+    if (homeMarker && cfg && cfg.show_home !== false && cfg.home_position) {
+      var hp = wgs84ToGcj02(Number(cfg.home_position[0]), Number(cfg.home_position[1]));
+      var p = map.lngLatToContainer(new window.AMap.LngLat(hp[0], hp[1]));
+      pinRects.push({ x: p.x, y: p.y, w: 52, h: 70 });
+    }
+    var gap = 10;
+    var candidates = [
+      [ax, ay - ch - gap],                       // 正上方
+      [ax - cw / 2 - 46, ay - ch + 20],          // 左上
+      [ax + cw / 2 + 46, ay - ch + 20],          // 右上
+      [ax, ay + ch + 62],                        // 正下方（卡片顶边 = y - ch）
+      [ax - cw / 2 - 46, ay + 62],               // 左下
+      [ax + cw / 2 + 46, ay + 62],               // 右下
+      [ax, ay - ch - 70],                        // 更上方
+      [ax, ay + ch + 120]                        // 更下方
+    ];
+    var chosen = null;
+    candidates.forEach(function (c) {
+      if (chosen) return;
+      var rect = { x: c[0], y: c[1], w: cw, h: ch };
+      if (rect.x - cw / 2 < 6 || rect.x + cw / 2 > W - 6 ||
+          rect.y - ch < 6 || rect.y > H - 6) return;
+      if (pinRects.some(function (p) { return overlaps(rect, p, 6); })) return;
+      chosen = c;
+    });
+    if (!chosen) chosen = [ax, ay - ch - gap];
+    var left = Math.max(6, Math.min(W - cw - 6, chosen[0] - cw / 2));
+    var top = Math.max(6, Math.min(H - ch - 6, chosen[1] - ch));
+    infoEl.style.left = left + "px";
+    infoEl.style.top = top + "px";
+  }
+
+  function repositionInfo(id) {
+    if (!map || !currentInfoId || infoEl.hidden) return;
+    if (id === "__home__") {
+      if (cfg && cfg.home_position) {
+        var hp = wgs84ToGcj02(Number(cfg.home_position[0]), Number(cfg.home_position[1]));
+        placeInfoCard(new window.AMap.LngLat(hp[0], hp[1]));
+      }
+      return;
+    }
+    var inf = markerInfos.get(id);
+    if (inf) {
+      var p = map.lngLatToContainer(inf.position);
+      placeInfoCard(map.containerToLngLat(new window.AMap.Pixel(p.x + inf.dx, p.y + inf.dy)));
+    }
+  }
+
+  /* ---------- 标记更新 ---------- */
+  function makeMarkerContent(item, name) {
+    var content = document.createElement("div");
+    content.className = "pin" + (item.avatar ? " avatar" : "") + (item.photo ? " car" : "");
+    if (item.photo) {
+      content.innerHTML = '<img class="pin-car" alt=""><div class="pin-label"></div><div class="pin-dist"></div>';
+      var pic = content.querySelector(".pin-car");
+      if (item.photo_tint === "shiguang") pic.classList.add("tint-shiguang");
+      content.querySelector(".pin-label").textContent = name;
+      pic.addEventListener("error", function () {
+        content.className = "pin";
+        content.innerHTML = '<div class="pin-ball"><span></span></div><div class="pin-label"></div><div class="pin-dist"></div>';
+        content.querySelector(".pin-ball span").textContent = initials(name);
+        content.querySelector(".pin-label").textContent = name;
+        scheduleLayout();
+      }, { once: true });
+      pic.addEventListener("load", scheduleLayout, { once: true });
+      pic.src = item.photo;
+    } else if (item.avatar) {
+      content.innerHTML = '<div class="pin-avatar"><img class="pin-avatar-img" alt=""></div><div class="pin-label"></div><div class="pin-dist"></div>';
+      var av = content.querySelector(".pin-avatar-img");
+      content.querySelector(".pin-label").textContent = name;
+      av.addEventListener("error", function () {
+        content.className = "pin";
+        content.innerHTML = '<div class="pin-ball"><span></span></div><div class="pin-label"></div><div class="pin-dist"></div>';
+        content.querySelector(".pin-ball span").textContent = initials(name);
+        content.querySelector(".pin-label").textContent = name;
+        scheduleLayout();
+      }, { once: true });
+      av.addEventListener("load", scheduleLayout, { once: true });
+      av.src = item.avatar;
+    } else {
+      content.innerHTML = '<div class="pin-ball"><span></span></div>' +
+        '<div class="pin-label"></div><div class="pin-dist"></div>';
+      content.querySelector(".pin-ball span").textContent = initials(name);
+      content.querySelector(".pin-label").textContent = name;
+    }
+    return content;
+  }
+
+  function updateMarkers() {
+    if (!map || !loaded || !window.AMap) return;
+
+    var seen = new Set();
+
+    items.forEach(function (item) {
+      if (!item || !item.id) return;
+      var lat = Number(item.lat);
+      var lng = Number(item.lng);
+      if (!isFinite(lat) || !isFinite(lng)) {
+        removeMarker(item.id);
+        return;
+      }
+      seen.add(item.id);
+
+      var name = item.name || item.id;
+      var position = wgs84ToGcj02(lat, lng);
+      var marker = markers.get(item.id);
+
+      if (!marker) {
+        var content = makeMarkerContent(item, name);
+        bindFocus(content, function () { focusMarker(item.id); });
+        marker = new window.AMap.Marker({
+          position: position,
+          content: content,
+          anchor: "bottom-center",
+          zIndex: 100
+        });
+        marker.on("click", function (ev) {
+          if (Date.now() < suppressClickUntil) return;
+          if (ev && ev.originEvent) ev.originEvent.stopPropagation();
+          scheduleInfo(function () {
+            var current = items.find(function (x) { return x && x.id === item.id; }) || item;
+            var inf = markerInfos.get(item.id);
+            var pos = marker.getPosition();
+            if (inf && (inf.dx || inf.dy)) {
+              var p = map.lngLatToContainer(inf.position);
+              pos = map.containerToLngLat(new window.AMap.Pixel(p.x + inf.dx, p.y + inf.dy));
+            }
+            var html = "<div>状态：" + escapeHtml(stateText(current.state)) + "</div>" +
+              (current.source ? '<div class="muted">来源：' + escapeHtml(current.source) + "</div>" : "") +
+              (current.updated ? '<div class="muted">更新：' + escapeHtml(current.updated) + "</div>" : "");
+            currentInfoId = item.id;
+            showInfo(name, html, pos);
+          });
+        });
+        map.add(marker);
+        markers.set(item.id, marker);
+        markerInfos.set(item.id, { marker: marker, content: content, position: position, item: item, name: name, dx: 0, dy: 0, edge: false, mw: content.offsetWidth, mh: content.offsetHeight });
+      } else {
+        marker.setPosition(position);
+        var inf0 = markerInfos.get(item.id);
+        if (inf0) {
+          inf0.position = position;
+          inf0.item = item;
+          inf0.name = name;
+        }
+      }
+    });
+
+    Array.from(markers.keys()).forEach(function (id) {
+      if (!seen.has(id)) removeMarker(id);
+    });
+    // 轨迹回放期间隐藏被回放实体的实时图标，避免两个汽车图标同时出现
+    if (track.active && track.entity) hideLiveMarker(track.entity);
+    refreshTrackCarLook();
+    scheduleLayout();
+  }
+
+  function removeMarker(id) {
+    var marker = markers.get(id);
+    if (marker && map) {
+      try { map.remove(marker); } catch (e) { /* 忽略 */ }
+    }
+    markers.delete(id);
+    markerInfos.delete(id);
+  }
+
+  /* ---------- 历史轨迹：按时间顺序回放定位点 + 经过点连线 + 时间标签 ---------- */
+  var trackBarEl = document.getElementById("trackBar");
+  var trackBtnEl = document.getElementById("trackBtn");
+  var trackPlayEl = document.getElementById("trackPlay");
+  var trackStatusEl = document.getElementById("trackStatus");
+  var trackCloseEl = document.getElementById("trackClose");
+  var trackDevEl = document.getElementById("trackDev");
+  var trackPickerEl = document.getElementById("trackPicker");
+  var trackRangeEls = trackBarEl ? Array.prototype.slice.call(trackBarEl.querySelectorAll(".track-chip")) : [];
+
+  var track = {
+    entities: [],      // 可查历史的实体（来自 config.history）
+    entity: "",
+    range: "today",    // today | yesterday | week
+    active: false,
+    reqId: 0,
+    loading: false,
+    points: [],        // [{ t, lat, lng, pos:[lng,lat] }]，pos 为 GCJ-02
+    idx: 0,
+    elapsed: 0,
+    stepMs: 800,
+    playing: false,
+    finished: false,
+    timer: 0,
+    passedLine: null,
+    fullLine: null,
+    dots: [],
+    arrows: [],
+    car: null,
+    carTimeEl: null,
+    carLookKey: "",
+    hiddenLiveId: "",
+    zones: []          // HA zone.*（GCJ-02），逆地理不可用时用区域名兜底
+  };
+
+  function cssVar(name, fallback) {
+    try {
+      var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    } catch (e) { return fallback; }
+  }
+
+  // 轨迹主色：与人员/设备的虚线（主色蓝、灰）区分开，单独用橙色
+  function trackAccent() { return cssVar("--track-color", "#ff6d00"); }
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function trackTimeLabel(ms) {
+    var d = new Date(ms);
+    var hm = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    if (track.range !== "week") return hm;
+    return pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + hm;
+  }
+
+  function trackFullLabel(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " +
+      pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+  }
+
+  /* 今天 / 昨天 / 近 7 天（按浏览器本地时区的自然日） */
+  function trackRangeBounds(range) {
+    var start = new Date();
+    start.setHours(0, 0, 0, 0);
+    var end = new Date();
+    if (range === "yesterday") {
+      start.setDate(start.getDate() - 1);
+      end = new Date(start);
+      end.setDate(end.getDate() + 1);
+    } else if (range === "week") {
+      start.setDate(start.getDate() - 6);
+    }
+    return { start: start.toISOString(), end: end.toISOString() };
+  }
+
+  function trackEntityName(id) {
+    var it = items.find(function (x) { return x && x.id === id; });
+    return (it && it.name) || id;
+  }
+
+  /* 轨迹设备选择器：所有在卡片 entities 配置里绑定、且有实时坐标的设备都可选（车辆 / 成员 / 人绑定的手表手机等）。
+     点击轨迹图标只弹出选择器，选定具体设备后才进入该设备的轨迹。 */
+  function trackItem(id) {
+    return items.find(function (x) { return x && x.id === id; }) || null;
+  }
+
+  function trackableIds() {
+    return track.entities.filter(function (id) {
+      return items.some(function (x) {
+        return x && x.id === id && isFinite(Number(x.lat)) && isFinite(Number(x.lng));
+      });
+    });
+  }
+
+  function pickerIconHtml(it, name) {
+    if (it && it.photo) {
+      return '<span class="track-pick-ico car"><img alt="" src="' + escapeHtml(it.photo) + '"></span>';
+    }
+    if (it && it.avatar) {
+      return '<span class="track-pick-ico"><img alt="" src="' + escapeHtml(it.avatar) + '"></span>';
+    }
+    return '<span class="track-pick-ico">' + escapeHtml(initials(name)) + "</span>";
+  }
+
+  function renderTrackPicker() {
+    if (!trackPickerEl) return;
+    var ids = trackableIds();
+    if (!ids.length) {
+      trackPickerEl.hidden = true;
+      return;
+    }
+    var html = '<div class="track-picker-title">选择轨迹设备</div>';
+    ids.forEach(function (id) {
+      var it = trackItem(id);
+      var name = (it && it.name) || trackEntityName(id);
+      html += '<button class="track-pick' + (id === track.entity ? " current" : "") +
+        '" type="button" data-entity="' + escapeHtml(id) + '">' +
+        pickerIconHtml(it, name) +
+        '<span class="track-pick-name">' + escapeHtml(name) + "</span></button>";
+    });
+    trackPickerEl.innerHTML = html;
+  }
+
+  function openTrackPicker() {
+    if (!trackPickerEl) return;
+    var ids = trackableIds();
+    if (!ids.length) return;
+    renderTrackPicker();
+    trackPickerEl.hidden = false;
+    if (trackBtnEl) trackBtnEl.setAttribute("aria-expanded", "true");
+  }
+
+  function closeTrackPicker() {
+    if (!trackPickerEl) return;
+    trackPickerEl.hidden = true;
+    if (trackBtnEl) trackBtnEl.setAttribute("aria-expanded", "false");
+  }
+
+  /* ---------- 轨迹点名称：高德 JS API Geocoder 插件 + HA 区域名兜底 ----------
+   * 与 BYD 卡片「定位」页签同一套方案：AMap.Geocoder 走 JS API 通道（带 sdkversion/appname/JSONP 签名），
+   * 请求经 _AMapService 代理转发、jscode 由服务端注入；直接裸调 restapi 会被判平台不匹配。
+   * 逆地理结果按 GCJ-02 坐标（5 位小数）缓存在 localStorage，后续回放/重复打开不再请求。
+   * 若 Key 不支持逆地理（USERKEY 等致命错误），本次会话停用请求，改用 HA zone 名称兜底。 */
+  var REGEO_CACHE_KEY = "amap-regeo-cache-v1";
+  var regeo = {
+    cache: (function () {
+      try {
+        var raw = JSON.parse(localStorage.getItem(REGEO_CACHE_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (e) { return {}; }
+    })(),
+    saveTimer: 0,
+    queue: [],
+    queued: {},
+    current: "",
+    timer: 0,
+    disabled: false,
+    failed: {}
+  };
+
+  function pointCoordKey(pos) {
+    return pos[0].toFixed(5) + "," + pos[1].toFixed(5);
+  }
+
+  function saveRegeoCache() {
+    if (regeo.saveTimer) return;
+    regeo.saveTimer = setTimeout(function () {
+      regeo.saveTimer = 0;
+      try {
+        var keys = Object.keys(regeo.cache);
+        if (keys.length > 400) {
+          keys.sort(function (a, b) { return (regeo.cache[a].t || 0) - (regeo.cache[b].t || 0); });
+          keys.slice(0, keys.length - 400).forEach(function (k) { delete regeo.cache[k]; });
+        }
+        localStorage.setItem(REGEO_CACHE_KEY, JSON.stringify(regeo.cache));
+      } catch (e) { /* 忽略 */ }
+    }, 400);
+  }
+
+  function str(v) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim() : ""; }
+
+  // 高德 JS API 返回的字段可能是字符串 / 数组（如 streetNumber.number=[]）/ { name } 对象
+  function pickStr(v) {
+    if (Array.isArray(v)) return v.map(pickStr).filter(Boolean).join("");
+    if (v && typeof v === "object") return pickStr(v.name);
+    return str(v);
+  }
+
+  function conciseRegeoName(a, addr, rg, resi) {
+    var sn = a.streetNumber || {};
+    var street = pickStr(sn.street) || pickStr(a.street);
+    var num = pickStr(sn.number);
+    var bld = pickStr(a.building);
+    var nb = pickStr(a.neighborhood);
+    var town = pickStr(a.township);
+    var road = (rg && Array.isArray(rg.roads) && rg.roads[0] && str(rg.roads[0].name)) || "";
+    if (resi && resi.name) return str(resi.name);
+    if (bld) return bld;
+    if (nb) return nb;
+    if (street) return street + num;
+    if (road) return road + num;
+    if (town) return town;
+    if (addr) return addr;
+    return pickStr(a.district);
+  }
+
+  var trackGeocoder = null;
+
+  function getTrackGeocoder() {
+    return new Promise(function (resolve, reject) {
+      if (trackGeocoder) { resolve(trackGeocoder); return; }
+      var AMap = window.AMap;
+      if (!AMap) { reject(new Error("no_amap")); return; }
+      var make = function () {
+        try {
+          trackGeocoder = new AMap.Geocoder({ radius: 100, extensions: "all" });
+          resolve(trackGeocoder);
+        } catch (e) { reject(e); }
+      };
+      if (AMap.Geocoder) { make(); return; }
+      if (typeof AMap.plugin !== "function") { reject(new Error("no_plugin")); return; }
+      AMap.plugin("AMap.Geocoder", function () {
+        if (window.AMap && window.AMap.Geocoder) make();
+        else reject(new Error("no_geocoder"));
+      });
+    });
+  }
+
+  function fetchPointName(item) {
+    return getTrackGeocoder().then(function (geocoder) {
+      return new Promise(function (resolve, reject) {
+        geocoder.getAddress([item.lng, item.lat], function (status, result) {
+          if (status === "complete" && result && result.regeocode) {
+            var rg = result.regeocode || {};
+            var a = rg.addressComponent || {};
+            var addr = pickStr(rg.formattedAddress) || pickStr(rg.formatted_address);
+            var pois = Array.isArray(rg.pois) ? rg.pois : [];
+            var resi = null;
+            for (var i = 0; i < pois.length; i++) {
+              if (pois[i] && pois[i].name && /住宅|小区|商务住宅/.test(pois[i].type || "")) { resi = pois[i]; break; }
+            }
+            var name = conciseRegeoName(a, addr, rg, resi);
+            if (!name) { reject(new Error("regeo_empty")); return; }
+            resolve({ n: name, a: addr, t: Date.now() });
+          } else {
+            var info = typeof result === "string" ? result : ((result && (result.info || result.message)) || "");
+            var err = new Error("regeo_" + status + (info ? "_" + info : ""));
+            err.fatal = /USERKEY|INVALID_USER|SERVICE_NOT_AVAILABLE|DAILY_QUERY_OVER_LIMIT|PERMISSION|INSUFFICIENT/i.test(String(info));
+            reject(err);
+          }
+        });
+      });
+    });
+  }
+
+  function zoneNameForPoint(p) {
+    var best = "";
+    var bestD = Infinity;
+    (track.zones || []).forEach(function (z) {
+      if (!z || !z.pos || !isFinite(z.pos[0]) || !isFinite(z.pos[1])) return;
+      var dx = (p.pos[0] - z.pos[0]) * 111320 * Math.cos(p.pos[1] * Math.PI / 180);
+      var dy = (p.pos[1] - z.pos[1]) * 110540;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      var r = Number(z.radius || 100);
+      if (d <= r && d < bestD) { bestD = d; best = z.name || ""; }
+    });
+    return best;
+  }
+
+  function refreshTrackLabels() {
+    if (!track.active || !track.points.length) return;
+    updateTrackStatus();
+  }
+
+  function applyPointName(key, data) {
+    var changed = false;
+    track.points.forEach(function (p) {
+      if (pointCoordKey(p.pos) !== key) return;
+      if (data && data.n) { p.name = data.n; p.addr = data.a || p.addr || ""; p.nameState = "ok"; changed = true; }
+    });
+    if (changed) refreshTrackLabels();
+  }
+
+  function failPointName(key) {
+    var changed = false;
+    track.points.forEach(function (p) {
+      if (pointCoordKey(p.pos) !== key) return;
+      if (p.nameState === "ok") return;
+      p.nameState = "fail";
+      p.addr = p.addr || "";
+      if (!p.name) p.name = zoneNameForPoint(p);
+      changed = true;
+    });
+    if (changed) refreshTrackLabels();
+  }
+
+  function regeoPump() {
+    if (regeo.current) return;
+    var item = regeo.queue.shift();
+    if (!item) return;
+    delete regeo.queued[item.key];
+    if (regeo.disabled || regeo.failed[item.key] || (regeo.cache[item.key] && regeo.cache[item.key].n)) {
+      if (regeo.cache[item.key] && regeo.cache[item.key].n) applyPointName(item.key, regeo.cache[item.key]);
+      else failPointName(item.key);
+      regeoPump();
+      return;
+    }
+    regeo.current = item.key;
+    var settled = false;
+    var done = function (ok, data, fatal) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(regeo.timer);
+      regeo.timer = 0;
+      regeo.current = "";
+      if (ok && data && data.n) {
+        regeo.cache[item.key] = data;
+        saveRegeoCache();
+        applyPointName(item.key, data);
+      } else {
+        regeo.failed[item.key] = true;
+        if (fatal) {
+          regeo.disabled = true;
+          // 停用后清空排队项，全部用区域名兜底
+          var rest = regeo.queue.splice(0, regeo.queue.length);
+          regeo.queued = {};
+          rest.forEach(function (x) { regeo.failed[x.key] = true; failPointName(x.key); });
+        }
+        failPointName(item.key);
+      }
+      regeoPump();
+    };
+    regeo.timer = setTimeout(function () { done(false, null, false); }, 8000);
+    fetchPointName(item).then(function (data) {
+      done(true, data, false);
+    }, function (err) {
+      done(false, null, !!(err && err.fatal));
+    });
+  }
+
+  function ensurePointName(p, front) {
+    if (!p) return;
+    if (p.nameState === "ok" || p.nameState === "pending") return;
+    var key = pointCoordKey(p.pos);
+    var c = regeo.cache[key];
+    if (c && c.n) {
+      p.name = c.n; p.addr = c.a || p.addr || ""; p.nameState = "ok";
+      refreshTrackLabels();
+      return;
+    }
+    if (regeo.failed[key] || regeo.current === key) return;
+    if (regeo.queued[key]) {
+      if (front) {
+        // 当前到达/点击的点优先插到队首
+        regeo.queue = regeo.queue.filter(function (x) { return x.key !== key; });
+        regeo.queue.unshift({ key: key, lng: p.pos[0], lat: p.pos[1] });
+      }
+      return;
+    }
+    if (regeo.disabled) { regeo.failed[key] = true; failPointName(key); return; }
+    p.nameState = "pending";
+    regeo.queued[key] = true;
+    var item = { key: key, lng: p.pos[0], lat: p.pos[1] };
+    if (front) regeo.queue.unshift(item); else regeo.queue.push(item);
+    regeoPump();
+  }
+
+  function prefetchTrackNames() {
+    track.points.forEach(function (p) { ensurePointName(p, false); });
+  }
+
+  function setTrackStatus(text) {
+    if (trackStatusEl) trackStatusEl.textContent = text || "";
+  }
+
+  function updateTrackPlayBtn() {
+    if (!trackPlayEl) return;
+    trackPlayEl.disabled = track.loading || track.points.length < 2;
+    trackPlayEl.textContent = track.playing ? "❚❚" : "▶";
+    trackPlayEl.setAttribute("aria-label", track.playing ? "暂停轨迹" : "播放轨迹");
+  }
+
+  function syncTrackControls() {
+    if (!trackBarEl) return;
+    var has = track.entities.length > 0;
+    if (!has) {
+      trackBarEl.hidden = true;
+      if (trackBtnEl) trackBtnEl.hidden = true;
+      closeTrackPicker();
+      return;
+    }
+    // 轨迹默认关闭：只显示右下角轨迹图标；点击图标先选设备，选定后才展开控制条
+    trackBarEl.hidden = !track.active;
+    if (trackBtnEl) trackBtnEl.hidden = track.active;
+    trackRangeEls.forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-range") === track.range);
+    });
+    if (trackDevEl) {
+      if (track.active && track.entity) {
+        var curName = trackEntityName(track.entity);
+        trackDevEl.hidden = false;
+        trackDevEl.textContent = curName;
+        trackDevEl.setAttribute("aria-label", "切换轨迹设备，当前：" + curName);
+      } else {
+        trackDevEl.hidden = true;
+      }
+    }
+  }
+
+  function hideLiveMarker(id) {
+    if (!id) return;
+    var mk = markers.get(id);
+    if (mk) { try { mk.hide(); } catch (e) { /* 忽略 */ } }
+    var inf = markerInfos.get(id);
+    if (inf) inf.trackHidden = true;
+    if (track.hiddenLiveId && track.hiddenLiveId !== id) restoreLiveMarker(track.hiddenLiveId);
+    track.hiddenLiveId = id;
+    scheduleLayout();
+  }
+
+  function restoreLiveMarker(id) {
+    var target = id || track.hiddenLiveId;
+    if (!target) return;
+    var mk = markers.get(target);
+    if (mk) { try { mk.show(); } catch (e) { /* 忽略 */ } }
+    var inf = markerInfos.get(target);
+    if (inf) inf.trackHidden = false;
+    if (track.hiddenLiveId === target) track.hiddenLiveId = "";
+    scheduleLayout();
+  }
+
+  function stopTrackTimer() {
+    if (track.timer) { clearInterval(track.timer); track.timer = 0; }
+  }
+
+  function setTrackTimeTag(timeText, nameText) {
+    if (!track.carTimeEl) return;
+    if (!timeText) { track.carTimeEl.hidden = true; return; }
+    track.carTimeEl.hidden = false;
+    var te = track.carTimeEl.querySelector(".tt-time");
+    var ne = track.carTimeEl.querySelector(".tt-name");
+    if (te) te.textContent = timeText;
+    if (ne) {
+      if (nameText) { ne.hidden = false; ne.textContent = nameText; ne.title = nameText; }
+      else { ne.hidden = true; ne.textContent = ""; }
+    }
+  }
+
+  function updateTrackStatus() {
+    var pts = track.points;
+    if (!pts.length) return;
+    var p = pts[Math.min(track.idx, pts.length - 1)];
+    ensurePointName(p, true);
+    if (track.idx + 1 < pts.length) ensurePointName(pts[track.idx + 1], true);
+    setTrackTimeTag(trackTimeLabel(p.t), p.name || "");
+    setTrackStatus(trackTimeLabel(p.t) + " · " + (p.name ? p.name + " · " : "") + (track.idx + 1) + "/" + pts.length);
+  }
+
+  /* 已经走过的路段连成实线，并高亮已到达的定位点 */
+  function updateTrackPassed(idx, frac) {
+    var pts = track.points;
+    if (!pts.length) return;
+    if (track.passedLine && pts.length > 1) {
+      var path = [];
+      var last = Math.min(idx, pts.length - 1);
+      for (var k = 0; k <= last; k++) path.push(pts[k].pos);
+      if (frac > 0 && idx < pts.length - 1) {
+        var a = pts[idx], b = pts[idx + 1];
+        path.push([a.pos[0] + (b.pos[0] - a.pos[0]) * frac, a.pos[1] + (b.pos[1] - a.pos[1]) * frac]);
+      }
+      try { track.passedLine.setPath(path); } catch (e) { /* 忽略 */ }
+    }
+    track.dots.forEach(function (d, i) {
+      d.el.classList.toggle("on", i <= idx);
+    });
+  }
+
+  function placeTrackCar(pos) {
+    if (track.car) { try { track.car.setPosition(pos); } catch (e) { /* 忽略 */ } }
+  }
+
+  function tickTrack() {
+    var pts = track.points;
+    var n = pts.length;
+    if (!track.playing || n < 2) return;
+    track.elapsed += 40;
+    var a = pts[track.idx], b = pts[track.idx + 1];
+    var glide = track.stepMs * 0.72;
+    var f = Math.min(1, track.elapsed / glide);
+    var e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+    placeTrackCar([a.pos[0] + (b.pos[0] - a.pos[0]) * e, a.pos[1] + (b.pos[1] - a.pos[1]) * e]);
+    updateTrackPassed(track.idx, e);
+    if (track.elapsed >= track.stepMs) {
+      track.elapsed = 0;
+      track.idx += 1;
+      if (track.idx >= n - 1) {
+        track.idx = n - 1;
+        updateTrackPassed(track.idx, 0);
+        updateTrackStatus();
+        finishTrackPlayback();
+        return;
+      }
+      updateTrackStatus();
+    }
+  }
+
+  function finishTrackPlayback() {
+    stopTrackTimer();
+    track.playing = false;
+    track.finished = true;
+    updateTrackPlayBtn();
+  }
+
+  function startTrackPlayback() {
+    stopTrackTimer();
+    var n = track.points.length;
+    track.idx = 0;
+    track.elapsed = 0;
+    track.playing = false;
+    track.finished = false;
+    if (n >= 2) track.stepMs = Math.max(260, Math.min(1100, Math.round(26000 / (n - 1))));
+    placeTrackCar(track.points[0].pos);
+    updateTrackPassed(0, 0);
+    updateTrackStatus();
+    if (n >= 2) {
+      track.playing = true;
+      track.timer = setInterval(tickTrack, 40);
+    } else {
+      track.finished = true;
+    }
+    updateTrackPlayBtn();
+  }
+
+  function toggleTrackPlay() {
+    var n = track.points.length;
+    if (n < 2 || track.loading) return;
+    if (track.playing) {
+      stopTrackTimer();
+      track.playing = false;
+      updateTrackPlayBtn();
+      return;
+    }
+    if (track.finished || track.idx >= n - 1) {
+      startTrackPlayback();
+      return;
+    }
+    track.playing = true;
+    track.timer = setInterval(tickTrack, 40);
+    updateTrackPlayBtn();
+  }
+
+  function clearTrackVisuals() {
+    stopTrackTimer();
+    if (map) {
+      [track.passedLine, track.fullLine, track.car].forEach(function (o) {
+        if (o) { try { map.remove(o); } catch (e) { /* 忽略 */ } }
+      });
+      track.dots.forEach(function (d) { try { map.remove(d.marker); } catch (e) { /* 忽略 */ } });
+      track.arrows.forEach(function (m) { try { map.remove(m); } catch (e) { /* 忽略 */ } });
+    }
+    track.passedLine = null;
+    track.fullLine = null;
+    track.car = null;
+    track.carTimeEl = null;
+    track.carLookKey = "";
+    track.dots = [];
+    track.arrows = [];
+    track.styleInfo = null;
+    restoreLiveMarker();
+  }
+
+  var TRACK_TIME_HTML = '<div class="track-time" hidden><div class="tt-time"></div><div class="tt-name" hidden></div></div>';
+
+  function makeTrackCarContent(item) {
+    var content = document.createElement("div");
+    var name = (item && item.name) || trackEntityName(track.entity);
+    var photo = item && item.photo;
+    var avatar = item && item.avatar && !photo;
+    content.className = "pin track" + (photo ? " car" : "") + (avatar ? " avatar" : "");
+    if (photo) {
+      content.innerHTML = '<img class="pin-car" alt="">' + TRACK_TIME_HTML;
+      var pic = content.querySelector(".pin-car");
+      if (item.photo_tint === "shiguang") pic.classList.add("tint-shiguang");
+      pic.addEventListener("error", function () {
+        if (!content.isConnected) return; // 轨迹已清理/重建，忽略旧节点
+        content.className = "pin track";
+        content.innerHTML = '<div class="pin-ball"><span></span></div>' + TRACK_TIME_HTML;
+        content.querySelector(".pin-ball span").textContent = initials(name);
+        track.carTimeEl = content.querySelector(".track-time");
+        updateTrackStatus();
+      }, { once: true });
+      pic.src = photo;
+    } else if (avatar) {
+      content.innerHTML = '<div class="pin-avatar"><img class="pin-avatar-img" alt=""></div>' + TRACK_TIME_HTML;
+      content.querySelector(".pin-avatar-img").src = item.avatar;
+    } else {
+      content.innerHTML = '<div class="pin-ball"><span></span></div>' + TRACK_TIME_HTML;
+      content.querySelector(".pin-ball span").textContent = initials(name);
+    }
+    return content;
+  }
+
+  function buildTrackVisuals() {
+    if (!map || !window.AMap) return;
+    clearTrackVisuals();
+    var AMap = window.AMap;
+    var accent = trackAccent();
+    var pts = track.points;
+    if (!pts.length) return;
+
+    if (track.entity) hideLiveMarker(track.entity);
+
+    if (pts.length > 1) {
+      // 完整轨迹（带箭头的虚线，未走部分淡显）
+      track.fullLine = new AMap.Polyline({
+        path: pts.map(function (p) { return p.pos; }),
+        strokeColor: accent, strokeOpacity: 0.45, strokeWeight: 2.5, strokeStyle: "dashed",
+        strokeDasharray: [7, 5], zIndex: 115, lineJoin: "round"
+      });
+      map.add(track.fullLine);
+      // 已经过的路段（同色虚线加粗高亮）
+      track.passedLine = new AMap.Polyline({
+        path: [pts[0].pos],
+        strokeColor: accent, strokeOpacity: 0.95, strokeWeight: 3, strokeStyle: "dashed",
+        strokeDasharray: [7, 5], zIndex: 116, lineJoin: "round", lineCap: "butt"
+      });
+      map.add(track.passedLine);
+      track.styleInfo = {
+        color: accent,
+        full: { style: "dashed", dash: [7, 5], weight: 2.5, opacity: 0.45 },
+        passed: { style: "dashed", dash: [7, 5], weight: 3, opacity: 0.95 }
+      };
+
+      // 方向箭头：按屏幕间距沿每段虚线摆放，随路段走向旋转（方向 = 时间先后）
+      for (var ai = 0; ai < pts.length - 1; ai++) {
+        var pa0 = pts[ai].pos, pb0 = pts[ai + 1].pos;
+        if (Math.abs(pa0[0] - pb0[0]) < 1e-7 && Math.abs(pa0[1] - pb0[1]) < 1e-7) continue;
+        var sx0, sy0, sx1, sy1;
+        try {
+          var ca = map.lngLatToContainer(new AMap.LngLat(pa0[0], pa0[1]));
+          var cb = map.lngLatToContainer(new AMap.LngLat(pb0[0], pb0[1]));
+          sx0 = ca.x; sy0 = ca.y; sx1 = cb.x; sy1 = cb.y;
+        } catch (e) { continue; }
+        var ddx = sx1 - sx0, ddy = sy1 - sy0;
+        var segPx = Math.sqrt(ddx * ddx + ddy * ddy);
+        if (!isFinite(segPx) || segPx < 26) continue; // 太短的段不放箭头，避免挤在一起
+        var deg = Math.atan2(ddy, ddx) * 180 / Math.PI + 90; // 三角默认朝上
+        var nArrow = Math.max(1, Math.round(segPx / 64));
+        for (var ak = 0; ak < nArrow; ak++) {
+          var f = (ak + 0.5) / nArrow;
+          var arrowEl = document.createElement("div");
+          arrowEl.className = "track-arrow";
+          arrowEl.style.transform = "rotate(" + deg.toFixed(1) + "deg)";
+          var am = new AMap.Marker({
+            position: [pa0[0] + (pb0[0] - pa0[0]) * f, pa0[1] + (pb0[1] - pa0[1]) * f],
+            content: arrowEl, anchor: "center", zIndex: 117, bubble: false
+          });
+          map.add(am);
+          track.arrows.push(am);
+        }
+      }
+    }
+
+    // 定位点编号圆点：显示先后顺序，点击看名称/时间
+    pts.forEach(function (p, i) {
+      var el = document.createElement("div");
+      el.className = "track-dot" + (i === 0 ? " start" : "");
+      el.textContent = String(i + 1);
+      var m = new AMap.Marker({ position: p.pos, content: el, anchor: "center", zIndex: 118 });
+      m.on("click", function (ev) {
+        if (ev && ev.originEvent) ev.originEvent.stopPropagation();
+        ensurePointName(p, true);
+        currentInfoId = "__custom__";
+        showInfo("定位点 " + (i + 1) + "/" + pts.length,
+          (p.name ? "<div><b>" + escapeHtml(p.name) + "</b></div>" : "") +
+          (p.addr ? '<div class="muted">' + escapeHtml(p.addr) + "</div>" : "") +
+          "<div>时间：" + escapeHtml(trackFullLabel(p.t)) + "</div>" +
+          '<div class="muted">坐标：' + p.lat.toFixed(5) + ", " + p.lng.toFixed(5) + "</div>", p.pos);
+      });
+      map.add(m);
+      track.dots.push({ marker: m, el: el });
+    });
+
+    // 回放用的汽车图标（与实时图标同款）
+    var item = items.find(function (x) { return x && x.id === track.entity; });
+    var content = makeTrackCarContent(item);
+    track.carTimeEl = content.querySelector(".track-time");
+    track.carLookKey = trackLookKey(item);
+    track.car = new AMap.Marker({
+      position: pts[0].pos, content: content, anchor: "center", zIndex: 185
+    });
+    track.car.on("click", function (ev) {
+      if (ev && ev.originEvent) ev.originEvent.stopPropagation();
+      if (!track.points.length) return;
+      var p = track.points[Math.min(track.idx, track.points.length - 1)];
+      currentInfoId = "__custom__";
+      showInfo(trackEntityName(track.entity),
+        (p.name ? "<div><b>" + escapeHtml(p.name) + "</b></div>" : "") +
+        (p.addr ? '<div class="muted">' + escapeHtml(p.addr) + "</div>" : "") +
+        "<div>轨迹时间：" + escapeHtml(trackFullLabel(p.t)) + "</div>" +
+        '<div class="muted">共 ' + track.points.length + " 个定位点</div>", track.car.getPosition());
+    });
+    map.add(track.car);
+
+    // 后台按顺序预取各定位点名称（已缓存的不再请求）
+    prefetchTrackNames();
+  }
+
+  function trackLookKey(item) {
+    if (!item) return "";
+    return [item.photo || "", item.photo_tint || "", item.name || "", item.avatar || ""].join("|");
+  }
+
+  function refreshTrackCarLook() {
+    if (!track.active || !track.car || !map) return;
+    var item = items.find(function (x) { return x && x.id === track.entity; });
+    var key = trackLookKey(item);
+    if (key === track.carLookKey) return;
+    track.carLookKey = key;
+    var content = makeTrackCarContent(item);
+    track.carTimeEl = content.querySelector(".track-time");
+    try { track.car.setContent(content); } catch (e) { /* 忽略 */ }
+    updateTrackStatus();
+  }
+
+  function fitTrack() {
+    if (!map || !track.points.length) return;
+    try {
+      var lngs = track.points.map(function (p) { return p.pos[0]; });
+      var lats = track.points.map(function (p) { return p.pos[1]; });
+      var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
+      var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+      if (maxLng - minLng < 0.004 && maxLat - minLat < 0.004) {
+        // 轨迹范围很小（例如停车未动）：用中级缩放居中，避免被放大到街道级看不到周边
+        var zoomCap = Math.min(16, Number((cfg && cfg.zoom) || 14) + 1);
+        map.setZoomAndCenter(zoomCap, [(minLng + maxLng) / 2, (minLat + maxLat) / 2], true);
+        return;
+      }
+      if (window.AMap.Bounds) {
+        map.setBounds(new window.AMap.Bounds([minLng, minLat], [maxLng, maxLat]), false, [70, 90, 96, 90]);
+      } else {
+        map.setFitView(null, false, [70, 90, 96, 90]);
+      }
+    } catch (e) { /* 忽略，保持当前视野 */ }
+  }
+
+  function clearTrackData() {
+    stopTrackTimer();
+    track.playing = false;
+    track.finished = false;
+    clearTrackVisuals();
+    track.points = [];
+    track.idx = 0;
+    track.elapsed = 0;
+  }
+
+  function requestTrack() {
+    if (!track.entity) return;
+    track.reqId += 1;
+    track.loading = true;
+    clearTrackData();
+    updateTrackPlayBtn();
+    setTrackStatus("加载中…");
+    var b = trackRangeBounds(track.range);
+    post({ type: "history_request", reqId: track.reqId, entity: track.entity, start: b.start, end: b.end });
+  }
+
+  function onTrackHistory(d) {
+    if (!track.active || !d || Number(d.reqId) !== track.reqId) return;
+    track.loading = false;
+    if (d.error) {
+      track.points = [];
+      setTrackStatus("轨迹不可用");
+      updateTrackPlayBtn();
+      return;
+    }
+    var raw = Array.isArray(d.points) ? d.points : [];
+    track.points = raw.map(function (p) {
+      var gcj = wgs84ToGcj02(Number(p[1]), Number(p[2]));
+      return { t: Number(p[0]), lat: Number(p[1]), lng: Number(p[2]), pos: gcj, name: "", addr: "", nameState: "" };
+    }).filter(function (p) { return isFinite(p.t) && isFinite(p.pos[0]) && isFinite(p.pos[1]); })
+      .sort(function (a, b) { return a.t - b.t; });
+    if (!track.points.length) {
+      clearTrackVisuals();
+      setTrackStatus("无记录");
+      updateTrackPlayBtn();
+      return;
+    }
+    if (!map || !loaded) {
+      // 地图尚未就绪（例如并发配置消息导致时序提前）：等地图创建完成后再画
+      ensureMap().then(function () {
+        if (track.active && Number(d.reqId) === track.reqId && track.points.length) {
+          buildTrackVisuals();
+          fitTrack();
+          startTrackPlayback();
+        }
+      });
+      return;
+    }
+    buildTrackVisuals();
+    fitTrack();
+    startTrackPlayback();
+  }
+
+  function enterTrack(range) {
+    if (!track.entities.length) return;
+    if (!track.entity) { openTrackPicker(); return; } // 必须先选择设备
+    if (range) track.range = range;
+    track.active = true;
+    closeTrackPicker();
+    syncTrackControls();
+    requestTrack();
+  }
+
+  function exitTrack() {
+    track.active = false;
+    track.reqId += 1;   // 让在途响应失效
+    track.loading = false;
+    clearTrackData();
+    setTrackStatus("");
+    syncTrackControls();
+    updateTrackPlayBtn();
+  }
+
+  function initTrackFromConfig() {
+    if (!trackBarEl) return;
+    var hist = (cfg && Array.isArray(cfg.history)) ? cfg.history.filter(function (x) { return typeof x === "string" && x; }) : [];
+    track.entities = hist;
+    track.zones = (cfg && Array.isArray(cfg.zones) ? cfg.zones : []).map(function (z) {
+      var lat = Number(z && z.lat), lng = Number(z && z.lng);
+      if (!isFinite(lat) || !isFinite(lng)) return null;
+      return { name: String((z && z.name) || ""), radius: Number(z.radius || 100), pos: wgs84ToGcj02(lat, lng) };
+    }).filter(Boolean);
+    if (hist.length) {
+      if (track.entity && hist.indexOf(track.entity) < 0) track.entity = "";
+      if (track.active && !track.entity) { exitTrack(); return; }
+      if (trackPickerEl && !trackPickerEl.hidden) renderTrackPicker();
+      syncTrackControls();
+      // 轨迹默认关闭：只显示右下角轨迹图标，点击后先选设备再进入
+      if (track.active) refreshTrackCarLook();
+    } else {
+      if (track.active) exitTrack();
+      closeTrackPicker();
+      syncTrackControls();
+    }
+  }
+
+  if (trackBarEl) {
+    trackRangeEls.forEach(function (b) {
+      b.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var r = b.getAttribute("data-range");
+        if (!r) return;
+        if (r !== track.range) {
+          track.range = r;
+          syncTrackControls();
+        }
+        requestTrack();
+      });
+    });
+    if (trackPlayEl) {
+      trackPlayEl.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        toggleTrackPlay();
+      });
+    }
+    if (trackCloseEl) {
+      trackCloseEl.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        exitTrack();
+      });
+    }
+  }
+  /* 轨迹控制条上的当前设备按钮：点击重新弹出设备选择器 */
+  if (trackDevEl) {
+    trackDevEl.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (trackPickerEl && !trackPickerEl.hidden) closeTrackPicker();
+      else openTrackPicker();
+    });
+  }
+  /* 设备选择器：选定设备后才进入并加载该设备轨迹 */
+  if (trackPickerEl) {
+    trackPickerEl.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var btn = ev.target && ev.target.closest ? ev.target.closest(".track-pick") : null;
+      if (!btn) return;
+      ev.preventDefault();
+      var id = btn.getAttribute("data-entity");
+      if (!id) return;
+      track.entity = id;
+      closeTrackPicker();
+      if (track.active) {
+        syncTrackControls();
+        requestTrack();
+      } else {
+        enterTrack(track.range);
+      }
+    });
+  }
+  if (trackBtnEl) {
+    trackBtnEl.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (trackPickerEl && !trackPickerEl.hidden) closeTrackPicker();
+      else openTrackPicker();
+    });
+  }
+  // 点击地图或页面其他位置时收起设备选择器
+  document.addEventListener("click", function (ev) {
+    if (!trackPickerEl || trackPickerEl.hidden) return;
+    var t = ev.target;
+    if (trackPickerEl.contains(t) ||
+        (trackBtnEl && trackBtnEl.contains(t)) ||
+        (trackDevEl && trackDevEl.contains(t))) return;
+    closeTrackPicker();
+  });
+
+  // 调试/自动化检查用（只读）
+  window.__amapTrack = function () {
+    var p = track.points.length ? track.points[Math.min(track.idx, track.points.length - 1)] : null;
+    var tt = track.carTimeEl ? track.carTimeEl.querySelector(".tt-time") : null;
+    var tn = track.carTimeEl ? track.carTimeEl.querySelector(".tt-name") : null;
+    return {
+      active: track.active, entity: track.entity, range: track.range,
+      pickerOpen: !!(trackPickerEl && !trackPickerEl.hidden),
+      pickerDevices: trackableIds(),
+      entities: track.entities,
+      loading: track.loading, playing: track.playing, finished: track.finished,
+      n: track.points.length, idx: track.idx,
+      status: trackStatusEl ? trackStatusEl.textContent : "",
+      time: tt && track.carTimeEl && !track.carTimeEl.hidden ? tt.textContent : "",
+      name: tn && !tn.hidden ? tn.textContent : "",
+      curName: p ? (p.name || "") : "",
+      curAddr: p ? (p.addr || "") : "",
+      named: track.points.filter(function (x) { return x.nameState === "ok"; }).length,
+      names: track.points.filter(function (x) { return !!x.name; }).length,
+      regeo: { disabled: regeo.disabled, failed: Object.keys(regeo.failed).length, queued: regeo.queue.length, current: regeo.current, cached: Object.keys(regeo.cache).length },
+      passed: track.passedLine ? track.passedLine.getPath().length : 0,
+      dots: track.dots.length,
+      arrows: track.arrows.length,
+      lineStyle: track.styleInfo,
+      arrowColor: track.arrows.length ? getComputedStyle(track.arrows[0].getContent ? track.arrows[0].getContent() : document.body).borderBottomColor : "",
+      hiddenLive: track.hiddenLiveId || "",
+      car: track.car ? (function () { var c = track.car.getPosition(); return c ? [c.getLng(), c.getLat()] : null; })() : null
+    };
+  };
+
+  /* ---------- 与父页面通信 ---------- */
+  window.addEventListener("message", function (ev) {
+    var d = ev.data;
+    if (!d || typeof d !== "object" || d.source !== "amap-card") return;
+
+    if (d.type === "config") {
+      cfg = d.config || {};
+      if (cfg.amap_key) amapKey = String(cfg.amap_key);
+      if (cfg.service_host) amapServiceHost = String(cfg.service_host);
+      if (cfg.amap_security_code) amapSecurityCode = String(cfg.amap_security_code);
+      if (cfg.dark !== undefined) dark = !!cfg.dark;
+      if (!amapKey) {
+        // 卡片侧会等 /api/amap_map_config 返回 Key 后才下发 config；
+        // 走到这里说明站点配置获取失败（config_error）或旧版卡片下发了空 Key。
+        if (cfg.config_error) setStatus("获取高德 Key 失败，请检查网络后刷新页面", true);
+        else setStatus("正在加载高德地图…", false);
+        return;
+      }
+      ensureMap().then(function () {
+        applyHomeMarker(window.AMap);
+        applyDark();
+        initTrackFromConfig();
+      });
+    } else if (d.type === "state") {
+      items = Array.isArray(d.items) ? d.items : [];
+      updateMarkers();
+      if (trackPickerEl && !trackPickerEl.hidden) renderTrackPicker();
+      if (trackDevEl && !trackDevEl.hidden && track.entity) trackDevEl.textContent = trackEntityName(track.entity);
+    } else if (d.type === "dark") {
+      dark = !!d.dark;
+      applyDark();
+    } else if (d.type === "history") {
+      onTrackHistory(d);
+    }
+  });
+
+  // 通知父页面：iframe 已就绪，可以发 config / state 了
+  post({ type: "hello" });
+})();
+</script>
+</body>
+</html>

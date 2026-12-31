@@ -207,13 +207,24 @@ async def _async_register_lovelace_card(hass: HomeAssistant) -> None:
             return "latest"
 
     version = await hass.async_add_executor_job(_read_card_version)
-    url = f"/{DOMAIN}/byd-china-card.js?v={version}"
-    target = f"/{DOMAIN}/byd-china-card.js"
+    targets = [
+        (
+            f"/{DOMAIN}/byd-china-card.js",
+            f"/{DOMAIN}/byd-china-card.js?v={version}",
+        )
+    ]
+    if (www_dir / "amap-map-card.js").is_file():
+        targets.append(
+            (
+                f"/{DOMAIN}/amap-map-card.js",
+                f"/{DOMAIN}/amap-map-card.js?v={version}",
+            )
+        )
 
     # Ensure the storage collection is loaded before inspecting async_items().
     await resources.async_get_info()
 
-    async def _write(key: str) -> None:
+    async def _write(target: str, url: str, key: str) -> None:
         for item in resources.async_items():
             if str(item.get("url", "")).split("?")[0] == target:
                 if item.get("url") != url or item.get("type") != "module":
@@ -222,18 +233,21 @@ async def _async_register_lovelace_card(hass: HomeAssistant) -> None:
                     )
                 return
         await resources.async_create_item({"url": url, key: "module"})
-        _LOGGER.info("Registered BYD China Lovelace card resource: %s", url)
+        _LOGGER.info("Registered BYD China Lovelace resource: %s", url)
 
     # HA 2025.12+ expects "res_type" for writes; older releases used "type".
-    try:
-        await _write("res_type")
-    except Exception:  # noqa: BLE001
+    for target, url in targets:
         try:
-            await _write("type")
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.warning(
-                "Unable to register BYD China Lovelace card resource: %s", err
-            )
+            await _write(target, url, "res_type")
+        except Exception:  # noqa: BLE001
+            try:
+                await _write(target, url, "type")
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning(
+                    "Unable to register BYD China Lovelace card resource %s: %s",
+                    url,
+                    err,
+                )
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
