@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2027.01.01.4';
+const CARD_VERSION = '2027.01.01.5';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -1039,10 +1039,11 @@ class BydChinaCard extends HTMLElement {
   }
 
   // 解析当前左列页签下标：优先内存值，其次本地保存的位置，最后跟随当前页签（首次默认第 1、2 个）
+  // 显式配置 default_tab（HA 原生多视图每页固定初始页签）时不读取上次滑动记忆，避免从其它原生页签进来时被带偏
   _resolvePair(ids) {
     const maxPair = this._maxPair(ids);
     let p = Number.isInteger(this._pair) ? this._pair : null;
-    if (p == null) {
+    if (p == null && !this._config.default_tab) {
       let stored = '';
       try { stored = localStorage.getItem(this._pairKey()) || ''; } catch (_) { /* ignore */ }
       if (stored !== '' && Number.isInteger(Number(stored))) p = Number(stored);
