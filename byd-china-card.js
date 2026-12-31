@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.31.10';
+const CARD_VERSION = '2026.12.31.11';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -1767,12 +1767,9 @@ class BydChinaCard extends HTMLElement {
   _locMapBlock() {
     const pos = this._currentPosition();
     if (!pos.has || !pos.gcj) return '';
-    this._maybeReverseGeocode(pos.gcj[0], pos.gcj[1]);
     const mapUrl = this._loadPrefs().map_url || DEFAULT_MAP_URL;
-    const label = this._geocode?.address || '当前位置';
-    return `<a class="loc-map" href="${esc(mapUrl)}" title="在地图中查看当前位置（${esc(label)}）">
+    return `<a class="loc-map" href="${esc(mapUrl)}" title="在地图中查看当前位置">
       <div class="loc-map-canvas" aria-hidden="true"></div>
-      <span class="loc-map-chip"><ha-icon icon="mdi:car-electric"></ha-icon><span>${esc(label)}</span></span>
       <span class="loc-map-go">查看地图<ha-icon icon="mdi:chevron-right"></ha-icon></span>
     </a>`;
   }
@@ -1937,7 +1934,7 @@ class BydChinaCard extends HTMLElement {
         ['btn_flash_lights', '闪灯鸣笛', 'mdi:car-light-high', ''],
       ] },
     ];
-    return `<div class="panel">
+    return `<div class="panel actions-panel">
       <div class="surface">
         ${this._sectionHead('远程控制', '由比亚迪云端执行')}
         <div class="act-groups">${groups.map((g) => `
@@ -2288,8 +2285,8 @@ class BydChinaCard extends HTMLElement {
       .hero-car-wrap { position: relative; display: flex; align-items: center; gap: 6px; min-height: 150px; width: 100%; }
       /* 车辆图片：宽度为整行 60%，扣除右侧电量条宽度后在剩余空间内水平居中（左右 auto margin） */
       .hero-car-wrap.has-photo .hero-car { display: none; }
-      /* 车图右移：左侧留出 64px 给 HUD，剩余空间内靠右到底（与右侧电量条保留 8px 间隙），避免被时速/温度标签压住车头 */
-      .hero-car-photo { position: relative; z-index: 1; flex: 0 1 58%; width: 58%; margin: 0 0 0 auto; padding: 0; background: transparent; border: 0; box-shadow: none; }
+      /* 车图在整行内水平居中（原靠右贴电量条偏右），左侧与时速/温度 HUD 留出间距 */
+      .hero-car-photo { position: relative; z-index: 1; flex: 0 1 57%; width: 57%; margin: 0 auto; padding: 0; background: transparent; border: 0; box-shadow: none; }
       .hero-car-photo::before { content: ''; position: absolute; left: -8%; right: -8%; bottom: -4%; height: 52%;
         border-radius: 50%; pointer-events: none; z-index: 0;
         background: radial-gradient(ellipse at center, rgba(76,201,255,.22), rgba(76,201,255,0) 70%);
@@ -2526,6 +2523,16 @@ class BydChinaCard extends HTMLElement {
       .btn.icon-only { width: 38px; padding: 9px 0; }
       .btn:disabled { opacity: .38; cursor: not-allowed; transform: none; }
       .btn.danger { color: #fff; border-color: transparent; background: linear-gradient(135deg, #ff6b6b, #e53950); }
+      /* 控制页（紧凑卡片，保证 9 个按键一屏展示） */
+      .actions-panel .surface { padding: 10px 12px; }
+      .actions-panel .section-head { margin-bottom: 7px; }
+      .actions-panel .action-grid { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 7px; }
+      .actions-panel .action-btn { gap: 5px; padding: 8px 5px; border-radius: 10px; font-size: 11px; }
+      .actions-panel .action-icon { width: 30px; height: 30px; border-radius: 9px; }
+      .actions-panel .action-icon ha-icon { --mdc-icon-size: 17px; }
+      .actions-panel .act-groups { gap: 9px; }
+      .actions-panel .act-group-head { margin-bottom: 5px; font-size: 10px; }
+      .actions-panel .footnote { margin-top: 9px; font-size: 10px; line-height: 1.5; }
       .action-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
       .action-btn { flex-direction: column; gap: 8px; padding: 15px 8px; }
       .action-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
@@ -2551,12 +2558,6 @@ class BydChinaCard extends HTMLElement {
       .loc-map-canvas { position: absolute; inset: 0; pointer-events: none; }
       .loc-map-host { position: absolute; inset: 0; }
       .loc-map-pin { pointer-events: none; filter: drop-shadow(0 3px 5px rgba(4,12,28,.45)); }
-      .loc-map-chip { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); display: inline-flex; align-items: center; gap: 4px;
-        padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; line-height: 1.2; color: var(--primary-text-color);
-        background: color-mix(in srgb, var(--card-background-color, #fff) 78%, transparent); backdrop-filter: blur(8px);
-        border: 1px solid var(--byd-border); }
-      .loc-map-chip ha-icon { --mdc-icon-size: 13px; flex: none; color: var(--byd-accent); }
-      .loc-map-chip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .loc-map-go { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 1px;
         padding: 4px 7px 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; color: #fff;
         background: color-mix(in srgb, var(--byd-accent) 84%, #0b1a2e); box-shadow: 0 4px 12px -6px rgba(0,0,0,.5); }
