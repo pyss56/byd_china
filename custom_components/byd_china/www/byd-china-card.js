@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2027.01.01.5';
+const CARD_VERSION = '2027.01.01.6';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -2384,10 +2384,12 @@ class BydChinaCard extends HTMLElement {
       this._pair = null;
       body = (panels[this._tab] || panels.car)();
     }
+    // hide_tabs: 隐藏卡片内自渲染页签栏（配合 HA 原生多视图页签使用）；平板双列滑动/手势切页仍保留
+    const hideTabs = this._config.hide_tabs === true;
     this.shadowRoot.innerHTML = `<style>${this._styles()}</style>
-      <ha-card>
+      <ha-card${hideTabs ? ' class="no-tabs"' : ''}>
         <div class="page-bg" aria-hidden="true"><div class="page-bg-grid"></div></div>
-        ${this._renderTabs(ids, tablet, pair)}
+        ${hideTabs ? '' : this._renderTabs(ids, tablet, pair)}
         ${body}
       </ha-card>
       ${this._renderConfirm()}
@@ -2526,6 +2528,7 @@ class BydChinaCard extends HTMLElement {
       }
       ha-card { position: relative; padding: 14px; overflow: hidden; box-sizing: border-box; background: transparent; box-shadow: none; border: none;
         touch-action: pan-y; color: var(--primary-text-color); }
+      ha-card.no-tabs { padding-top: 20px; }
       /* 整页背景：固定铺满整个页面，所有页签共用；深浅色随主题变量切换 */
       .page-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--page-bg); }
       .page-bg-grid { position: absolute; inset: 0; opacity: var(--page-grid-opacity);
