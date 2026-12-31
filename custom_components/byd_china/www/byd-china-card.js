@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.31.13';
+const CARD_VERSION = '2027.01.01.1';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -36,6 +36,7 @@ function paintTintFor(colorText) {
 
 const TABS = [
   { id: 'car', label: '概览', icon: 'mdi:car-electric' },
+  { id: 'status', label: '状态', icon: 'mdi:car-info' },
   { id: 'actions', label: '控制', icon: 'mdi:remote' },
   { id: 'summary', label: '数据', icon: 'mdi:chart-bar' },
   { id: 'vehicle', label: '车辆', icon: 'mdi:car-door' },
@@ -1019,7 +1020,14 @@ class BydChinaCard extends HTMLElement {
   }
 
   _tabIds() {
-    return TABS.map((t) => t.id).filter((id) => this._config.tabs.includes(id));
+    // 「状态」是概览拆出的右半页，只在平板双列模式出现；手机竖屏保持原有 5 页签与完整概览
+    const tablet = this._isTablet();
+    return TABS.map((t) => t.id).filter((id) => this._config.tabs.includes(id) && (id !== 'status' || tablet));
+  }
+
+  // 平板双列模式下将概览拆成「概览（车辆主视觉）」+「状态（状态入口 / 续航里程 / 小地图）」两页
+  _splitCar() {
+    return this._isTablet() && this._config.tabs.includes('status');
   }
 
   _isTablet() {
@@ -1446,7 +1454,7 @@ class BydChinaCard extends HTMLElement {
     this.render();
   }
 
-  _renderHeader() {
+  _renderHeader(mode = 'full') {
     const battery = num(this._state('battery_level'));
     const pct = battery === null ? 0 : Math.min(100, Math.max(0, battery));
     const evRange = this._state('ev_range');
@@ -1511,9 +1519,7 @@ class BydChinaCard extends HTMLElement {
       <div class="speed-hud ${driving ? 'is-driving' : ''}" title="当前车速"><b>${fmt(this._state('speed'))}</b><span>km/h</span></div>
       <div class="temp-hud ${climateOn ? 'is-on' : ''}" title="车内当前温度${climateOn ? '（空调运行中）' : ''}"><b>${cabinText}</b><span>车内温度</span></div>
     </div>`;
-    return `
-      <div class="hero ${charging ? 'is-charging' : ''} ${driving ? 'is-driving' : ''}">
-        <div class="hero-head">
+    const heroHead = `<div class="hero-head">
           <div class="hero-identity">
             <div class="hero-title">${esc(plate)}</div>
             <div class="hero-sub">${esc(shortModel)}</div>
@@ -1530,9 +1536,9 @@ class BydChinaCard extends HTMLElement {
             <span class="hero-badge-pct">${battery === null ? '--' : Math.round(battery)}%</span>
             ${charge.text !== '未充电' ? `<span class="charge-tag ${charge.level}">${charging ? '<i class="pulse"></i>' : ''}${esc(charge.text)}</span>` : ''}
           </div>
-        </div>
-        <div class="hero-body">
-          <div class="hero-car-wrap ${hasPhoto ? 'has-photo' : ''}">
+        </div>`;
+
+    const heroCar = `<div class="hero-car-wrap ${hasPhoto ? 'has-photo' : ''}">
             ${speedHud}
             ${hasPhoto ? `<div class="hero-car-photo">
               <div class="hero-car-shadow" aria-hidden="true"></div>
@@ -1588,9 +1594,9 @@ class BydChinaCard extends HTMLElement {
                 ${cellLive}
               </div>
             </div>
-          </div>
-          <div class="hero-side">
-            <div class="hero-apps">${apps.map((app) => `
+          </div>`;
+
+    const heroSide = `<div class="hero-apps">${apps.map((app) => `
               <button class="app-entry ${app.level}" data-action="pop" data-arg="${app.type}" title="${app.name}：${esc(app.state)}，点击操作">
                 <span class="app-icon"><ha-icon icon="${app.icon}"></ha-icon></span>
                 <span class="app-name">${app.name}</span>
@@ -1610,8 +1616,28 @@ class BydChinaCard extends HTMLElement {
                 <ha-icon icon="mdi:counter"></ha-icon>
                 <div><b>${fmt(this._state('odometer'))}</b><small>km 总里程</small></div>
               </div>
-            </div>
-          </div>
+            </div>`;
+
+    // 平板双列：把概览拆成「概览（车辆主视觉）」与「状态（状态入口 + 续航/里程 + 小地图）」两页
+    if (mode === 'status') {
+      return `<div class="hero hero-status">
+        <div class="hero-side">${heroSide}</div>
+        ${this._locMapBlock()}
+      </div>`;
+    }
+    if (mode === 'car') {
+      return `<div class="hero ${charging ? 'is-charging' : ''} ${driving ? 'is-driving' : ''}">
+        ${heroHead}
+        <div class="hero-body">${heroCar}</div>
+        ${this._renderAlerts(activeAlerts)}
+      </div>`;
+    }
+    return `
+      <div class="hero ${charging ? 'is-charging' : ''} ${driving ? 'is-driving' : ''}">
+        ${heroHead}
+        <div class="hero-body">
+          ${heroCar}
+          <div class="hero-side">${heroSide}</div>
         </div>
         ${this._locMapBlock()}
         ${this._renderAlerts(activeAlerts)}
@@ -2375,8 +2401,10 @@ class BydChinaCard extends HTMLElement {
     // 深浅色主题：宿主元素挂 theme-light / 默认深色，CSS 变量随之切换
     this.classList?.toggle('theme-light', !this._isDark());
     this.classList?.toggle('theme-dark', this._isDark());
+    const splitCar = this._splitCar();
     const panels = {
-      car: () => this._renderHeader(),
+      car: () => this._renderHeader(splitCar ? 'car' : 'full'),
+      status: () => this._renderHeader('status'),
       summary: () => this._renderSummary(),
       vehicle: () => this._renderVehicle(),
       settings: () => this._renderSettings(),
@@ -2393,7 +2421,13 @@ class BydChinaCard extends HTMLElement {
       body = this._renderPager(ids, panels, pair);
     } else {
       this._pair = null;
-      body = (panels[this._tab] || panels.car)();
+      // 手机竖屏没有「状态」页签；若上次停留在其他布局的「状态」页，回退到第一个页签并同步高亮
+      let tab = ids.includes(this._tab) ? this._tab : ids[0];
+      if (tab !== this._tab) {
+        this._tab = tab;
+        try { localStorage.setItem(this._storageKey(), tab); } catch (_) { /* ignore */ }
+      }
+      body = (panels[tab] || panels.car)();
     }
     this.shadowRoot.innerHTML = `<style>${this._styles()}</style>
       <ha-card>
@@ -3086,6 +3120,8 @@ class BydChinaCard extends HTMLElement {
         .pane::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--secondary-text-color) 32%, transparent); border-radius: 999px; }
         .pane input, .pane textarea, .pane select { -webkit-user-select: text; user-select: text; }
         .pane .hero-body { grid-template-columns: 1fr; }
+        .pane[data-pane="car"] .hero-car-wrap { min-height: 208px; }
+        .hero-status .hero-side { gap: 10px; }
         .pane .hero-title { font-size: 21px; }
         .pane .speed-hud, .pane .temp-hud { width: 54px; padding: 3px 3px 2px; border-radius: 10px; }
         .pane .speed-hud b, .pane .temp-hud b { font-size: 16px; }
