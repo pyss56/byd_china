@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.31.6';
+const CARD_VERSION = '2026.12.31.8';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -32,10 +32,10 @@ function paintTintFor(colorText) {
 
 const TABS = [
   { id: 'car', label: '概览', icon: 'mdi:car-electric' },
+  { id: 'actions', label: '控制', icon: 'mdi:remote' },
   { id: 'summary', label: '数据', icon: 'mdi:chart-bar' },
   { id: 'vehicle', label: '车辆', icon: 'mdi:car-door' },
   { id: 'settings', label: '设置', icon: 'mdi:cog-outline' },
-  { id: 'actions', label: '控制', icon: 'mdi:remote' },
 ];
 
 // 设置页/链接等默认值（可通过卡片配置或设置页（localStorage）覆盖）
@@ -294,6 +294,12 @@ class BydChinaCard extends HTMLElement {
     this._geocodeSeq = 0;
     this._amapPromise = null;
     this._amapCfg = null;
+    this._locMap = null;
+    this._locMapHost = null;
+    this._locMapMarker = null;
+    this._locMapSeq = 0;
+    this._locMapPos = '';
+    this._locMapDark = null;
     this._prefs = null;
     this._siteLoaded = false;
     this._siteLoading = false;
@@ -1334,6 +1340,7 @@ class BydChinaCard extends HTMLElement {
           </div>
         </div>
         ${this._locationTags()}
+        ${this._locMapBlock()}
         ${this._renderAlerts(activeAlerts)}
       </div>`;
   }
@@ -1831,6 +1838,99 @@ class BydChinaCard extends HTMLElement {
     return `<div class="hero-tags">${tags.join('')}</div>`;
   }
 
+  // 当前位置（device_tracker WGS-84 优先，回退 BYD GPS 的 GCJ-02）
+  _currentPosition() {
+    const tracker = this._state('tracker');
+    const attrs = tracker?.attributes || {};
+    const gpsLat = num(this._state('gps_latitude'));
+    const gpsLon = num(this._state('gps_longitude'));
+    const lat = Number.isFinite(attrs.latitude) ? attrs.latitude : (gpsLat ?? null);
+    const lon = Number.isFinite(attrs.longitude) ? attrs.longitude : (gpsLon ?? null);
+    const has = Number.isFinite(lat) && Number.isFinite(lon);
+    const gcj = Number.isFinite(gpsLat) && Number.isFinite(gpsLon)
+      ? [gpsLat, gpsLon] : (has ? wgs84ToGcj02(lat, lon) : null);
+    return { lat, lon, has, gcj };
+  }
+
+  // 概览定位区的小地图标签：用已加载的高德 JS API 渲染只读缩略图，标记车辆当前位置；点击跳转地图页
+  _locMapBlock() {
+    const pos = this._currentPosition();
+    if (!pos.has || !pos.gcj) return '';
+    const mapUrl = this._loadPrefs().map_url || DEFAULT_MAP_URL;
+    const label = this._geocode?.address || '当前位置';
+    return `<a class="loc-map" href="${esc(mapUrl)}" title="在地图中查看当前位置（${esc(label)}）">
+      <div class="loc-map-canvas" aria-hidden="true"></div>
+      <span class="loc-map-chip"><ha-icon icon="mdi:car-electric"></ha-icon><span>${esc(label)}</span></span>
+      <span class="loc-map-go">查看地图<ha-icon icon="mdi:chevron-right"></ha-icon></span>
+    </a>`;
+  }
+
+  // 在小地图容器里创建高德地图（非交互只读：禁拖拽/缩放，点击由外层 <a> 接管）。
+  // 地图 DOM 放在常驻的 _locMapHost 里，跨 render 复用同一张地图（只更新标记位置），
+  // 避免每次状态刷新都销毁重建导致瓦片/样式请求中断报错与闪烁。
+  _mountLocMap() {
+    const slot = this.shadowRoot?.querySelector('.loc-map-canvas');
+    if (!slot) return;
+    const pos = this._currentPosition();
+    if (!pos.has || !pos.gcj) return;
+    if (!this._locMapHost) {
+      this._locMapHost = document.createElement('div');
+      this._locMapHost.className = 'loc-map-host';
+      this._locMapHost.setAttribute('aria-hidden', 'true');
+    }
+    slot.appendChild(this._locMapHost);
+    const key = `${pos.gcj[0].toFixed(5)},${pos.gcj[1].toFixed(5)}`;
+    const dark = this._isDark();
+    if (this._locMap) {
+      try {
+        if (key !== this._locMapPos) {
+          this._locMapPos = key;
+          const ll = [pos.gcj[1], pos.gcj[0]];
+          this._locMapMarker?.setPosition(ll);
+          this._locMap.setCenter(ll);
+        }
+        if (dark !== this._locMapDark) {
+          this._locMapDark = dark;
+          this._locMap.setMapStyle(dark ? 'amap://styles/dark' : 'amap://styles/normal');
+        }
+      } catch (_) { /* ignore */ }
+      return;
+    }
+    const seq = ++this._locMapSeq;
+    this._loadAmapGeocoder().then((AMap) => {
+      if (seq !== this._locMapSeq || !this.isConnected || !this._locMapHost || !AMap || !AMap.Map || this._locMap) return;
+      try {
+        const map = new AMap.Map(this._locMapHost, {
+          zoom: 16,
+          center: [pos.gcj[1], pos.gcj[0]],
+          viewMode: '2D',
+          dragEnable: false,
+          zoomEnable: false,
+          doubleClickZoom: false,
+          scrollWheel: false,
+          keyboardEnable: false,
+          rotateEnable: false,
+          resizeEnable: false,
+          animate: false,
+        });
+        try { map.setMapStyle(dark ? 'amap://styles/dark' : 'amap://styles/normal'); } catch (_) { /* ignore */ }
+        const marker = new AMap.Marker({
+          position: [pos.gcj[1], pos.gcj[0]],
+          offset: new AMap.Pixel(-14, -34),
+          content: '<div class="loc-map-pin"><svg viewBox="0 0 28 36" width="28" height="36" aria-hidden="true"><path d="M14 35C14 35 27 22 27 13A13 13 0 1 0 1 13c0 9 13 22 13 22z" fill="#1f8fff" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="5.2" fill="#fff"/></svg></div>',
+          zIndex: 120,
+        });
+        map.add(marker);
+        this._locMap = map;
+        this._locMapMarker = marker;
+        this._locMapPos = key;
+        this._locMapDark = dark;
+      } catch (err) {
+        console.warn('[byd-china-card] mini map init failed:', err);
+      }
+    }).catch(() => { /* 无高德配置时保留占位背景 */ });
+  }
+
   _renderSettings() {
     const prefs = this._loadPrefs();
     const climate = this._state('climate');
@@ -1907,25 +2007,36 @@ class BydChinaCard extends HTMLElement {
   }
 
   _renderActions() {
-    const actions = [
-      ['precondition', '一键备车', 'mdi:car-connected', '确认远程开启空调备车？'],
-      ['btn_door_lock', '锁车', 'mdi:lock', ''],
-      ['btn_door_unlock', '解锁', 'mdi:lock-open', '确认解锁车辆？'],
-      ['btn_ac_on', '开空调', 'mdi:air-conditioner', '确认开启空调？'],
-      ['btn_ac_off', '关空调', 'mdi:power-off', ''],
-      ['btn_open_trunk', '开后备箱', 'mdi:car-back', '确认打开后备箱？'],
-      ['btn_window_close', '关窗', 'mdi:car-door', ''],
-      ['btn_find_car', '寻车', 'mdi:car-search', ''],
-      ['btn_flash_lights', '闪灯鸣笛', 'mdi:car-light-high', ''],
+    // 按功能类型分区：门锁/车门（蓝） · 空调/备车（橙） · 寻车/灯光（紫），图标与底色按区区分
+    const groups = [
+      { id: 'lock', title: '门锁与车门', color: '#38bdf8', actions: [
+        ['btn_door_lock', '锁车', 'mdi:lock', ''],
+        ['btn_door_unlock', '解锁', 'mdi:lock-open-variant', '确认解锁车辆？'],
+        ['btn_open_trunk', '开后备箱', 'mdi:car-back', '确认打开后备箱？'],
+        ['btn_window_close', '关窗', 'mdi:window-closed-variant', ''],
+      ] },
+      { id: 'climate', title: '空调与备车', color: '#fb923c', actions: [
+        ['precondition', '一键备车', 'mdi:car-connected', '确认远程开启空调备车？'],
+        ['btn_ac_on', '开空调', 'mdi:snowflake', '确认开启空调？'],
+        ['btn_ac_off', '关空调', 'mdi:power', ''],
+      ] },
+      { id: 'find', title: '寻车与灯光', color: '#a78bfa', actions: [
+        ['btn_find_car', '寻车', 'mdi:car-search', ''],
+        ['btn_flash_lights', '闪灯鸣笛', 'mdi:car-light-high', ''],
+      ] },
     ];
     return `<div class="panel">
       <div class="surface">
         ${this._sectionHead('远程控制', '由比亚迪云端执行')}
-        <div class="action-grid">${actions.map(([key, label, icon, confirm]) => {
-          const entity = this._state(key);
-          return `<button class="action-btn" data-action="press" data-arg="${key}" data-confirm="${esc(confirm)}"
-            ${entity ? '' : 'disabled'}><span class="action-icon"><ha-icon icon="${icon}"></ha-icon></span><span>${label}</span></button>`;
-        }).join('')}</div>
+        <div class="act-groups">${groups.map((g) => `
+          <div class="act-group" data-group="${g.id}" style="--g:${g.color}">
+            <div class="act-group-head"><i aria-hidden="true"></i><span>${g.title}</span></div>
+            <div class="action-grid">${g.actions.map(([key, label, icon, confirm]) => {
+              const entity = this._state(key);
+              return `<button class="action-btn" data-action="press" data-arg="${key}" data-confirm="${esc(confirm)}"
+                ${entity ? '' : 'disabled'}><span class="action-icon"><ha-icon icon="${icon}"></ha-icon></span><span>${label}</span></button>`;
+            }).join('')}</div>
+          </div>`).join('')}</div>
         <div class="muted footnote">「一键备车」与手机桌面快捷方式共用 ${esc(this._preconditionScript)}；解锁/开后备箱/开空调需二次确认，实际控车由比亚迪云端校验 6 位控制 PIN。</div>
       </div>
     </div>`;
@@ -2079,6 +2190,7 @@ class BydChinaCard extends HTMLElement {
     this.shadowRoot.querySelectorAll('[data-action]').forEach((el) => el.addEventListener('click', this._boundClick));
     this.shadowRoot.querySelectorAll('[data-pref]').forEach((el) => el.addEventListener('change', this._boundPrefChange));
     this._placePopover();
+    this._mountLocMap();
     const cardEl = this.shadowRoot.querySelector('ha-card');
     if (cardEl) {
       cardEl.addEventListener('touchstart', this._boundTouchStart, { passive: true });
@@ -2264,7 +2376,8 @@ class BydChinaCard extends HTMLElement {
       .hero-car-wrap { position: relative; display: flex; align-items: center; gap: 6px; min-height: 150px; width: 100%; }
       /* 车辆图片：宽度为整行 60%，扣除右侧电量条宽度后在剩余空间内水平居中（左右 auto margin） */
       .hero-car-wrap.has-photo .hero-car { display: none; }
-      .hero-car-photo { position: relative; z-index: 1; flex: 0 0 60%; width: 60%; margin: 0 auto; padding: 0; background: transparent; border: 0; box-shadow: none; }
+      /* 车图右移：左侧留出 64px 给 HUD，剩余空间内靠右到底（与右侧电量条保留 8px 间隙），避免被时速/温度标签压住车头 */
+      .hero-car-photo { position: relative; z-index: 1; flex: 0 1 58%; width: 58%; margin: 0 0 0 auto; padding: 0; background: transparent; border: 0; box-shadow: none; }
       .hero-car-photo::before { content: ''; position: absolute; left: -8%; right: -8%; bottom: -4%; height: 52%;
         border-radius: 50%; pointer-events: none; z-index: 0;
         background: radial-gradient(ellipse at center, rgba(76,201,255,.22), rgba(76,201,255,0) 70%);
@@ -2517,6 +2630,34 @@ class BydChinaCard extends HTMLElement {
       .action-icon ha-icon { --mdc-icon-size: 22px; }
       .action-btn:hover .action-icon { background: color-mix(in srgb, var(--byd-accent) 22%, transparent); }
       .action-btn:disabled { opacity: .38; cursor: not-allowed; transform: none; }
+      /* 控制页按功能分区：每区一个主题色（--g），图标底色/描边/悬停色随区变化 */
+      .act-groups { display: grid; gap: 14px; }
+      .act-group-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
+        font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--secondary-text-color); }
+      .act-group-head i { width: 8px; height: 8px; border-radius: 50%; background: var(--g); box-shadow: 0 0 8px var(--g); }
+      .act-group .action-icon { color: var(--g);
+        background: color-mix(in srgb, var(--g) 16%, transparent);
+        border: 1px solid color-mix(in srgb, var(--g) 34%, transparent); }
+      .act-group .action-btn:hover { border-color: color-mix(in srgb, var(--g) 58%, var(--byd-border)); color: var(--g); }
+      .act-group .action-btn:hover .action-icon { background: color-mix(in srgb, var(--g) 28%, transparent); }
+      /* 概览定位区的小地图标签：只读缩略图，点击跳转地图页 */
+      .loc-map { position: relative; display: block; margin-top: 10px; height: 116px; border-radius: 14px; overflow: hidden;
+        text-decoration: none; border: 1px solid var(--byd-border);
+        background: linear-gradient(135deg, color-mix(in srgb, var(--byd-accent) 10%, transparent), color-mix(in srgb, var(--secondary-background-color) 70%, transparent));
+        box-shadow: 0 8px 20px -16px rgba(0,0,0,.6); }
+      .loc-map-canvas { position: absolute; inset: 0; pointer-events: none; }
+      .loc-map-host { position: absolute; inset: 0; }
+      .loc-map-pin { pointer-events: none; filter: drop-shadow(0 3px 5px rgba(4,12,28,.45)); }
+      .loc-map-chip { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); display: inline-flex; align-items: center; gap: 4px;
+        padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; line-height: 1.2; color: var(--primary-text-color);
+        background: color-mix(in srgb, var(--card-background-color, #fff) 78%, transparent); backdrop-filter: blur(8px);
+        border: 1px solid var(--byd-border); }
+      .loc-map-chip ha-icon { --mdc-icon-size: 13px; flex: none; color: var(--byd-accent); }
+      .loc-map-chip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .loc-map-go { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 1px;
+        padding: 4px 7px 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; color: #fff;
+        background: color-mix(in srgb, var(--byd-accent) 84%, #0b1a2e); box-shadow: 0 4px 12px -6px rgba(0,0,0,.5); }
+      .loc-map-go ha-icon { --mdc-icon-size: 14px; }
 
       /* 车辆顶视图 + 门窗门锁整合卡片（紧凑布局，保证车辆页签一屏展示） */
       .vehicle-panel { gap: 8px; }
