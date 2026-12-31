@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2026.12.31.8';
+const CARD_VERSION = '2026.12.31.9';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';

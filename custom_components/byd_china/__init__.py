@@ -51,7 +51,7 @@ from .device_fingerprint import async_generate_device_profile
 
 _LOGGER = logging.getLogger(__name__)
 
-SITE_CONFIG_FILE = "byd_china_site.json"
+SITE_CONFIG_FILE = ".storage/byd_china_site.json"
 
 
 class BydChinaSiteConfigView(HomeAssistantView):
