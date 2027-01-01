@@ -1,3 +1,9 @@
+## 2027.01.01.7
+
+- 新增 `header_tabs: true`：参照「订阅中心」自绘标题栏——左侧蓝色圆角图标章 + 标题（`header_title` 或 `title`，默认「我的汽车」），右侧一排页签胶囊（图标 + 名称，当前页高亮）；窄屏自动换行为两行。
+- 标题栏页签点击后导航到对应的 HA 原生视图：`view_paths`（默认 car→byd、actions→control、summary→data、vehicle→vehicle、settings→settings），`view_base` 默认 `byd`；同时向 hui-root 注入样式隐藏 HA 原生图标页签条，卡片离开页面（切换仪表板/视图）自动移除样式恢复原生页签。
+- 与 `hide_tabs: true`、`tabs: [id]` 组合使用（HA 原生多视图模式）：每个原生视图只渲染本页签单列内容，全部页签导航由标题栏承担；未配置 `header_tabs` 时与 2027.01.01.6 完全一致。
+
 # Changelog
 
 ## 2027.01.01.6

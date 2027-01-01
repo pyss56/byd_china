@@ -5,7 +5,7 @@
  * 实体映射完全基于 byd_china 集成实际生成的实体，不依赖第三方 CDN 或地图 API Key。
  */
 
-const CARD_VERSION = '2027.01.01.6';
+const CARD_VERSION = '2027.01.01.7';
 // 自动周期拉取间隔：5 分钟（只读调用 byd_china.fetch_realtime）
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const CARD_TAG = 'byd-china-card';
@@ -41,6 +41,16 @@ const TABS = [
   { id: 'vehicle', label: '车辆', icon: 'mdi:car-door' },
   { id: 'settings', label: '设置', icon: 'mdi:cog-outline' },
 ];
+
+// HA 原生多视图模式（header_tabs: true）：各页签对应的仪表板视图 path，
+// 标题栏页签点击后导航到 /<view_base>/<path>（默认 view_base = byd）
+const VIEW_PATHS_DEFAULT = {
+  car: 'byd',
+  actions: 'control',
+  summary: 'data',
+  vehicle: 'vehicle',
+  settings: 'settings',
+};
 
 // 设置页/链接等默认值（可通过卡片配置或设置页（localStorage）覆盖）
 const DEFAULT_MAP_URL = '/map/map';
@@ -324,6 +334,8 @@ class BydChinaCard extends HTMLElement {
     this._boundWheel = this._onWheel.bind(this);
     this._boundKeyDown = this._onKeyDown.bind(this);
     this._boundMqChange = this._onMqChange.bind(this);
+    this._nativeTabStyle = null;   // header_tabs 模式下注入 hui-root 的样式（隐藏 HA 原生页签条）
+    this._nativeTabTimer = null;
   }
 
   setConfig(config) {
@@ -331,7 +343,8 @@ class BydChinaCard extends HTMLElement {
     const tabs = Array.isArray(config.tabs)
       ? config.tabs.filter((id) => TABS.some((t) => t.id === id))
       : TABS.map((t) => t.id);
-    this._config = { ...config, tabs: tabs.length ? tabs : TABS.map((t) => t.id) };
+    const viewPaths = { ...VIEW_PATHS_DEFAULT, ...(config.view_paths && typeof config.view_paths === 'object' ? config.view_paths : {}) };
+    this._config = { ...config, tabs: tabs.length ? tabs : TABS.map((t) => t.id), view_paths: viewPaths };
     if (!this._tab || !this._config.tabs.includes(this._tab)) {
       let stored = '';
       try { stored = localStorage.getItem(this._storageKey()) || ''; } catch (_) { /* ignore */ }
@@ -382,6 +395,7 @@ class BydChinaCard extends HTMLElement {
   disconnectedCallback() {
     this._stopAutoRefresh();
     this._unwatchViewport();
+    this._restoreNativeTabStrip();
   }
 
   // 监听视口跨过平板断点（手机 ↔ 平板切换布局）以及卡片尺寸变化（重算每列宽度）
@@ -1269,6 +1283,9 @@ class BydChinaCard extends HTMLElement {
     const arg = btn.dataset.arg || '';
     if (action === 'tab') {
       this._setTab(arg);
+    } else if (action === 'tbtab') {
+      // 标题栏页签：导航到该页签对应的 HA 原生视图（无路径配置时退化为卡内切换）
+      this._navigateView(arg);
     } else if (action === 'pair') {
       const ids = this._tabIds();
       const maxPair = this._maxPair(ids);
@@ -1627,6 +1644,65 @@ class BydChinaCard extends HTMLElement {
       <button class="tab ${active.has(t.id) ? 'active' : ''}" data-action="tab" data-arg="${t.id}">
         <ha-icon icon="${t.icon}"></ha-icon><span>${t.label}</span>
       </button>`).join('')}</div>`;
+  }
+
+  // ---------- 自绘标题栏（参照订阅中心标题栏）：图标章 + 标题 + 页签（图标+名称），页签点击导航到对应原生视图 ----------
+  // 注意：标题栏始终展示全部页签（原生多视图模式下每个视图的卡片配置 tabs:[id] 只限制正文，不影响标题栏）
+  _renderHeaderTabs() {
+    const title = this._config.header_title || this._config.title || '我的汽车';
+    return `<div class="titlebar">
+      <div class="tb-chip"><ha-icon icon="mdi:car-electric"></ha-icon></div>
+      <div class="tb-name">${esc(title)}</div>
+      <div class="tb-tabs">${TABS.map((t) => `
+        <button class="tb-tab ${t.id === this._tab ? 'active' : ''}" data-action="tbtab" data-arg="${t.id}" title="${esc(t.label)}">
+          <ha-icon icon="${t.icon}"></ha-icon><span>${esc(t.label)}</span>
+        </button>`).join('')}</div>
+    </div>`;
+  }
+
+  _navigateView(id) {
+    const path = (this._config.view_paths || VIEW_PATHS_DEFAULT)[id];
+    if (!path) { this._setTab(id); return; }
+    const base = String(this._config.view_base == null || this._config.view_base === '' ? 'byd' : this._config.view_base).replace(/^\/+|\/+$/g, '');
+    const url = `/${base}/${path}`;
+    try {
+      window.history.pushState(null, '', url);
+      window.dispatchEvent(new Event('location-changed'));
+    } catch (_) { /* ignore */ }
+  }
+
+  // header_tabs 模式下隐藏 HA 原生页签条（hui-root shadowRoot 内注入样式）；卡片断开时恢复
+  _hideNativeTabStrip() {
+    if (this._nativeTabStyle || this._nativeTabTimer || typeof document === 'undefined') return;
+    const findHost = (root) => {
+      if (root.querySelector && root.querySelector('ha-tab-group')) return root;
+      for (const e of root.querySelectorAll('*')) {
+        if (e.shadowRoot) { const r = findHost(e.shadowRoot); if (r) return r; }
+      }
+      return null;
+    };
+    const attempt = (n) => {
+      this._nativeTabTimer = null;
+      if (!this.isConnected || this._config.header_tabs !== true || this._nativeTabStyle) return;
+      const sr = findHost(document);
+      if (sr) {
+        const st = document.createElement('style');
+        st.id = 'byd-hide-native-tabs';
+        st.textContent = 'ha-tab-group { display: none !important; }';
+        try { sr.appendChild(st); this._nativeTabStyle = st; } catch (_) { /* ignore */ }
+      } else if (n > 0) {
+        this._nativeTabTimer = setTimeout(() => attempt(n - 1), 800);
+      }
+    };
+    attempt(12);
+  }
+
+  _restoreNativeTabStrip() {
+    if (this._nativeTabTimer) { clearTimeout(this._nativeTabTimer); this._nativeTabTimer = null; }
+    if (this._nativeTabStyle) {
+      try { this._nativeTabStyle.remove(); } catch (_) { /* ignore */ }
+      this._nativeTabStyle = null;
+    }
   }
 
   // 平板双页签滑动窗口：轨道内依次放全部页签列，一屏露出相邻两列，每次滑动移动一格
@@ -2385,11 +2461,15 @@ class BydChinaCard extends HTMLElement {
       body = (panels[this._tab] || panels.car)();
     }
     // hide_tabs: 隐藏卡片内自渲染页签栏（配合 HA 原生多视图页签使用）；平板双列滑动/手势切页仍保留
-    const hideTabs = this._config.hide_tabs === true;
+    // header_tabs: 自绘标题栏（参照订阅中心标题栏，含页签图标+名称），点击页签导航到对应原生视图，并隐藏 HA 原生页签条
+    const headerTabs = this._config.header_tabs === true;
+    const hideTabs = this._config.hide_tabs === true || headerTabs;
+    if (headerTabs) this._hideNativeTabStrip();
+    else this._restoreNativeTabStrip();
     this.shadowRoot.innerHTML = `<style>${this._styles()}</style>
       <ha-card${hideTabs ? ' class="no-tabs"' : ''}>
         <div class="page-bg" aria-hidden="true"><div class="page-bg-grid"></div></div>
-        ${hideTabs ? '' : this._renderTabs(ids, tablet, pair)}
+        ${headerTabs ? this._renderHeaderTabs(ids) : hideTabs ? '' : this._renderTabs(ids, tablet, pair)}
         ${body}
       </ha-card>
       ${this._renderConfirm()}
@@ -2743,6 +2823,25 @@ class BydChinaCard extends HTMLElement {
       .tab:active { transform: scale(.97); }
       .tab ha-icon, .btn ha-icon, .chip ha-icon, .action-icon ha-icon { --mdc-icon-size: 17px; }
 
+      /* 自绘标题栏（参照订阅中心标题栏）：左侧图标章 + 标题，右侧/换行为页签胶囊（图标+名称） */
+      .titlebar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 10px; }
+      .tb-chip { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+        border-radius: 10px; flex: 0 0 auto; color: #fff;
+        background: linear-gradient(135deg, var(--byd-accent), color-mix(in srgb, var(--byd-accent) 70%, #6366f1));
+        box-shadow: 0 6px 14px -8px var(--byd-accent); }
+      .tb-chip ha-icon { --mdc-icon-size: 19px; }
+      .tb-name { font-size: 16px; font-weight: 700; color: var(--primary-text-color); white-space: nowrap; }
+      .tb-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+      .tb-tab { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+        border: 1px solid var(--byd-border); background: var(--hero-card-bg); color: var(--secondary-text-color); font-size: 12px; font-weight: 600;
+        transition: background .2s ease, color .2s ease, box-shadow .2s ease, transform .15s ease; }
+      .tb-tab ha-icon { --mdc-icon-size: 15px; }
+      .tb-tab:hover { color: var(--byd-accent); border-color: color-mix(in srgb, var(--byd-accent) 45%, transparent); }
+      .tb-tab.active { color: #fff; border-color: transparent;
+        background: linear-gradient(135deg, var(--byd-accent), color-mix(in srgb, var(--byd-accent) 65%, #6366f1));
+        box-shadow: 0 6px 16px -8px var(--byd-accent); }
+      .tb-tab:active { transform: scale(.97); }
+
       /* 面板与卡片 */
       .panel { display: grid; gap: 12px; }
       .surface { padding: 14px 16px; border-radius: 16px; background: var(--byd-surface);
@@ -3041,12 +3140,20 @@ class BydChinaCard extends HTMLElement {
         .tire-car { display: none; }
         .tab span { font-size: 11px; }
         .tab { padding: 8px 9px; }
+        .tb-tab { padding: 6px 9px; }
+        .tb-tab span { font-size: 11px; }
+        .tb-name { font-size: 15px; }
       }
       @media (max-width: 460px) {
         .tabs { gap: 3px; padding: 4px; }
         .tab { padding: 8px 3px; gap: 2px; flex: 1 1 0; min-width: 0; }
         .tab span { font-size: 10px; }
         .tab ha-icon { --mdc-icon-size: 13px; }
+        .titlebar { gap: 8px; }
+        .tb-tabs { gap: 4px; margin-left: 0; flex-basis: 100%; }
+        .tb-tab { padding: 5px 8px; gap: 3px; }
+        .tb-tab span { font-size: 10px; }
+        .tb-tab ha-icon { --mdc-icon-size: 13px; }
       }
       /* 平板及以上：双页签滑动窗口；每列约 346–390px，内部按手机竖屏布局收紧（视口媒体查询在平板上不会命中） */
       @media (min-width: 700px) {

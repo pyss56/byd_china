@@ -54,9 +54,12 @@ title: 我的比亚迪
 tabs: [car, summary, vehicle, settings, actions]
 # default_tab: car             # 初始页签（car/actions/summary/vehicle/settings）；配置后不读取上次切换/滑动记忆
 # hide_tabs: true              # 隐藏卡片内自渲染的页签栏（配合 HA 原生多视图页签时使用）
+# header_tabs: true            # 自绘标题栏（图标章+标题+页签胶囊），页签点击导航到对应 HA 原生视图并隐藏原生页签条
+# view_paths: {car: byd, actions: control, summary: data, vehicle: vehicle, settings: settings}  # 标题栏页签对应的视图 path
+# view_base: byd               # 原生视图所在仪表板的 url_path
 ```
 
-> **HA 原生多页签**：可在仪表板中为每个卡片页签建一个视图（`type: panel`，仅放一张本卡片），各视图的卡片分别写 `default_tab: car / actions / summary / vehicle / settings`（依次对应 概览 / 控制 / 数据 / 车辆 / 设置）。配置了 `default_tab` 后，手机与平板（双列窗口）都会从对应页签开始显示，不会沿用上次滑动位置；卡片自带的页签栏与滑动切换仍保留，如需只保留 HA 原生页签可加 `hide_tabs: true` 隐藏卡片内页签栏。
+> **HA 原生多页签**：可在仪表板中为每个卡片页签建一个视图（`type: panel`，仅放一张本卡片），各视图的卡片分别写 `default_tab: car / actions / summary / vehicle / settings`（依次对应 概览 / 控制 / 数据 / 车辆 / 设置）。配置了 `default_tab` 后，手机与平板（双列窗口）都会从对应页签开始显示，不会沿用上次滑动位置；卡片自带的页签栏与滑动切换仍保留，如需只保留 HA 原生页签可加 `hide_tabs: true` 隐藏卡片内页签栏；或加 `header_tabs: true` 用自绘标题栏（图标章 + 标题 + 图标名称页签胶囊）替代原生图标页签条——页签点击直接导航到对应视图，标题文字可用 `header_title` 覆盖。
 
 卡片功能：
 
